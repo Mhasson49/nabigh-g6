@@ -618,21 +618,108 @@
   .onboard-opt span { font-size: 12px; color: var(--muted); display: block; line-height: 1.5; }
 
    
-  .notifs-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-  .notif-bar {
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-    padding: 12px 16px; border-radius: 14px; border: 1px solid #c7d2fe;
-    background: linear-gradient(90deg, #eef2ff, #f8fafc); color: #1e1b4b;
-    font-size: 13px; box-shadow: var(--shadow);
+  .notifs-stack { margin-bottom: 16px; }
+  .notif-ticker-bar {
+    display: flex; align-items: center; direction: rtl;
+    height: 42px; min-height: 42px; border-radius: 12px;
+    background: linear-gradient(90deg, #0F172A 0%, #1E293B 100%);
+    color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+    overflow: hidden; position: relative; cursor: pointer;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
   }
-  .notif-bar.WARN { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
-  .notif-bar.URGENT { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
-  .notif-bar.SUCCESS { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
-  .notif-close {
-    background: transparent; border: none; color: inherit; opacity: .7;
-    cursor: pointer; font-size: 16px; font-weight: 800; padding: 0 4px;
+  .notif-ticker-badge {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    height: 100%; padding: 0 13px;
+    background: #F59E0B; color: #0F172A;
+    font-size: 12.5px; font-weight: 800; white-space: nowrap;
+    position: relative; z-index: 3;
+    box-shadow: -4px 0 12px rgba(15, 23, 42, 0.38);
   }
-  .notif-close:hover { opacity: 1; }
+  .notif-ticker-badge.is-urgent {
+    background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+    color: #FFFFFF;
+  }
+  .notif-pulse-dot {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+    background: #0F172A;
+    animation: ntfPulseDot 1.6s ease-in-out infinite;
+  }
+  .notif-ticker-badge.is-urgent .notif-pulse-dot { background: #FFFFFF; }
+  @keyframes ntfPulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.4; }
+  }
+  .notif-ticker-viewport {
+    flex: 1; min-width: 0; height: 100%;
+    overflow: hidden; position: relative;
+  }
+  .notif-ticker-viewport::before,
+  .notif-ticker-viewport::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 16px;
+    z-index: 2; pointer-events: none;
+  }
+  .notif-ticker-viewport::before {
+    right: 0; background: linear-gradient(270deg, #1E293B 0%, rgba(30, 41, 59, 0) 100%);
+  }
+  .notif-ticker-viewport::after {
+    left: 0; background: linear-gradient(90deg, #0F172A 0%, rgba(15, 23, 42, 0) 100%);
+  }
+  .notif-ticker-track {
+    position: absolute; top: 0; bottom: 0; left: 0;
+    display: flex; flex-direction: row; align-items: center; direction: ltr;
+    width: max-content; white-space: nowrap;
+    will-change: transform;
+    transform: translate3d(-50%, 0, 0);
+    animation: ntfTickerMoveLTR var(--ntf-dur, 20s) linear infinite;
+  }
+  @keyframes ntfTickerMoveLTR {
+    0% { transform: translate3d(-50%, 0, 0); }
+    100% { transform: translate3d(0%, 0, 0); }
+  }
+  .notif-ticker-bar:hover .notif-ticker-track,
+  .notif-ticker-bar.is-paused .notif-ticker-track {
+    animation-play-state: paused;
+  }
+  .notif-ticker-seq {
+    display: inline-flex; align-items: center; justify-content: flex-start; direction: rtl;
+    min-width: var(--ntf-vw, 320px); padding-left: 48px; box-sizing: border-box;
+    color: #FFFFFF; font-size: 13.5px; font-weight: 700;
+  }
+  .notif-ticker-item {
+    display: inline-flex; align-items: center; gap: 6px; color: #FFFFFF;
+  }
+  .notif-ticker-sep {
+    color: #F59E0B; font-size: 13px; margin: 0 20px; flex-shrink: 0; line-height: 1;
+  }
+  .notif-modal-list { display: flex; flex-direction: column; gap: 12px; }
+  .notif-modal-card {
+    background: #F8FAFC; border: 1px solid #CBD5E1; border-right: 4px solid #F59E0B;
+    border-radius: 12px; padding: 14px 16px; color: #0F172A;
+  }
+  .notif-modal-card.URGENT { background: #FEF2F2; border-color: #FECACA; border-right-color: #DC2626; }
+  .notif-modal-card.WARN { background: #FFFBEB; border-color: #FDE68A; border-right-color: #D97706; }
+  .notif-modal-card.SUCCESS { background: #ECFDF5; border-color: #A7F3D0; border-right-color: #059669; }
+  .notif-modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 6px; flex-wrap: wrap;
+  }
+  .notif-modal-title { font-size: 15px; font-weight: 800; color: #0F172A; }
+  .notif-modal-msg {
+    font-size: 14px; line-height: 1.8; color: #1E293B;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .notif-modal-dismiss {
+    background: transparent; border: 1px solid #CBD5E1; color: #475569;
+    border-radius: 8px; padding: 3px 9px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .notif-modal-dismiss:hover { background: #E2E8F0; color: #0F172A; }
+  @media (max-width: 600px) {
+    .notif-ticker-bar { height: 40px; min-height: 40px; border-radius: 10px; }
+    .notif-ticker-badge { padding: 0 10px; font-size: 11.5px; gap: 5px; }
+    .notif-ticker-seq { font-size: 13px; }
+  }
 
    
   .q-image-box {
@@ -6876,6 +6963,17 @@
   </div>
 
   
+  <div id="notif-ticker-modal" class="modal-sheet-overlay hidden" onclick="if(event.target===this) closeModalById('notif-ticker-modal')">
+    <div class="modal-sheet-card">
+      <div class="modal-sheet-head">
+        <h3>📢 تنبيهات الإدارة الهامة</h3>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closeModalById('notif-ticker-modal')">✕ إغلاق</button>
+      </div>
+      <div class="modal-sheet-body" id="notif-ticker-modal-body"></div>
+    </div>
+  </div>
+
+  
   <div id="adm-qedit-modal" class="modal-sheet-overlay hidden" onclick="if(event.target===this) closeModalById('adm-qedit-modal')">
     <div class="modal-sheet-card wide">
       <div class="modal-sheet-head">
@@ -9575,7 +9673,7 @@ window.NabighOffline = (function () {
         'exam-countdown-card', 'gamification-hub', 'offline-banner',
         'adm-generated-box', 'nav-mistakes-badge', 'nav-sync-badge',
         'img-lightbox', 'trial-modal', 'payment-modal', 'intro-videos-modal',
-        'cert-modal', 'sr-modal', 'adm-qedit-modal', 'first-time-offline-modal',
+        'cert-modal', 'sr-modal', 'notif-ticker-modal', 'adm-qedit-modal', 'first-time-offline-modal',
         'act-success-popup'
       ].forEach(id => {
         const el = document.getElementById(id);
@@ -9588,11 +9686,13 @@ window.NabighOffline = (function () {
         'adm-codes-table', 'adm-generated-list', 'adm-students-table',
         'adm-payments-list', 'adm-qe-list', 'adm-keys-table', 'adm-devices-list',
         'adm-extract-output', 'adm-verify-log', 'adm-verify-review-list',
-        'notifs-banner-wrap', 'gamification-hub'
+        'notifs-banner-wrap', 'notif-ticker-modal-body', 'gamification-hub'
       ].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = '';
       });
+      _rawBannerNotifs = [];
+      _activeBannerNotifs = [];
 
       const chatBox = document.getElementById('chat-messages');
       if (chatBox) {
@@ -9717,36 +9817,167 @@ window.NabighOffline = (function () {
       document.getElementById('img-lightbox-src').src = '';
     }
 
+    let _rawBannerNotifs = [];
+    let _activeBannerNotifs = [];
+    let _notifResizeBound = false;
+
+    function syncNotifTickerMetrics_() {
+      const bar = document.getElementById('notif-ticker-bar');
+      if (!bar) return;
+      const vp = bar.querySelector('.notif-ticker-viewport');
+      const seq = bar.querySelector('.notif-ticker-seq');
+      const track = bar.querySelector('.notif-ticker-track');
+      if (!vp || !seq || !track) return;
+      const vw = Math.max(220, vp.clientWidth || 320);
+      bar.style.setProperty('--ntf-vw', vw + 'px');
+      const seqW = Math.max(vw, seq.scrollWidth || vw);
+      const chars = Number(bar.getAttribute('data-chars')) || 60;
+      const durByPx = seqW / 56;
+      const durByChars = chars * 0.22;
+      const durSec = Math.min(45, Math.max(14, Math.round(Math.max(durByPx, durByChars))));
+      track.style.setProperty('--ntf-dur', durSec + 's');
+    }
+
+    function renderNotifTickerModalBody_() {
+      const body = document.getElementById('notif-ticker-modal-body');
+      if (!body) return;
+      if (!_activeBannerNotifs.length) {
+        body.innerHTML = '';
+        return;
+      }
+      const iconMap = { INFO: '📢', WARN: '⚠️', URGENT: '🚨', SUCCESS: '🎉' };
+      body.innerHTML = `
+        <div class="notif-modal-list">
+          ${_activeBannerNotifs.map(n => {
+            const type = String(n.type || 'INFO').toUpperCase();
+            const icon = iconMap[type] || '📢';
+            return `
+              <div class="notif-modal-card ${esc(type)}">
+                <div class="notif-modal-head">
+                  <div class="notif-modal-title">${icon} ${esc(n.title || 'تنبيه هام')}</div>
+                  <button type="button" class="notif-modal-dismiss" data-ntf-id="${esc(n.id)}" onclick="dismissNotifBanner(this.getAttribute('data-ntf-id'))">إخفاء هذا التنبيه</button>
+                </div>
+                <div class="notif-modal-msg">${esc(n.message || '')}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div style="margin-top:14px;text-align:left;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="closeModalById('notif-ticker-modal')">حسناً، إغلاق</button>
+        </div>
+      `;
+    }
+
+    function openNotifTickerModal() {
+      if (!_activeBannerNotifs.length) return;
+      const modal = document.getElementById('notif-ticker-modal');
+      if (!modal) return;
+      renderNotifTickerModalBody_();
+      modal.classList.remove('hidden');
+    }
+
     function dismissNotifBanner(id) {
       try { sessionStorage.setItem('nabigh_ntf_hide_' + id, '1'); } catch (e) {}
-      const el = document.getElementById('ntf-item-' + id);
-      if (el) el.remove();
-      const wrap = document.getElementById('notifs-banner-wrap');
-      if (wrap && wrap.children.length === 0) wrap.classList.add('hidden');
+      renderNotificationsBanner(_rawBannerNotifs);
+      const modal = document.getElementById('notif-ticker-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        if (_activeBannerNotifs.length > 0) {
+          renderNotifTickerModalBody_();
+        } else {
+          closeModalById('notif-ticker-modal');
+        }
+      }
     }
 
     function renderNotificationsBanner(notifs) {
       const wrap = document.getElementById('notifs-banner-wrap');
       if (!wrap) return;
-      const visible = (notifs || []).filter(n => {
+      _rawBannerNotifs = Array.isArray(notifs) ? notifs : [];
+      const visible = _rawBannerNotifs.filter(n => {
+        if (!n || (!n.message && !n.title)) return false;
         try { return sessionStorage.getItem('nabigh_ntf_hide_' + n.id) !== '1'; } catch (e) { return true; }
       });
+      _activeBannerNotifs = visible;
       if (visible.length === 0) {
         wrap.classList.add('hidden');
         wrap.innerHTML = '';
         return;
       }
+
       const iconMap = { INFO: '📢', WARN: '⚠️', URGENT: '🚨', SUCCESS: '🎉' };
-      wrap.innerHTML = visible.map(n => `
-        <div id="ntf-item-${esc(n.id)}" class="notif-bar ${esc(n.type || 'INFO')}">
-          <div>
-            <strong>${iconMap[n.type] || '📢'} ${esc(n.title || 'تنبيه')}</strong>
-            <div style="margin-top:2px;">${esc(n.message)}</div>
+      const hasUrgent = visible.some(n => String(n.type || '').toUpperCase() === 'URGENT');
+      let totalChars = 0;
+
+      const joinedItemsHtml = visible.map(n => {
+        const type = String(n.type || 'INFO').toUpperCase();
+        const icon = iconMap[type] || '📢';
+        const cleanTitle = String(n.title || 'تنبيه').replace(/\s+/g, ' ').trim();
+        const cleanMsg = String(n.message || '').replace(/\s+/g, ' ').trim();
+        const combined = cleanTitle && cleanMsg ? (cleanTitle + ': ' + cleanMsg) : (cleanMsg || cleanTitle);
+        totalChars += combined.length + 6;
+        return `<span class="notif-ticker-item"><span aria-hidden="true">${icon}</span><span>${esc(combined)}</span></span>`;
+      }).join('<span class="notif-ticker-sep" aria-hidden="true">◆</span>');
+
+      const seqHtml = joinedItemsHtml + (visible.length > 1 ? '<span class="notif-ticker-sep" aria-hidden="true">◆</span>' : '');
+
+      wrap.innerHTML = `
+        <div id="notif-ticker-bar" class="notif-ticker-bar" role="button" tabindex="0"
+             data-chars="${totalChars}"
+             aria-label="تنبيه هام من الإدارة - اضغط لقراءة التفاصيل كاملة"
+             title="اضغط لعرض نص التنبيه كاملاً">
+          <div class="notif-ticker-badge ${hasUrgent ? 'is-urgent' : ''}">
+            <span class="notif-pulse-dot" aria-hidden="true"></span>
+            <span aria-hidden="true">${hasUrgent ? '🚨' : '🔔'}</span>
+            <span>تنبيه هام</span>
           </div>
-          <button type="button" class="notif-close" title="إخفاء" onclick="dismissNotifBanner('${esc(n.id)}')">✕</button>
+          <div class="notif-ticker-viewport">
+            <div class="notif-ticker-track">
+              <div class="notif-ticker-seq">${seqHtml}</div>
+              <div class="notif-ticker-seq" aria-hidden="true">${seqHtml}</div>
+            </div>
+          </div>
         </div>
-      `).join('');
+      `;
       wrap.classList.remove('hidden');
+
+      const bar = document.getElementById('notif-ticker-bar');
+      if (bar) {
+        bar.addEventListener('touchstart', function() {
+          bar._touchStartTs = Date.now();
+          bar.classList.add('is-paused');
+        }, { passive: true });
+        const endTouch = function() {
+          bar._lastTouchHoldMs = Date.now() - (bar._touchStartTs || Date.now());
+          bar.classList.remove('is-paused');
+        };
+        bar.addEventListener('touchend', endTouch, { passive: true });
+        bar.addEventListener('touchcancel', endTouch, { passive: true });
+        bar.addEventListener('click', function() {
+          const heldMs = bar._lastTouchHoldMs || 0;
+          bar._lastTouchHoldMs = 0;
+          if (heldMs > 650) return;
+          openNotifTickerModal();
+        });
+        bar.addEventListener('keydown', function(ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            openNotifTickerModal();
+          }
+        });
+      }
+
+      syncNotifTickerMetrics_();
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(syncNotifTickerMetrics_);
+      }
+      if (!_notifResizeBound) {
+        _notifResizeBound = true;
+        let rTimer = null;
+        window.addEventListener('resize', function() {
+          clearTimeout(rTimer);
+          rTimer = setTimeout(syncNotifTickerMetrics_, 150);
+        });
+      }
     }
 
     function getExamStyle() {
