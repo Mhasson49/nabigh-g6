@@ -1,0 +1,21 @@
+{
+  "name": "منصة نابغ التعليمية — الصف السادس الأساسي",
+  "short_name": "نابغ سادس",
+  "description": "المنهج السوداني الكامل للصف السادس الأساسي مع المعلم الذكي وامتحانات الشهادة — يعمل بالإنترنت وبدونه",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#1e1b4b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

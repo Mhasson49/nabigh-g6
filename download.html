@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1e1b4b">
+  <title>تحميل منصة نابغ التعليمية — الصف السادس الأساسي</title>
+  <meta name="description" content="حمّل تطبيق منصة نابغ التعليمية للصف السادس الأساسي (المنهج السوداني الكامل) لأندرويد أو افتح نسخة الآيفون والحاسوب — يعمل بالإنترنت وبدونه.">
+  <meta property="og:title" content="🎓 تحميل منصة نابغ التعليمية — الصف السادس الأساسي">
+  <meta property="og:description" content="الكتب الـ 8 + الملخصات الذكية + التصحيح الحي بالقلم الأحمر + يعمل بدون إنترنت. جرّبه مجاناً الآن!">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.22);
+      --primary: #4f46e5;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 18% 8%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 18px 14px 44px; }
+
+    /* تنبيه متصفح فيسبوك/إنستغرام الداخلي */
+    .inapp-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.25));
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #fef3c7;
+    }
+    .inapp-banner.show { display: block; }
+    .inapp-banner strong { color: #fde68a; }
+
+    /* الترويسة */
+    .hero {
+      text-align: center;
+      padding: 22px 16px 20px;
+      background: linear-gradient(145deg, rgba(49, 46, 129, 0.58), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(165, 180, 252, 0.28);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      margin-bottom: 16px;
+    }
+    .hero-icon {
+      width: 74px; height: 74px;
+      margin: 0 auto 10px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #4f46e5, #0d9488);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 38px;
+      box-shadow: 0 10px 28px rgba(79, 70, 229, 0.45);
+    }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .hero h1 { margin: 4px 0 6px; font-size: 23px; font-weight: 900; color: #fff; line-height: 1.35; }
+    .hero p { margin: 0 auto; max-width: 560px; font-size: 14px; color: var(--muted); }
+    .device-chip {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.22);
+      border: 1px solid rgba(165, 180, 252, 0.35);
+      color: #e0e7ff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* بطاقات التحميل والفتح */
+    .cards-stack { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+    .dl-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 16px;
+      position: relative;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+    .dl-card.recommended {
+      border-color: rgba(52, 211, 153, 0.7);
+      background: linear-gradient(155deg, rgba(6, 78, 59, 0.34), rgba(15, 23, 42, 0.88));
+      box-shadow: 0 12px 34px rgba(16, 185, 129, 0.16);
+    }
+    .rec-badge {
+      display: none;
+      position: absolute;
+      top: -11px; left: 16px;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 11px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    }
+    .dl-card.recommended .rec-badge { display: inline-block; }
+
+    .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .os-ico {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 25px; flex-shrink: 0;
+    }
+    .os-ico.android { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .os-ico.ios { background: rgba(99, 102, 241, 0.22); border: 1px solid rgba(165, 180, 252, 0.45); }
+    .card-head h2 { margin: 0; font-size: 17px; font-weight: 900; color: #fff; }
+    .card-head span { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: .16s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35); }
+    .btn-indigo { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; box-shadow: 0 8px 22px rgba(79, 70, 229, 0.35); }
+    .btn-whatsapp { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(165, 180, 252, 0.35);
+      color: #e0e7ff;
+      font-size: 13.5px;
+      padding: 10px 14px;
+    }
+    .meta-row {
+      display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 9px; font-size: 11.5px; color: #94a3b8; font-weight: 700;
+    }
+
+    /* خطوات التثبيت */
+    .guide-box {
+      margin-top: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .guide-box summary {
+      padding: 10px 13px;
+      font-size: 13px; font-weight: 800; color: #fde68a;
+      cursor: pointer; list-style: none;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .guide-box summary::-webkit-details-marker { display: none; }
+    .guide-list {
+      padding: 0 13px 12px; margin: 0;
+      display: flex; flex-direction: column; gap: 8px;
+      font-size: 12.5px; color: #e2e8f0;
+    }
+    .guide-item {
+      display: flex; gap: 8px; align-items: flex-start;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 8px 10px; border-radius: 10px;
+    }
+    .step-num {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #4f46e5; color: #fff;
+      font-size: 11.5px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .safe-note {
+      margin-top: 6px; padding: 8px 10px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border-right: 3px solid #10b981;
+      font-size: 12px; color: #a7f3d0;
+    }
+
+    /* المزايا والباقات */
+    .sec-title { font-size: 16.5px; font-weight: 900; color: #fff; margin: 20px 0 10px; display: flex; align-items: center; gap: 8px; }
+    .feat-grid, .plans-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .feat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px; padding: 12px; }
+    .feat-card strong { display: block; font-size: 13.5px; color: #fff; margin-bottom: 3px; }
+    .feat-card span { font-size: 12px; color: var(--muted); }
+    .plan-card {
+      background: var(--bg-card); border: 1.5px solid var(--border);
+      border-radius: 16px; padding: 14px 12px; text-align: center;
+    }
+    .plan-card.best {
+      border-color: rgba(245, 158, 11, 0.65);
+      background: linear-gradient(160deg, rgba(120, 53, 15, 0.3), rgba(15, 23, 42, 0.88));
+    }
+    .plan-name { font-size: 13.5px; font-weight: 900; color: #fff; }
+    .plan-price { font-size: 20px; font-weight: 900; color: #34d399; margin: 4px 0; }
+    .plan-card.best .plan-price { color: #fbbf24; }
+    .plan-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* أزرار الدعم والمشاركة */
+    .footer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+    .foot-note { text-align: center; margin-top: 20px; font-size: 12px; color: #94a3b8; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 560px) {
+      .hero h1 { font-size: 20px; }
+      .feat-grid, .plans-grid, .footer-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- تنبيه تلقائي لمن يفتح الرابط من متصفح فيسبوك أو إنستغرام الداخلي -->
+    <div id="inapp-banner" class="inapp-banner">
+      <strong>⚠️ تنبيه سريع لمستخدمي فيسبوك:</strong> لضمان تنزيل الملف بدون مشاكل، اضغط على النقاط الثلاث <strong>(⋮)</strong> أعلى الشاشة واختر <strong>«فتح في المتصفح / Open in Chrome أو Safari»</strong>.
+    </div>
+
+    <!-- الترويسة -->
+    <header class="hero">
+      <div class="hero-icon">🎓</div>
+      <div class="hero-pill">📴 يعمل بالإنترنت وبدونه • المنهج السوداني الكامل</div>
+      <h1>منصة نابغ التعليمية — الصف السادس الأساسي</h1>
+      <p>الكتب المدرسية الـ 8، الملخصات الذكية، امتحانات الولايات بالتصحيح الحيّ بالقلم الأحمر، كاميرا تصحيح الكراسة، والتسميع الصوتي — مع تجربة مجانية مفتوحة قبل الاشتراك.</p>
+      <div id="device-chip" class="device-chip">🔍 جاري تحديد النسخة الأنسب لجهازك...</div>
+    </header>
+
+    <!-- بطاقات التحميل والفتح (تُرتّب تلقائياً حسب نوع جهاز المستخدم) -->
+    <section id="cards-stack" class="cards-stack">
+      <!-- بطاقة أندرويد -->
+      <article id="card-android" class="dl-card">
+        <span class="rec-badge">✨ الأنسب لجهازك الحالي</span>
+        <div class="card-head">
+          <div class="os-ico android">🤖</div>
+          <div>
+            <h2>تطبيق أندرويد الرسمي (APK)</h2>
+            <span>يتضمن المنبّه التلقائي بنغمة الجرس والعمل بدون إنترنت</span>
+          </div>
+        </div>
+        <a id="apk-download-btn" class="btn btn-emerald" href="./Nabigh_G6.apk" download="نابغ_سادس_ابتدائي_v1.apk" onclick="onApkDownloadClick()">
+          ⬇️ تحميل التطبيق الآن (Nabigh_G6.apk)
+        </a>
+        <div class="meta-row">
+          <span>✅ آمن 100% ومفحوص</span>
+          <span>🔔 منبّه حصص يعمل والتطبيق مغلق</span>
+          <span>🎁 تجربة مجانية بالداخل</span>
+        </div>
+
+        <details id="android-guide" class="guide-box" open>
+          <summary><span>📌 طريقة التثبيت في 30 ثانية (اقرأها قبل التثبيت)</span><span>▾</span></summary>
+          <div class="guide-list">
+            <div class="guide-item">
+              <span class="step-num">1</span>
+              <div>بعد انتهاء التحميل اضغط على ملف <strong>Nabigh_G6.apk</strong> من شريط الإشعارات أو مجلد التنزيلات واضغط <strong>«تثبيت»</strong>.</div>
+            </div>
+            <div class="guide-item">
+              <span class="step-num">2</span>
+              <div>إذا طلب الهاتف <strong>«السماح بالتثبيت من هذا المصدر»</strong>، اضغط «الإعدادات» وفعّل الخيار ثم ارجع واضغط <strong>«تثبيت»</strong>.</div>
+            </div>
+            <div class="guide-item">
+              <span class="step-num">3</span>
+              <div>إذا ظهرت رسالة <strong>Google Play Protect</strong> (لأن التطبيق يُوزّع مباشرةً خارج المتجر)، اضغط <strong>«مزيد من التفاصيل / More details»</strong> ثم <strong>«التثبيت على أي حال / Install anyway»</strong>.</div>
+            </div>
+            <div class="safe-note">💡 بعد فتح التطبيق: اضغط <strong>«🎬 كيف تستخدم المنصة؟»</strong> لمشاهدة الدليل السينمائي، ثم <strong>«🎁 جرّب المنصة مجاناً»</strong> بدون تسجيل!</div>
+          </div>
+        </details>
+      </article>
+
+      <!-- بطاقة الآيفون واللابتوب (PWA) -->
+      <article id="card-ios" class="dl-card">
+        <span class="rec-badge">✨ الأنسب لجهازك الحالي</span>
+        <div class="card-head">
+          <div class="os-ico ios">🍏</div>
+          <div>
+            <h2>نسخة الآيفون (iOS) والحاسوب والمتصفح</h2>
+            <span>تفتح فوراً بدون تحميل ملف وتعمل أوفلاين بأيقونة على شاشتك</span>
+          </div>
+        </div>
+        <a class="btn btn-indigo" href="./">
+          🚀 فتح منصة نابغ مباشرةً الآن
+        </a>
+        <div class="meta-row">
+          <span>🍏 iPhone &amp; iPad</span>
+          <span>💻 Windows &amp; Mac</span>
+          <span>📴 تعمل أوفلاين بعد أول فتح</span>
+        </div>
+
+        <details id="ios-guide" class="guide-box">
+          <summary><span>📲 كيف تثبّتها كتطبيق مستقل على الآيفون أو اللابتوب؟</span><span>▾</span></summary>
+          <div class="guide-list">
+            <div class="guide-item">
+              <span class="step-num">1</span>
+              <div><strong>على الآيفون (iOS):</strong> افتح المنصة بمتصفح <strong>Safari</strong>، اضغط زر المشاركة بالأسفل <strong>(⬆️)</strong>، اختر <strong>«إضافة إلى الشاشة الرئيسية / Add to Home Screen»</strong> ثم <strong>«إضافة»</strong>.</div>
+            </div>
+            <div class="guide-item">
+              <span class="step-num">2</span>
+              <div><strong>على الحاسوب (Chrome / Edge):</strong> افتح المنصة ثم اضغط أيقونة التثبيت في شريط العنوان بالأعلى لتظهر كبرنامج مستقل على سطح المكتب.</div>
+            </div>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- المزايا -->
+    <h3 class="sec-title">🌟 ماذا سيجد ابنك داخل «منصة نابغ»؟</h3>
+    <section class="feat-grid">
+      <div class="feat-card">
+        <strong>🖍️ التصحيح الحيّ بالقلم الأحمر</strong>
+        <span>يصحح الأستاذ ورقة الامتحان سؤالاً بسؤال، يكتب الصواب بالأحمر، ويطبع الختم الرسمي وشهادة التفوق.</span>
+      </div>
+      <div class="feat-card">
+        <strong>📚 المواد الـ 8 + امتحانات الولايات</strong>
+        <span>نصوص الكتب المدرسية، ملخصات ذكية بـ 6 محاور، فيديوهات شرح، وخرائط مصورة تفاعلية.</span>
+      </div>
+      <div class="feat-card">
+        <strong>📷 كاميرا الكراسة + 🎙️ التسميع الصوتي</strong>
+        <span>صوّر حل المسألة باليد ليراجع الأستاذ خطواتك، وسمّع السور والأبيات بالصوت كلمة بكلمة.</span>
+      </div>
+      <div class="feat-card">
+        <strong>👨‍👩‍👧‍👦 ركن ولي الأمر + 📴 يعمل بدون نت</strong>
+        <span>رابط مباشر لمتابعة دقائق التركيز والدرجات من هاتفك، مع حفظ المنهج للعمل أوفلاين.</span>
+      </div>
+    </section>
+
+    <!-- الباقات -->
+    <h3 class="sec-title">💳 باقات الاشتراك (بعد التجربة المجانية)</h3>
+    <section class="plans-grid">
+      <div class="plan-card">
+        <div class="plan-name">نظام الشهر (30 يوماً)</div>
+        <div class="plan-price">35,000 ج.س</div>
+        <div class="plan-sub">فتح فوري 24 ساعة فور رفع إشعار بنكك</div>
+      </div>
+      <div class="plan-card best">
+        <div class="plan-name">🌟 نظام السنة الدراسية (الأوفر)</div>
+        <div class="plan-price">70,000 ج.س</div>
+        <div class="plan-sub">يغطي العام كاملاً حتى آخر يوم في الامتحانات</div>
+      </div>
+    </section>
+
+    <!-- أزرار الدعم والمشاركة -->
+    <section class="footer-actions">
+      <a id="wa-support-btn" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">
+        💬 استفسار عبر واتساب
+      </a>
+      <button type="button" class="btn btn-ghost" onclick="copyDownloadLink()">
+        🔗 نسخ رابط صفحة التحميل
+      </button>
+    </section>
+
+    <footer class="foot-note">
+      🎓 منصة نابغ التعليمية — الصف السادس الأساسي (السودان)<br>
+      تعمل بأعلى كفاءة عبر تطبيق أندرويد أو المتصفح بالإنترنت وبدونه.
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* ضع رقم واتساب الدعم الخاص بمنصة نابغ بصيغة دولية بدون + (مثال: 249912345678) */
+    var SUPPORT_WHATSAPP = '249923021446';
+
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(function() { t.classList.remove('show'); }, 3000);
+    }
+
+    function onApkDownloadClick() {
+      showToast('⬇️ بدأ تحميل Nabigh_G6.apk — راجع شريط الإشعارات');
+    }
+
+    function copyDownloadLink() {
+      var url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function() {
+          showToast('✅ تم نسخ رابط التحميل لمشاركته');
+        }).catch(function() { fallbackCopy(url); });
+      } else {
+        fallbackCopy(url);
+      }
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('✅ تم نسخ رابط التحميل'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    (function initPage() {
+      var ua = navigator.userAgent || '';
+      var isAndroid = /Android/i.test(ua);
+      var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isInApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(ua);
+
+      if (isInApp) {
+        var banner = document.getElementById('inapp-banner');
+        if (banner) banner.classList.add('show');
+      }
+
+      var chip = document.getElementById('device-chip');
+      var stack = document.getElementById('cards-stack');
+      var androidCard = document.getElementById('card-android');
+      var iosCard = document.getElementById('card-ios');
+      var androidGuide = document.getElementById('android-guide');
+      var iosGuide = document.getElementById('ios-guide');
+
+      if (isIOS) {
+        if (chip) chip.textContent = '🍏 تم اكتشاف جهاز آيفون/آيباد — النسخة المباشرة جاهزة لك';
+        if (iosCard) iosCard.classList.add('recommended');
+        if (stack && iosCard) stack.insertBefore(iosCard, stack.firstChild);
+        if (iosGuide) iosGuide.open = true;
+        if (androidGuide) androidGuide.open = false;
+      } else if (isAndroid) {
+        if (chip) chip.textContent = '🤖 تم اكتشاف هاتف أندرويد — حمّل التطبيق الرسمي بالأسفل';
+        if (androidCard) androidCard.classList.add('recommended');
+        if (androidGuide) androidGuide.open = true;
+      } else {
+        if (chip) chip.textContent = '💻 تم اكتشاف حاسوب — افتح المنصة مباشرةً أو حمّل ملف أندرويد';
+        if (iosCard) iosCard.classList.add('recommended');
+        if (stack && iosCard) stack.insertBefore(iosCard, stack.firstChild);
+        if (iosGuide) iosGuide.open = true;
+        if (androidGuide) androidGuide.open = false;
+      }
+
+      var waBtn = document.getElementById('wa-support-btn');
+      if (waBtn) {
+        var cleanWa = String(SUPPORT_WHATSAPP || '').replace(/\D/g, '');
+        if (cleanWa && cleanWa.length >= 10) {
+          var waText = encodeURIComponent('السلام عليكم، لدي استفسار بخصوص تحميل واستخدام منصة نابغ (الصف السادس الأساسي).');
+          waBtn.href = 'https://wa.me/' + cleanWa + '?text=' + waText;
+        } else {
+          waBtn.style.display = 'none';
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
