@@ -1,5 +1,5 @@
 /* Service Worker لمنصة نابغ التعليمية — تشغيل فوري أوفلاين بدون أخطاء Redirect */
-const CACHE_NAME = 'nabigh-g6-pwa-v9-20261217-084107';
+const CACHE_NAME = 'nabigh-g6-pwa-v9-20261217-224256';
 const SHELL_URL = new URL('./', self.location.href).href;
 const EXTRA_ASSETS = ['./manifest.json', './icon.svg'];
 
