@@ -16833,7 +16833,7 @@ function startDeviceHeartbeat_(email, devId, token) {
   stopDeviceHeartbeat_();
   DEV_GUARD_HEARTBEAT = setInterval(function() {
     if (!document.hidden) runHardSessionHeartbeatCheck_(email, devId, token);
-  }, 90000);
+  }, 150000);
 }
 
 function runHardSessionHeartbeatCheck_(email, devId, token) {
@@ -17099,12 +17099,12 @@ async function adminFreezeDeviceUI(targetEmail, freezeFlag) {
 
  
 window.addEventListener('focus', function() {
-  triggerImmediateSessionGuardCheck_(30000);
+  triggerImmediateSessionGuardCheck_(60000);
 });
 
 document.addEventListener('visibilitychange', function() {
   if (document.visibilityState === 'visible') {
-    triggerImmediateSessionGuardCheck_(30000);
+    triggerImmediateSessionGuardCheck_(60000);
   }
 });
 
@@ -17118,7 +17118,7 @@ function hookNavigationAndLogoutForDeviceGuard_() {
     if (typeof window[fnName] === 'function' && !window[fnName]._devNavGuarded) {
       var origNav = window[fnName];
       window[fnName] = function() {
-        triggerImmediateSessionGuardCheck_(30000);
+        triggerImmediateSessionGuardCheck_(60000);
         return origNav.apply(this, arguments);
       };
       window[fnName]._devNavGuarded = true;
@@ -34235,6 +34235,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     schedule: null,
     context: null,
     loadedEmail: '',
+    lastServerFetchedEmail: '',
+    lastServerFetchedAt: 0,
+    dashBootTimer: null,
     activeTab: 'TODAY', 
     selectedDayKey: '',
     loadingServer: false,
@@ -35223,6 +35226,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
           if (getEmail_() !== reqEmail) return;
           if (res && res.ok) {
             SS_STATE.syncState = 'saved';
+            SS_STATE.lastServerFetchedAt = 0;
             if (typeof res.totalXp === 'number' && SS_STATE.context) {
               SS_STATE.context.totalXp = res.totalXp;
               safeWriteJson_(CTX_PREFIX + reqEmail, SS_STATE.context);
@@ -35254,9 +35258,20 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     else SAVE_DEBOUNCE = setTimeout(doPush_, 700);
   }
 
-  function fetchServerScheduleAndContext_() {
+  function fetchServerScheduleAndContext_(force) {
     var em = getEmail_();
     if (!em || isGuestUser_()) return;
+    if (SS_STATE.lastServerFetchedEmail && SS_STATE.lastServerFetchedEmail !== em) {
+      SS_STATE.lastServerFetchedEmail = '';
+      SS_STATE.lastServerFetchedAt = 0;
+    }
+    
+    if (!force) {
+      if (SS_STATE.loadingServer) return;
+      if (SS_STATE.lastServerFetchedEmail === em && (Date.now() - SS_STATE.lastServerFetchedAt) < 300000) {
+        return;
+      }
+    }
     if (window.NabighOffline && typeof NabighOffline.isOnline === 'function' && !NabighOffline.isOnline()) return;
     if (typeof google === 'undefined' || !google.script || !google.script.run) return;
 
@@ -35268,6 +35283,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         SS_STATE.loadingServer = false;
         if (getEmail_() !== em) return;
         if (!res || !res.ok) return;
+
+        SS_STATE.lastServerFetchedEmail = em;
+        SS_STATE.lastServerFetchedAt = Date.now();
 
         if (res.context) {
           SS_STATE.context = res.context;
@@ -37317,8 +37335,10 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         google.script.run
           .withSuccessHandler(function(res) {
             if (getEmail_() !== em) return;
-            if (res && res.ok) fetchServerScheduleAndContext_();
-            else enqueueGapCert_(em, certItem);
+            if (res && res.ok) {
+              SS_STATE.lastServerFetchedAt = 0;
+              fetchServerScheduleAndContext_(true);
+            } else enqueueGapCert_(em, certItem);
           })
           .withFailureHandler(function() {
             enqueueGapCert_(em, certItem);
@@ -37943,7 +37963,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         var r = origDash.apply(this, arguments);
         loadLocalState_();
         setTimeout(renderDashboardTodayWidget_, 30);
-        setTimeout(fetchServerScheduleAndContext_, 900);
+        clearTimeout(SS_STATE.dashBootTimer);
+        SS_STATE.dashBootTimer = setTimeout(function() { fetchServerScheduleAndContext_(false); }, 5500);
         return r;
       };
       window.renderDashboard._ssHooked = true;
@@ -37969,6 +37990,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   function resetSmartScheduleOnLogout_() {
     clearTimeout(SAVE_DEBOUNCE);
     SAVE_DEBOUNCE = null;
+    clearTimeout(SS_STATE.dashBootTimer);
+    SS_STATE.dashBootTimer = null;
     SAVE_IN_FLIGHT = false;
     PENDING_CLOUD_SYNC = false;
     PENDING_XP_DELTA = 0;
@@ -37988,6 +38011,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     SS_STATE.schedule = null;
     SS_STATE.context = null;
     SS_STATE.loadedEmail = '';
+    SS_STATE.lastServerFetchedEmail = '';
+    SS_STATE.lastServerFetchedAt = 0;
     SS_STATE.editing = null;
     SS_STATE.loadingServer = false;
     SS_STATE.syncState = 'idle';
@@ -39634,7 +39659,17 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
 
 (function initNabighParentPortal_() {
-  var PP_STATE = { hasPin: false, activePin: '', report: null, activeMissions: [], loadedEmail: '' };
+  var PP_STATE = {
+    hasPin: false,
+    activePin: '',
+    report: null,
+    activeMissions: [],
+    loadedEmail: '',
+    lastOverviewFetchedEmail: '',
+    lastOverviewFetchedAt: 0,
+    overviewFetching: false,
+    dashBootTimer: null
+  };
 
   function getEmail_() {
     return (window.STATE && STATE.user && STATE.user.email)
@@ -39715,6 +39750,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         PP_STATE.hasPin = true;
         PP_STATE.activePin = pin;
         PP_STATE.report = res.report;
+        PP_STATE.loadedEmail = getEmail_();
+        PP_STATE.lastOverviewFetchedEmail = PP_STATE.loadedEmail;
+        PP_STATE.lastOverviewFetchedAt = Date.now();
         PP_STATE.activeMissions = (res.report.missions || []).filter(function(m) { return m.status === 'ACTIVE' || m.status === 'CLAIMED'; });
         renderDashboardMissionBanner_();
         renderParentDashboard_();
@@ -39823,6 +39861,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         if (typeof hideLoader === 'function') hideLoader();
         if (res && res.ok && res.report) {
           PP_STATE.report = res.report;
+          PP_STATE.lastOverviewFetchedEmail = getEmail_();
+          PP_STATE.lastOverviewFetchedAt = Date.now();
           PP_STATE.activeMissions = (res.report.missions || []).filter(function(m) { return m.status === 'ACTIVE' || m.status === 'CLAIMED'; });
           renderParentDashboard_();
           renderDashboardMissionBanner_();
@@ -39866,6 +39906,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         hideLoader();
         showToast((res && res.message) || 'تم.');
         PP_STATE.activeMissions.forEach(function(m) { if (m.id === missionId) m.status = 'CLAIMED'; });
+        PP_STATE.lastOverviewFetchedAt = 0;
         renderDashboardMissionBanner_();
       })
       .withFailureHandler(function(err) { hideLoader(); showToast('خطأ: ' + err.message); })
@@ -39911,11 +39952,16 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   }
 
   function resetParentPortalState_() {
+    clearTimeout(PP_STATE.dashBootTimer);
+    PP_STATE.dashBootTimer = null;
     PP_STATE.hasPin = false;
     PP_STATE.activePin = '';
     PP_STATE.report = null;
     PP_STATE.activeMissions = [];
     PP_STATE.loadedEmail = '';
+    PP_STATE.lastOverviewFetchedEmail = '';
+    PP_STATE.lastOverviewFetchedAt = 0;
+    PP_STATE.overviewFetching = false;
     window.ppClosePortalModal();
     var body = document.getElementById('pp-modal-body');
     if (body) body.innerHTML = '';
@@ -39934,43 +39980,77 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       var raw = localStorage.getItem('nabigh_daily_log_v1_' + em + '_' + iso);
       if (!raw) return;
       var log = JSON.parse(raw);
-      if (log && Number(log.focusMin) > 0) {
-        google.script.run
-          .withSuccessHandler(function() {})
-          .withFailureHandler(function() {})
-          .recordHonestParentTelemetry(em, 'FOCUS_SYNC', log);
-      }
+      var curMins = Number(log && log.focusMin) || 0;
+      var curSess = Number(log && log.sessions) || 0;
+      if (curMins <= 0 && curSess <= 0) return;
+
+      var syncKey = 'nabigh_pp_focus_synced_v1_' + em + '_' + iso;
+      var prevMins = 0;
+      var prevSess = 0;
+      try {
+        var prevRaw = localStorage.getItem(syncKey);
+        if (prevRaw) {
+          var prevObj = JSON.parse(prevRaw);
+          prevMins = Number(prevObj && prevObj.mins) || 0;
+          prevSess = Number(prevObj && prevObj.sessions) || 0;
+        }
+      } catch (e) {}
+
+      
+      if (curMins <= prevMins && curSess <= prevSess) return;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.ok) {
+            try {
+              localStorage.setItem(syncKey, JSON.stringify({ mins: curMins, sessions: curSess }));
+            } catch (e) {}
+          }
+        })
+        .withFailureHandler(function() {})
+        .recordHonestParentTelemetry(em, 'FOCUS_SYNC', log);
     } catch (e) {}
   }
 
-  function fetchOverviewOnce_() {
+  function fetchOverviewOnce_(force) {
     var em = getEmail_();
     if (isGuest_()) {
       resetParentPortalState_();
       return;
     }
     if (!em) return;
-    if (PP_STATE.loadedEmail === em) return;
-    if (PP_STATE.loadedEmail && PP_STATE.loadedEmail !== em) {
+    if ((PP_STATE.loadedEmail && PP_STATE.loadedEmail !== em) ||
+        (PP_STATE.lastOverviewFetchedEmail && PP_STATE.lastOverviewFetchedEmail !== em)) {
       resetParentPortalState_();
+    }
+    if (!force) {
+      if (PP_STATE.overviewFetching) return;
+      if (PP_STATE.lastOverviewFetchedEmail === em && (Date.now() - PP_STATE.lastOverviewFetchedAt) < 180000) {
+        return;
+      }
     }
     if (window.NabighOffline && !NabighOffline.isOnline()) return;
     if (typeof google === 'undefined' || !google.script || !google.script.run) return;
     PP_STATE.loadedEmail = em;
+    PP_STATE.overviewFetching = true;
     google.script.run
       .withSuccessHandler(function(res) {
+        PP_STATE.overviewFetching = false;
         if (getEmail_() !== em) return;
         if (res && res.ok) {
           PP_STATE.hasPin = Boolean(res.hasPin);
           PP_STATE.activeMissions = res.activeMissions || [];
+          PP_STATE.lastOverviewFetchedEmail = em;
+          PP_STATE.lastOverviewFetchedAt = Date.now();
           renderDashboardMissionBanner_();
         }
       })
       .withFailureHandler(function() {
+        PP_STATE.overviewFetching = false;
         if (PP_STATE.loadedEmail === em) PP_STATE.loadedEmail = '';
       })
       .getStudentParentOverview(em);
-    setTimeout(syncTodayFocusToServer_, 2500);
+    setTimeout(syncTodayFocusToServer_, 1500);
   }
 
   function installParentPortalHooks_() {
@@ -39981,9 +40061,12 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         var r = origDash.apply(this, arguments);
         setTimeout(function() {
           injectParentPortalButton_();
-          fetchOverviewOnce_();
           renderDashboardMissionBanner_();
         }, 120);
+        clearTimeout(PP_STATE.dashBootTimer);
+        PP_STATE.dashBootTimer = setTimeout(function() {
+          fetchOverviewOnce_(false);
+        }, 3500);
         return r;
       };
       window.renderDashboard._ppHooked = true;
@@ -44498,6 +44581,11 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     shotPreview: '',
     shotKB: 0,
     myTickets: [],
+    lastTicketsEmail: '',
+    lastTicketsFetchedEmail: '',
+    lastTicketsFetchedAt: 0,
+    ticketsFetching: false,
+    dashBootTimer: null,
     adminSubTab: 'COMPLAINTS',
     adminErrFilter: 'OPEN',
     adminCmpFilter: 'OPEN',
@@ -44994,7 +45082,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var m = ensureComplaintModal_();
     m.classList.remove('hidden');
     renderComplaintModalBody_();
-    fetchMyComplaintsQuietly_(true);
+    fetchMyComplaintsQuietly_(true, true);
   };
 
   window.smSubmitComplaintUI = function() {
@@ -45030,7 +45118,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
           var sInp = document.getElementById('sm-cmp-shot');
           if (sInp) sInp.value = '';
           window.smCloseComplaintsModal();
-          fetchMyComplaintsQuietly_(false);
+          SM.lastTicketsFetchedAt = 0;
+          SM.lastTicketsFetchedEmail = '';
+          fetchMyComplaintsQuietly_(false, true);
           showComplaintSuccessPopup_(res.ticketId || '', res.message || '');
         } else if (resEl) {
           resEl.classList.remove('hidden');
@@ -45059,26 +45149,46 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       });
   };
 
-  function fetchMyComplaintsQuietly_(rerenderIfMy) {
+  function fetchMyComplaintsQuietly_(rerenderIfMy, force) {
     var em = getEmail_();
     if (!em || em.indexOf('@') === -1 || isGuestUser_()) {
       SM.myTickets = [];
       SM.lastTicketsEmail = '';
+      SM.lastTicketsFetchedEmail = '';
+      SM.lastTicketsFetchedAt = 0;
+      SM.ticketsFetching = false;
       return;
     }
-    if (SM.lastTicketsEmail && SM.lastTicketsEmail !== em) {
+    if ((SM.lastTicketsEmail && SM.lastTicketsEmail !== em) ||
+        (SM.lastTicketsFetchedEmail && SM.lastTicketsFetchedEmail !== em)) {
       SM.myTickets = [];
+      SM.lastTicketsFetchedAt = 0;
+      SM.lastTicketsFetchedEmail = '';
+      SM.ticketsFetching = false;
     }
     SM.lastTicketsEmail = em;
+
+    
+    if (!force) {
+      if (SM.ticketsFetching) return;
+      if (SM.lastTicketsFetchedEmail === em && (Date.now() - SM.lastTicketsFetchedAt) < 180000) {
+        if (rerenderIfMy || SM.modalTab === 'MY') renderComplaintModalBody_();
+        return;
+      }
+    }
 
     if (window.NabighOffline && !NabighOffline.isOnline()) return;
     if (typeof google === 'undefined' || !google.script || !google.script.run) return;
 
+    SM.ticketsFetching = true;
     google.script.run
       .withSuccessHandler(function(res) {
+        SM.ticketsFetching = false;
         if (getEmail_() !== em) return;
         if (res && res.ok && Array.isArray(res.tickets)) {
           SM.myTickets = res.tickets;
+          SM.lastTicketsFetchedEmail = em;
+          SM.lastTicketsFetchedAt = Date.now();
           res.tickets.forEach(function(t) {
             if (t.status === 'Resolved' && t.adminReply && typeof window.nbPushInboxNotification === 'function') {
               window.nbPushInboxNotification({
@@ -45094,7 +45204,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
           if (rerenderIfMy || SM.modalTab === 'MY') renderComplaintModalBody_();
         }
       })
-      .withFailureHandler(function() {})
+      .withFailureHandler(function() {
+        SM.ticketsFetching = false;
+      })
       .getStudentMyComplaints(em);
   }
 
@@ -45450,7 +45562,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       window.renderDashboard = function() {
         var r = origDash.apply(this, arguments);
         mountStudentSupportEntries_();
-        setTimeout(function() { fetchMyComplaintsQuietly_(false); }, 1500);
+        clearTimeout(SM.dashBootTimer);
+        SM.dashBootTimer = setTimeout(function() { fetchMyComplaintsQuietly_(false, false); }, 1500);
         return r;
       };
       window.renderDashboard._smHooked = true;
@@ -45460,8 +45573,13 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   });
 
   function resetSupportClientState_() {
+    clearTimeout(SM.dashBootTimer);
+    SM.dashBootTimer = null;
     SM.myTickets = [];
     SM.lastTicketsEmail = '';
+    SM.lastTicketsFetchedEmail = '';
+    SM.lastTicketsFetchedAt = 0;
+    SM.ticketsFetching = false;
     SM.shotBase64 = '';
     SM.shotPreview = '';
     SM.shotKB = 0;
@@ -46895,8 +47013,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
 
 (function initNabighLiveRadar_() {
-  var PRESENCE_INTERVAL_MS = 45000; 
-  var ADMIN_POLL_INTERVAL_MS = 20000; 
+  var PRESENCE_INTERVAL_MS = 90000; 
+  var ADMIN_POLL_INTERVAL_MS = 35000; 
   var LAST_ALERT_KEY = 'nab_radar_last_alert_id_v1';
   var BELL_PREF_KEY = 'nab_radar_bell_enabled_v1';
   var ADMIN_PIN_SS_KEY = 'nab_radar_admin_pin_ss';
@@ -46907,6 +47025,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   var lastData_ = null;
   var lastErrorReportTs_ = 0;
   var lastPresenceTs_ = 0;
+  var lastAdminPollTs_ = 0;
   var customSectionLabel_ = '';
   var kodularConfirmed_ = false;
 
@@ -46995,7 +47114,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     if (!navigator.onLine) return;
     if (!force && document.visibilityState === 'hidden') return;
     var now = Date.now();
-    if (!force && (now - lastPresenceTs_) < 20000) return;
+    if (!force && (now - lastPresenceTs_) < 30000) return;
     if (!window.google || !window.google.script || !window.google.script.run) return;
 
     lastPresenceTs_ = now;
@@ -47020,7 +47139,12 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   setTimeout(function() { sendPresenceHeartbeat_(true); }, 3500);
   setInterval(function() { sendPresenceHeartbeat_(false); }, PRESENCE_INTERVAL_MS);
   document.addEventListener('visibilitychange', function() {
-    if (document.visibilityState === 'visible') sendPresenceHeartbeat_(false);
+    if (document.visibilityState === 'visible' && !document.hidden) {
+      sendPresenceHeartbeat_(false);
+      if (isVerifiedAdminActive_() && (Date.now() - lastAdminPollTs_) >= 15000) {
+        pollAdminRadar_(false);
+      }
+    }
   });
 
    
@@ -47365,6 +47489,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   }
 
   function pollAdminRadar_(isManual) {
+    if (document.hidden) return;
     if (!isVerifiedAdminActive_()) {
       hideAdminRadarUI_(false);
       return;
@@ -47372,6 +47497,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var pin = getSavedAdminPin_();
     if (!pin || !navigator.onLine) return;
     if (!window.google || !window.google.script || !window.google.script.run) return;
+    lastAdminPollTs_ = Date.now();
 
     google.script.run
       .withSuccessHandler(function(res) {
@@ -47500,6 +47626,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         var origOut = window[fnName];
         window[fnName] = function() {
           lastData_ = null;
+          lastAdminPollTs_ = 0;
           hideAdminRadarUI_(true);
           return origOut.apply(this, arguments);
         };
