@@ -807,16 +807,56 @@
   .paper-q-row.graded-bad { background: #fef2f2; }
 
   .paper-q-head {
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-    margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 6px; width: 100%; margin-bottom: 8px;
   }
   .paper-q-num {
     display: inline-flex; align-items: center; justify-content: center;
-    min-width: 30px; height: 26px; padding: 0 7px; border-radius: 7px;
+    min-width: 30px; height: 26px; padding: 0 8px; border-radius: 7px;
     background: #1e293b; color: #fff; font-size: 12px; font-weight: 800;
-    margin-left: 8px; flex-shrink: 0;
+    margin-left: 8px; flex-shrink: 0; vertical-align: middle;
   }
-  .paper-q-title { font-size: 15.5px; font-weight: 700; color: #0f172a; line-height: 1.75; flex: 1; }
+  .paper-q-head > .paper-q-num { margin-left: 0; }
+  .paper-q-actions {
+    display: inline-flex; align-items: center; justify-content: flex-end;
+    flex-wrap: wrap; gap: 5px; margin-right: auto; max-width: 100%; min-width: 0;
+  }
+  .paper-q-help-btn {
+    padding: 3px 8px; font-size: 11px; font-weight: 800; line-height: 1.35;
+    border-radius: 8px; white-space: nowrap;
+  }
+  .paper-q-title {
+    display: block; width: 100%; min-width: 0; margin-bottom: 8px;
+    font-size: 15.5px; font-weight: 700; color: #0f172a; line-height: 1.85;
+    white-space: normal; word-break: normal; overflow-wrap: break-word;
+  }
+  .paper-q-title > .paper-q-text {
+    display: inline; white-space: normal; word-break: normal; overflow-wrap: break-word;
+  }
+  .paper-q-title .voice-speak-btn {
+    margin-inline-start: 6px; margin-right: 0; vertical-align: middle;
+  }
+
+  @media (max-width: 640px) {
+    .exam-paper-sheet { padding: 14px 10px; }
+    .paper-q-row { padding: 12px 8px; }
+    .paper-q-head { gap: 5px; margin-bottom: 6px; }
+    .paper-q-head > .paper-q-num {
+      min-width: 28px; height: 24px; padding: 0 7px; font-size: 11.5px;
+    }
+    .paper-q-actions { gap: 4px; }
+    .paper-q-actions .paper-q-help-btn,
+    .paper-q-head .ep-flag-btn {
+      padding: 3px 7px; font-size: 10.8px; line-height: 1.3;
+      border-radius: 7px; min-height: 24px;
+    }
+    .paper-q-title { font-size: 15px; line-height: 1.85; margin-bottom: 7px; }
+    .paper-choices { gap: 6px; }
+    .paper-choice-pill {
+      max-width: 100%; white-space: normal; text-align: right; line-height: 1.45;
+      padding: 7px 12px; font-size: 13.5px;
+    }
+  }
 
    
   .paper-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
@@ -5690,28 +5730,29 @@
     display: flex !important;
     flex-wrap: wrap !important;
     align-items: center !important;
-    justify-content: flex-end !important;
+    justify-content: space-between !important;
     gap: 6px !important;
+    width: 100% !important;
   }
   .paper-q-row.rq-in-img-group .paper-q-title {
-    flex: 1 1 100% !important;
+    display: block !important;
     width: 100% !important;
     min-width: 0 !important;
-    display: flex !important;
-    align-items: flex-start !important;
-    gap: 8px !important;
-    line-height: 1.65 !important;
+    line-height: 1.85 !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
   }
   .paper-q-row.rq-in-img-group .paper-q-title > span:last-child {
-    flex: 1 1 auto !important;
+    display: inline !important;
     min-width: 0 !important;
     white-space: normal !important;
     word-break: normal !important;
     overflow-wrap: break-word !important;
   }
   .paper-q-row.rq-in-img-group > div:first-child:not(.paper-q-title) button {
-    font-size: 11px !important;
-    padding: 3px 8px !important;
+    font-size: 10.8px !important;
+    padding: 3px 7px !important;
   }
 
    
@@ -11015,14 +11056,14 @@ window.NabighOffline = (function () {
         return `
           <div class="paper-q-row" id="pq-row-${i}">
             <div class="paper-q-head">
-              <div class="paper-q-title">
-                <span class="paper-q-num">س ${i + 1}</span>
-                <span>${esc(q.text)}</span>
+              <span class="paper-q-num">س ${i + 1}</span>
+              <div class="paper-q-actions">
+                ${q.sudaneseExp ? `<button type="button" class="btn btn-ghost btn-sm paper-q-help-btn" onclick="document.getElementById('pq-exp-${i}').classList.toggle('hidden')">💬 تبسيط</button>` : ''}
+                ${q.hint ? `<button type="button" class="btn btn-ghost btn-sm paper-q-help-btn" onclick="document.getElementById('pq-hint-${i}').classList.toggle('hidden')">💡 تلميح</button>` : ''}
               </div>
-              <div style="display:flex;gap:4px;flex-shrink:0;">
-                ${q.sudaneseExp ? `<button type="button" class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('pq-exp-${i}').classList.toggle('hidden')">💬 تبسيط</button>` : ''}
-                ${q.hint ? `<button type="button" class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('pq-hint-${i}').classList.toggle('hidden')">💡 تلميح</button>` : ''}
-              </div>
+            </div>
+            <div class="paper-q-title">
+              <span class="paper-q-text">${esc(q.text)}</span>
             </div>
             ${q.sudaneseExp ? `<div id="pq-exp-${i}" class="helper-box hidden" style="font-size:13px;padding:8px 12px;">${esc(q.sudaneseExp)}</div>` : ''}
             ${q.hint ? `<div id="pq-hint-${i}" class="hint-box hidden" style="font-size:13px;padding:8px 12px;">${esc(q.hint)}</div>` : ''}
