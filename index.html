@@ -19868,6 +19868,18 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   color: #DBEAFE;
 }
 
+.argb-live-status.is-intro {
+  background: rgba(14, 165, 233, 0.2);
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #BAE6FD;
+}
+
+.argb-live-status.is-quiz {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: rgba(251, 191, 36, 0.72);
+  color: #FEF3C7;
+}
+
 .argb-rule-title-wrap {
   display: block;
   width: 100%;
@@ -20014,6 +20026,30 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 }
 
 .argb-ready-hint.hidden {
+  display: none;
+}
+
+.argb-quiz-banner {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(251, 191, 36, 0.62);
+  background: rgba(245, 158, 11, 0.14);
+  color: #FEF3C7;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.9;
+  text-align: center;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.argb-quiz-banner.hidden {
   display: none;
 }
 
@@ -20336,7 +20372,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
 
 (function initNabighArabicGrammarBoard_() {
-  var LOCAL_BOARD_PREFIX = 'nabigh_ar_gb_v1_';
+  var LOCAL_BOARD_PREFIX = 'nabigh_ar_gb_v2_';
+  var LOCAL_CUES_PREFIX = 'nabigh_ar_gcues_v2_';
   var DIAC_RE = /[\u064B-\u065F\u0670\u0640]/g;
   var PUNCT_EDGE_RE = /^([«»"'()\[\]{}.,،؛:؟!\-]*)(.*?)([«»"'()\[\]{}.,،؛:؟!\-]*)$/;
   var PART_START_RATIO = 0.02;
@@ -20357,6 +20394,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     goldenBoxEl: null,
     titleUnderlineEl: null,
     readyHintEl: null,
+    quizBannerEl: null,
     statusBadgeEl: null,
     modeBtnEl: null,
     cursorEl: null,
@@ -20364,12 +20402,15 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     partsCount: 3,
     partIndex: 0,
     audioEl: null,
+    cueTimings: null,
+    phase: 'normal',
     isPlaying: false,
     isEnded: false,
     fullMode: false,
     isCollapsed: false,
     renderedCount: -1,
     revealedBlocksMap: {},
+    quizBannerShown: false,
     rafId: 0,
     lastUserInteractTs: 0,
     boundScrollTargets: []
@@ -20685,7 +20726,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       return { html: out.join(''), startWid: startWid, endWid: nextWid };
     };
 
-    var pushBlock_ = function(id, kind, naturalPart, startWid, endWid, secId, cardId) {
+    var pushBlock_ = function(id, kind, naturalPart, startWid, endWid, secId, cardId, cueName) {
       var wc = Math.max(0, endWid - startWid);
       var blk = {
         id: id,
@@ -20695,7 +20736,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         endWid: endWid,
         wordCount: wc,
         secId: secId || '',
-        cardId: cardId || ''
+        cardId: cardId || '',
+        cue: cueName || ''
       };
       blocks.push(blk);
       return blk;
@@ -20703,16 +20745,17 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
     
     var titleTok = tokenizePlain_(board.ruleTitle, false);
-    var titleBlock = pushBlock_('argb-blk-title', 'title', 0, titleTok.startWid, titleTok.endWid, '', '');
+    var titleBlock = pushBlock_('argb-blk-title', 'title', 0, titleTok.startWid, titleTok.endWid, '', '', 'ruleTitle');
 
     var pointsItemsHtml = [];
     var pointsStartWid = nextWid;
     for (var p = 0; p < board.summaryPoints.length; p++) {
       var ptId = 'argb-blk-pt-' + p;
+      var ptCue = 'summary_' + p;
       var ptTok = tokenizePlain_(board.summaryPoints[p], false);
-      pushBlock_(ptId, 'point', 0, ptTok.startWid, ptTok.endWid, 'argb-sec-points', '');
+      pushBlock_(ptId, 'point', 0, ptTok.startWid, ptTok.endWid, 'argb-sec-points', '', ptCue);
       pointsItemsHtml.push(
-        '<li id="' + ptId + '" class="argb-point-item argb-reveal-block argb-future">' +
+        '<li id="' + ptId + '" data-cue="' + ptCue + '" class="argb-point-item argb-reveal-block argb-future">' +
           '<span class="argb-pt-num">' + (p + 1) + '</span>' + ptTok.html +
         '</li>'
       );
@@ -20734,18 +20777,20 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       var cardId = 'argb-ex-card-' + e;
       var sentId = 'argb-blk-ex-s-' + e;
       var irabId = 'argb-blk-ex-i-' + e;
+      var sentCue = 'example_' + e + '_sentence';
+      var irabCue = 'example_' + e + '_irab';
 
       var sentTok = tokenizeSentence_(ex.sentence, ex.targetWord, false);
-      pushBlock_(sentId, 'example-sentence', 1, sentTok.startWid, sentTok.endWid, 'argb-sec-examples', cardId);
+      pushBlock_(sentId, 'example-sentence', 1, sentTok.startWid, sentTok.endWid, 'argb-sec-examples', cardId, sentCue);
 
       var irabTok = tokenizePlain_(ex.irab, false);
-      pushBlock_(irabId, 'example-irab', 1, irabTok.startWid, irabTok.endWid, 'argb-sec-examples', cardId);
+      pushBlock_(irabId, 'example-irab', 1, irabTok.startWid, irabTok.endWid, 'argb-sec-examples', cardId, irabCue);
 
       examplesCardsHtml.push(
         '<div id="' + cardId + '" class="argb-ex-card argb-reveal-block argb-future">' +
           '<span class="argb-ex-index">المثال ' + (e + 1) + '</span>' +
-          '<div id="' + sentId + '" class="argb-ex-sentence">' + sentTok.html + '</div>' +
-          '<div id="' + irabId + '" class="argb-ex-irab-box argb-reveal-block argb-future">' +
+          '<div id="' + sentId + '" data-cue="' + sentCue + '" class="argb-ex-sentence">' + sentTok.html + '</div>' +
+          '<div id="' + irabId + '" data-cue="' + irabCue + '" class="argb-ex-irab-box argb-reveal-block argb-future">' +
             (ex.targetWord
               ? '<span class="argb-irab-target-lbl">' + escHtml_(ex.targetWord) + '</span>'
               : '') +
@@ -20768,9 +20813,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var trapStartWid = nextWid;
     if (board.examTrap) {
       var trapTok = tokenizePlain_(board.examTrap, false);
-      pushBlock_('argb-sec-trap', 'trap', 2, trapTok.startWid, trapTok.endWid, 'argb-sec-trap', '');
+      pushBlock_('argb-sec-trap', 'trap', 2, trapTok.startWid, trapTok.endWid, 'argb-sec-trap', '', 'examTrap');
       trapHtml =
-        '<div id="argb-sec-trap" class="argb-sec argb-reveal-block argb-future">' +
+        '<div id="argb-sec-trap" data-cue="examTrap" class="argb-sec argb-reveal-block argb-future">' +
           '<div class="argb-trap-box">' +
             '<span class="argb-trap-hd">⚠️ فخ الامتحان (انتبه جيداً!)</span>' +
             trapTok.html +
@@ -20779,13 +20824,18 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     }
     var trapEndWid = nextWid;
 
+    var quizBannerHtml =
+      '<div id="argb-quiz-banner" class="argb-quiz-banner hidden" role="status" aria-live="polite">' +
+        '❓ تحدٍّ شفهي — فكّر مع الأستاذ' +
+      '</div>';
+
     var goldenHtml = '';
     var goldenStartWid = nextWid;
     if (board.goldenRule) {
       var goldenTok = tokenizePlain_(board.goldenRule, false);
-      pushBlock_('argb-sec-golden', 'golden', 2, goldenTok.startWid, goldenTok.endWid, 'argb-sec-golden', '');
+      pushBlock_('argb-sec-golden', 'golden', 2, goldenTok.startWid, goldenTok.endWid, 'argb-sec-golden', '', 'goldenRule');
       goldenHtml =
-        '<div id="argb-sec-golden" class="argb-sec argb-reveal-block argb-future">' +
+        '<div id="argb-sec-golden" data-cue="goldenRule" class="argb-sec argb-reveal-block argb-future">' +
           '<div id="argb-golden-box" class="argb-golden-box">' +
             '<span class="argb-golden-hd">✨ القاعدة الذهبية للحفظ</span>' +
             goldenTok.html +
@@ -20817,7 +20867,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
               '<span id="argb-live-status" class="argb-live-status">🎧 جاهز للكتابة الحية</span>' +
             '</div>' +
             '<div class="argb-rule-title-wrap">' +
-              '<h4 id="argb-blk-title" class="argb-rule-title">' + titleTok.html + '</h4>' +
+              '<h4 id="argb-blk-title" data-cue="ruleTitle" class="argb-rule-title">' + titleTok.html + '</h4>' +
               '<span id="argb-title-underline" class="argb-title-underline" aria-hidden="true"></span>' +
             '</div>' +
           '</div>' +
@@ -20832,6 +20882,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
           pointsHtml +
           examplesHtml +
           trapHtml +
+          quizBannerHtml +
           goldenHtml +
         '</div>' +
       '</section>';
@@ -20964,6 +21015,249 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     return Math.min(timeline.totalWords, baseCount + lo);
   }
 
+  
+
+  function normalizeCueTimings_(raw) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.cues) || !raw.cues.length) {
+      return null;
+    }
+    var totalDur = Number(raw.totalDurationSec);
+    if (!isFinite(totalDur) || totalDur <= 0) return null;
+
+    var cues = [];
+    for (var i = 0; i < raw.cues.length; i++) {
+      var c = raw.cues[i];
+      if (!c || typeof c !== 'object') continue;
+      var name = String(c.cue || '').trim();
+      var s = Number(c.startSec);
+      var e = Number(c.endSec);
+      if (!name || !isFinite(s) || !isFinite(e) || s < 0 || e < s) continue;
+      cues.push({ cue: name, startSec: s, endSec: e });
+    }
+    if (!cues.length) return null;
+    return { totalDurationSec: totalDur, cues: cues };
+  }
+
+  
+
+  function computeCueSyncState_(timeline, blockMeta, state) {
+    if (!timeline || !timeline.totalWords) {
+      return { writtenCount: 0, phase: 'normal', usedCueSync: false, activeCue: '' };
+    }
+    var st = state || {};
+    var validCues = normalizeCueTimings_(st.cueTimings);
+
+    if (st.fullMode || st.isEnded) {
+      return {
+        writtenCount: timeline.totalWords,
+        phase: 'done',
+        usedCueSync: Boolean(validCues),
+        activeCue: ''
+      };
+    }
+
+    if (!validCues || !Array.isArray(blockMeta) || !blockMeta.length) {
+      return {
+        writtenCount: computeTargetWrittenCount_(timeline, st),
+        phase: 'normal',
+        usedCueSync: false,
+        activeCue: ''
+      };
+    }
+
+    var pCount = timeline.partsCount || 3;
+    var pIdx = Math.max(0, Math.min(pCount - 1, Math.floor(Number(st.partIndex) || 0)));
+    var cur = Math.max(0, Number(st.currentTime) || 0);
+    var audioDur = Number(st.duration);
+    var pcmDur = validCues.totalDurationSec;
+    var scale = (isFinite(audioDur) && audioDur > 0 && isFinite(pcmDur) && pcmDur > 0)
+      ? (audioDur / pcmDur)
+      : 1;
+    var effectiveDur = (isFinite(audioDur) && audioDur > 0) ? audioDur : pcmDur;
+
+    
+    var cueMap = {};
+    for (var ci = 0; ci < validCues.cues.length; ci++) {
+      var rc = validCues.cues[ci];
+      var cs = rc.startSec * scale;
+      var ce = rc.endSec * scale;
+      if (!cueMap[rc.cue]) {
+        cueMap[rc.cue] = { startSec: cs, endSec: ce };
+      } else {
+        cueMap[rc.cue].startSec = Math.min(cueMap[rc.cue].startSec, cs);
+        cueMap[rc.cue].endSec = Math.max(cueMap[rc.cue].endSec, ce);
+      }
+    }
+
+    
+    var baseCount = 0;
+    var partBlocks = [];
+    for (var bi = 0; bi < blockMeta.length; bi++) {
+      var blk = blockMeta[bi];
+      if (pCount === 1) {
+        partBlocks.push(blk);
+      } else if (blk.naturalPart < pIdx) {
+        if (blk.endWid > baseCount) baseCount = blk.endWid;
+      } else if (blk.naturalPart === pIdx) {
+        partBlocks.push(blk);
+      }
+    }
+
+    if (!partBlocks.length) {
+      return {
+        writtenCount: Math.min(timeline.totalWords, baseCount),
+        phase: 'normal',
+        usedCueSync: true,
+        activeCue: ''
+      };
+    }
+
+    
+    var windows = new Array(partBlocks.length);
+    var hasAnyMatchedBlock = false;
+    for (var k = 0; k < partBlocks.length; k++) {
+      var bCue = partBlocks[k].cue;
+      if (bCue && cueMap[bCue]) {
+        windows[k] = {
+          startSec: cueMap[bCue].startSec,
+          endSec: cueMap[bCue].endSec,
+          matched: true
+        };
+        hasAnyMatchedBlock = true;
+      } else {
+        windows[k] = null;
+      }
+    }
+
+    
+    if (!hasAnyMatchedBlock) {
+      return {
+        writtenCount: computeTargetWrittenCount_(timeline, st),
+        phase: 'normal',
+        usedCueSync: false,
+        activeCue: ''
+      };
+    }
+
+    
+    var orphanIdx = 0;
+    while (orphanIdx < partBlocks.length) {
+      if (windows[orphanIdx]) {
+        orphanIdx++;
+        continue;
+      }
+      var runStart = orphanIdx;
+      while (orphanIdx < partBlocks.length && !windows[orphanIdx]) {
+        orphanIdx++;
+      }
+      var runEnd = orphanIdx; 
+      var runLen = runEnd - runStart;
+
+      var prevEnd = null;
+      for (var pBack = runStart - 1; pBack >= 0; pBack--) {
+        if (windows[pBack]) {
+          prevEnd = windows[pBack].endSec;
+          break;
+        }
+      }
+      var nextStart = null;
+      for (var pFwd = runEnd; pFwd < partBlocks.length; pFwd++) {
+        if (windows[pFwd]) {
+          nextStart = windows[pFwd].startSec;
+          break;
+        }
+      }
+
+      var gapStart = 0;
+      var gapEnd = effectiveDur;
+      if (prevEnd !== null && nextStart !== null) {
+        gapStart = prevEnd;
+        gapEnd = Math.max(prevEnd, nextStart);
+      } else if (prevEnd !== null) {
+        
+        gapStart = prevEnd;
+        if (pIdx === 2 && cueMap.quiz && cueMap.quiz.endSec > gapStart) {
+          gapStart = cueMap.quiz.endSec;
+        }
+        gapEnd = Math.max(gapStart, effectiveDur);
+        if (gapEnd - gapStart < 0.05 && gapStart > 0.25) {
+          gapStart = Math.max(0, gapEnd - 0.35);
+        }
+      } else if (nextStart !== null) {
+        gapStart = (pIdx === 0 && cueMap.intro) ? cueMap.intro.endSec : 0;
+        gapEnd = Math.max(gapStart, nextStart);
+      }
+
+      var stepDur = (gapEnd - gapStart) / Math.max(1, runLen);
+      for (var r = 0; r < runLen; r++) {
+        windows[runStart + r] = {
+          startSec: gapStart + r * stepDur,
+          endSec: gapStart + (r + 1) * stepDur,
+          matched: false
+        };
+      }
+    }
+
+    
+    var writtenCount = baseCount;
+    var activeCue = '';
+    var EPS = 1e-4;
+
+    for (var j = 0; j < partBlocks.length; j++) {
+      var curBlk = partBlocks[j];
+      var win = windows[j];
+      var sSec = win.startSec;
+      var eSec = win.endSec;
+      var wc = curBlk.wordCount;
+
+      if (cur >= eSec - EPS) {
+        if (curBlk.endWid > writtenCount) writtenCount = curBlk.endWid;
+      } else if (cur < sSec - EPS) {
+        
+        break;
+      } else {
+        activeCue = curBlk.cue || '';
+        var spanSec = Math.max(0.001, eSec - sSec);
+        var ratio = Math.max(0, Math.min(1, (cur - sSec) / spanSec));
+        var revealedInBlock = wc > 0
+          ? Math.min(wc, Math.floor(ratio * wc) + 1)
+          : 0;
+        var candidate = curBlk.startWid + revealedInBlock;
+        if (candidate > writtenCount) writtenCount = candidate;
+        break;
+      }
+    }
+
+    writtenCount = Math.max(0, Math.min(timeline.totalWords, writtenCount));
+
+    
+    var phase = 'normal';
+    if (pIdx === 0 && cueMap.intro) {
+      var introStop = cueMap.ruleTitle
+        ? cueMap.ruleTitle.startSec
+        : (windows[0] ? windows[0].startSec : cueMap.intro.endSec);
+      if (writtenCount === 0 && cur < introStop - EPS) {
+        phase = 'intro';
+        activeCue = 'intro';
+      }
+    } else if (pIdx === 2 && cueMap.quiz) {
+      var quizStart = cueMap.quiz.startSec;
+      var goldenCue = cueMap.goldenRule || null;
+      var quizStop = goldenCue ? goldenCue.startSec : cueMap.quiz.endSec;
+      if (cur >= quizStart - EPS && (goldenCue ? (cur < quizStop - EPS) : (cur <= quizStop + EPS))) {
+        phase = 'quiz';
+        activeCue = 'quiz';
+      }
+    }
+
+    return {
+      writtenCount: writtenCount,
+      phase: phase,
+      usedCueSync: true,
+      activeCue: activeCue
+    };
+  }
+
    
 
   function findScrollableParent_(startEl) {
@@ -21073,6 +21367,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       LIVE.isEnded ||
       LIVE.isCollapsed ||
       !LIVE.isPlaying ||
+      LIVE.phase === 'intro' ||
+      LIVE.phase === 'quiz' ||
       wordIdx < 0 ||
       wordIdx >= total - 1
     ) {
@@ -21108,12 +21404,19 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   function updateStatusAndButtonsUI_() {
     var total = LIVE.timeline ? LIVE.timeline.totalWords : 0;
     var isDone = LIVE.fullMode || LIVE.isEnded || (total > 0 && LIVE.renderedCount >= total);
+    var curTime = LIVE.audioEl ? (Number(LIVE.audioEl.currentTime) || 0) : 0;
 
     if (LIVE.statusBadgeEl) {
-      LIVE.statusBadgeEl.classList.remove('is-writing', 'is-paused', 'is-done');
+      LIVE.statusBadgeEl.classList.remove('is-writing', 'is-paused', 'is-done', 'is-intro', 'is-quiz');
       if (isDone) {
         LIVE.statusBadgeEl.classList.add('is-done');
         LIVE.statusBadgeEl.textContent = '✅ اكتملت السبورة';
+      } else if (LIVE.phase === 'intro' && (LIVE.isPlaying || curTime > 0)) {
+        LIVE.statusBadgeEl.classList.add('is-intro');
+        LIVE.statusBadgeEl.textContent = '🎧 استمع للمقدمة... يستعد الأستاذ للكتابة على السبورة';
+      } else if (LIVE.phase === 'quiz') {
+        LIVE.statusBadgeEl.classList.add('is-quiz');
+        LIVE.statusBadgeEl.textContent = '❓ تحدٍّ شفهي — فكّر مع الأستاذ';
       } else if (LIVE.isPlaying) {
         LIVE.statusBadgeEl.classList.add('is-writing');
         LIVE.statusBadgeEl.textContent = '✍️ كتابة حية مع الصوت';
@@ -21133,11 +21436,13 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     }
   }
 
-  function applyWrittenCount_(targetCount, allowAutoScroll) {
+  function applyWrittenCount_(targetCount, allowAutoScroll, phase) {
     if (!LIVE.mounted || !LIVE.timeline) return;
     var total = LIVE.wordEls.length;
     var clamped = Math.max(0, Math.min(total, Math.floor(Number(targetCount) || 0)));
     var prev = LIVE.renderedCount;
+    var curPhase = phase || (LIVE.fullMode || LIVE.isEnded ? 'done' : 'normal');
+    LIVE.phase = curPhase;
 
     if (prev < 0) {
       for (var i0 = 0; i0 < total; i0++) {
@@ -21158,6 +21463,22 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     if (LIVE.readyHintEl) {
       var showReady = !LIVE.fullMode && clamped === 0;
       LIVE.readyHintEl.classList.toggle('hidden', !showReady);
+      if (showReady) {
+        var curTime = LIVE.audioEl ? (Number(LIVE.audioEl.currentTime) || 0) : 0;
+        var showIntroMsg = curPhase === 'intro' && (LIVE.isPlaying || curTime > 0);
+        LIVE.readyHintEl.textContent = showIntroMsg
+          ? '🎧 استمع للمقدمة... يستعد الأستاذ للكتابة على السبورة'
+          : '🎧 اضغط تشغيل الصوت لتبدأ الكتابة الحية على السبورة أمامك...';
+      }
+    }
+
+    
+    var quizNewlyShown = false;
+    if (LIVE.quizBannerEl) {
+      var showQuiz = !LIVE.fullMode && !LIVE.isEnded && curPhase === 'quiz';
+      LIVE.quizBannerEl.classList.toggle('hidden', !showQuiz);
+      if (showQuiz && !LIVE.quizBannerShown) quizNewlyShown = true;
+      LIVE.quizBannerShown = showQuiz;
     }
 
     
@@ -21221,8 +21542,12 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     placeCursorAfterWord_(clamped - 1);
     updateStatusAndButtonsUI_();
 
-    if (allowAutoScroll && newestRevealEl && LIVE.isPlaying && !LIVE.fullMode && clamped > prev) {
-      maybeAutoScrollTo_(newestRevealEl);
+    if (allowAutoScroll && LIVE.isPlaying && !LIVE.fullMode) {
+      if (newestRevealEl && clamped > prev) {
+        maybeAutoScrollTo_(newestRevealEl);
+      } else if (quizNewlyShown && LIVE.quizBannerEl) {
+        maybeAutoScrollTo_(LIVE.quizBannerEl);
+      }
     }
   }
 
@@ -21238,14 +21563,15 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var a = LIVE.audioEl;
     var cur = a ? a.currentTime : 0;
     var dur = a ? a.duration : 0;
-    var targetCount = computeTargetWrittenCount_(LIVE.timeline, {
+    var syncRes = computeCueSyncState_(LIVE.timeline, LIVE.blockMeta, {
       partIndex: LIVE.partIndex,
       currentTime: cur,
       duration: dur,
       isEnded: LIVE.isEnded,
-      fullMode: LIVE.fullMode
+      fullMode: LIVE.fullMode,
+      cueTimings: LIVE.cueTimings
     });
-    applyWrittenCount_(targetCount, allowAutoScroll);
+    applyWrittenCount_(syncRes.writtenCount, allowAutoScroll, syncRes.phase);
   }
 
   function rafTick_() {
@@ -21296,6 +21622,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     if (p.audioEl) {
       LIVE.audioEl = p.audioEl;
     }
+    if (Object.prototype.hasOwnProperty.call(p, 'cueTimings')) {
+      LIVE.cueTimings = normalizeCueTimings_(p.cueTimings);
+    }
     if (typeof p.isPlaying === 'boolean') {
       LIVE.isPlaying = p.isPlaying;
     }
@@ -21325,7 +21654,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     if (LIVE.fullMode) {
       stopRaf_();
       detachCursor_();
-      applyWrittenCount_(LIVE.wordEls.length, false);
+      applyWrittenCount_(LIVE.wordEls.length, false, 'done');
     } else {
       syncNowFromAudio_(false);
       if (LIVE.isPlaying && !LIVE.isCollapsed && !LIVE.isEnded) {
@@ -21384,18 +21713,22 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     LIVE.goldenBoxEl = null;
     LIVE.titleUnderlineEl = null;
     LIVE.readyHintEl = null;
+    LIVE.quizBannerEl = null;
     LIVE.statusBadgeEl = null;
     LIVE.modeBtnEl = null;
     LIVE.timeline = null;
     LIVE.partsCount = 3;
     LIVE.partIndex = 0;
     LIVE.audioEl = null;
+    LIVE.cueTimings = null;
+    LIVE.phase = 'normal';
     LIVE.isPlaying = false;
     LIVE.isEnded = false;
     LIVE.fullMode = false;
     LIVE.isCollapsed = false;
     LIVE.renderedCount = -1;
     LIVE.revealedBlocksMap = {};
+    LIVE.quizBannerShown = false;
     LIVE.lastUserInteractTs = 0;
   }
 
@@ -21450,6 +21783,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         wordCount: b.wordCount,
         secId: b.secId,
         cardId: b.cardId,
+        cue: b.cue || '',
         cardStartWid: b.cardId ? cardFirstWidMap[b.cardId] : b.startWid,
         el: boardEl.querySelector('#' + b.id),
         cardEl: b.cardId ? boardEl.querySelector('#' + b.cardId) : null
@@ -21488,13 +21822,15 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     LIVE.goldenBoxEl = boardEl.querySelector('#argb-golden-box');
     LIVE.titleUnderlineEl = boardEl.querySelector('#argb-title-underline');
     LIVE.readyHintEl = boardEl.querySelector('#argb-ready-hint');
+    LIVE.quizBannerEl = boardEl.querySelector('#argb-quiz-banner');
     LIVE.statusBadgeEl = boardEl.querySelector('#argb-live-status');
     LIVE.modeBtnEl = boardEl.querySelector('#argb-mode-btn');
     LIVE.partsCount = pCount;
+    LIVE.cueTimings = (opts && opts.cueTimings) ? normalizeCueTimings_(opts.cueTimings) : null;
     LIVE.timeline = buildTimeline_(blockMeta, wordEls.length, pCount);
 
     bindScrollListeners_();
-    applyWrittenCount_(0, false);
+    applyWrittenCount_(0, false, 'normal');
   }
 
   function saveBoardLocal_(offlineKey, rawBoard) {
@@ -21517,10 +21853,41 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     }
   }
 
+  function saveCueTimingsLocal_(offlineKey, partCueTimings) {
+    if (!offlineKey || !Array.isArray(partCueTimings)) return;
+    try {
+      var cleanArr = partCueTimings.map(function(item) {
+        return normalizeCueTimings_(item);
+      });
+      localStorage.setItem(LOCAL_CUES_PREFIX + String(offlineKey), JSON.stringify(cleanArr));
+    } catch (e) {}
+  }
+
+  function loadCueTimingsLocal_(offlineKey) {
+    if (!offlineKey) return null;
+    try {
+      var raw = localStorage.getItem(LOCAL_CUES_PREFIX + String(offlineKey));
+      if (!raw) return null;
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return null;
+      return arr.map(function(item) { return normalizeCueTimings_(item); });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function removeCueTimingsLocal_(offlineKey) {
+    if (!offlineKey) return;
+    try {
+      localStorage.removeItem(LOCAL_CUES_PREFIX + String(offlineKey));
+    } catch (e) {}
+  }
+
   function removeBoardLocal_(offlineKey) {
     if (!offlineKey) return;
     try {
       localStorage.removeItem(LOCAL_BOARD_PREFIX + String(offlineKey));
+      localStorage.removeItem(LOCAL_CUES_PREFIX + String(offlineKey));
     } catch (e) {}
   }
 
@@ -21594,10 +21961,11 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   }
 
   window.NabighArabicGrammarBoard = {
-    CACHE_SUFFIX: 'ar_grammar_v1',
+    CACHE_SUFFIX: 'ar_grammar_v2',
     isArabicSubject: isArabicSubject_,
     isCurrentArabic: isCurrentArabic_,
     normalizeBoard: normalizeBoard_,
+    normalizeCueTimings: normalizeCueTimings_,
     highlightWholeTargetWord: highlightWholeTargetWord_,
     renderBoardHtml: renderBoardHtml_,
     mountBoard: mountBoard_,
@@ -21607,12 +21975,17 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     syncWithAudio: syncWithAudio_,
     saveBoardLocal: saveBoardLocal_,
     loadBoardLocal: loadBoardLocal_,
+    saveCueTimingsLocal: saveCueTimingsLocal_,
+    loadCueTimingsLocal: loadCueTimingsLocal_,
+    removeCueTimingsLocal: removeCueTimingsLocal_,
     removeBoardLocal: removeBoardLocal_,
     decoratePodcastTriggers: decoratePodcastTriggers_,
     _engine: {
       buildBoardBlueprint: buildBoardBlueprint_,
       buildTimeline: buildTimeline_,
-      computeTargetWrittenCount: computeTargetWrittenCount_
+      computeTargetWrittenCount: computeTargetWrittenCount_,
+      computeCueSyncState: computeCueSyncState_,
+      normalizeCueTimings: normalizeCueTimings_
     }
   };
 
@@ -21652,6 +22025,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     isSavedOffline: false,
     isArabicGrammar: false,
     grammarBoard: null,
+    partCueTimings: [],
     reqToken: 0
   };
 
@@ -21683,7 +22057,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var base = makeLessonKey_(subId, code);
     if (!base) return '';
     var isAr = Boolean(window.NabighArabicGrammarBoard && window.NabighArabicGrammarBoard.isArabicSubject(subId));
-    return isAr ? (base + '::ar_grammar_v1') : base;
+    return isAr ? (base + '::ar_grammar_v2') : base;
   }
 
   function getCurrentPodStorageKey_() {
@@ -21696,12 +22070,46 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   function clearPodcastGrammarState_() {
     POD.isArabicGrammar = false;
     POD.grammarBoard = null;
+    POD.partCueTimings = [];
     if (window.NabighArabicGrammarBoard && typeof window.NabighArabicGrammarBoard.clearBoard === 'function') {
       window.NabighArabicGrammarBoard.clearBoard();
     } else {
       var slot = document.getElementById('argb-board-slot');
       if (slot) slot.innerHTML = '';
     }
+  }
+
+  function persistArabicCueTimingsProgressively_(key, timingsArr) {
+    if (!POD.isArabicGrammar || !key || !Array.isArray(timingsArr)) return;
+    var snapshot = timingsArr.slice();
+    if (window.NabighArabicGrammarBoard && typeof window.NabighArabicGrammarBoard.saveCueTimingsLocal === 'function') {
+      window.NabighArabicGrammarBoard.saveCueTimingsLocal(key, snapshot);
+    }
+    openPodDb_().then(function(db) {
+      return new Promise(function(resolve) {
+        var tx = db.transaction(POD_STORE, 'readwrite');
+        var store = tx.objectStore(POD_STORE);
+        
+        store.put({
+          key: key + '::cues',
+          partCueTimings: snapshot,
+          grammarVersion: 'ar_grammar_v2',
+          updatedAt: Date.now()
+        });
+        
+        var getReq = store.get(key);
+        getReq.onsuccess = function() {
+          var existing = getReq.result;
+          if (existing && existing.key === key) {
+            existing.partCueTimings = snapshot;
+            existing.grammarVersion = 'ar_grammar_v2';
+            store.put(existing);
+          }
+        };
+        tx.oncomplete = function() { resolve(true); };
+        tx.onerror = function() { resolve(false); };
+      });
+    }).catch(function() {});
   }
 
   function syncGrammarBoardAudio_(opts) {
@@ -21713,10 +22121,12 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var playingFlag = (typeof o.isPlaying === 'boolean')
       ? o.isPlaying
       : Boolean(POD.playing && a && !a.paused);
+    var activeCueTimings = (POD.partCueTimings && POD.partCueTimings[POD.partIdx]) || null;
     window.NabighArabicGrammarBoard.syncWithAudio({
       partIndex: POD.partIdx,
       partsCount: (POD.partsMeta && POD.partsMeta.length) || 3,
       audioEl: a,
+      cueTimings: activeCueTimings,
       isPlaying: playingFlag,
       isEnded: Boolean(o.isEnded)
     });
@@ -21832,7 +22242,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     return openPodDb_().then(function(db) {
       return new Promise(function(resolve) {
         var tx = db.transaction(POD_STORE, 'readwrite');
-        tx.objectStore(POD_STORE).delete(key);
+        var store = tx.objectStore(POD_STORE);
+        store.delete(key);
+        store.delete(key + '::cues');
         tx.oncomplete = function() { delete OFFLINE_POD_KEYS[key]; resolve(true); };
         tx.onerror = function() { resolve(false); };
       });
@@ -21845,7 +22257,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       var req = tx.objectStore(POD_STORE).getAllKeys();
       req.onsuccess = function() {
         OFFLINE_POD_KEYS = {};
-        (req.result || []).forEach(function(k) { OFFLINE_POD_KEYS[k] = true; });
+        (req.result || []).forEach(function(k) {
+          if (String(k).indexOf('::cues') === -1) OFFLINE_POD_KEYS[k] = true;
+        });
         injectGoldenButtons_();
       };
     }).catch(function() {});
@@ -22144,9 +22558,16 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         POD.loadingIdx = -1;
         if (res && res.ok && res.b64) {
           POD.parts[idx] = res.b64;
+          if (!Array.isArray(POD.partCueTimings)) POD.partCueTimings = [];
+          POD.partCueTimings[idx] = res.cueTimings || null;
+          if (POD.isArabicGrammar && POD.lessonKey) {
+            persistArabicCueTimingsProgressively_(POD.lessonKey, POD.partCueTimings);
+          }
           updatePodControlsUI_();
           if (POD.pendingPlayIdx === idx) {
             playPodPart_(idx, true);
+          } else if (POD.partIdx === idx) {
+            syncGrammarBoardAudio_();
           }
           scheduleNextBgPart_(token);
         } else {
@@ -22246,7 +22667,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
     if (isArGrammar && POD.grammarBoard && window.NabighArabicGrammarBoard) {
       window.NabighArabicGrammarBoard.mountBoard(POD.grammarBoard, null, {
-        partsCount: (POD.partsMeta && POD.partsMeta.length) || 3
+        partsCount: (POD.partsMeta && POD.partsMeta.length) || 3,
+        cueTimings: (POD.partCueTimings && POD.partCueTimings[0]) || null
       });
     } else if (window.NabighArabicGrammarBoard) {
       window.NabighArabicGrammarBoard.clearBoard();
@@ -22328,14 +22750,20 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         episodeTitle: POD.episodeTitle,
         partsMeta: POD.partsMeta,
         parts: POD.parts,
+        partCueTimings: POD.isArabicGrammar ? (POD.partCueTimings || []).slice() : [],
         mime: POD.mime,
         isArabicGrammar: Boolean(POD.isArabicGrammar),
         grammarBoard: POD.grammarBoard || null,
-        grammarVersion: POD.isArabicGrammar ? 'ar_grammar_v1' : '',
+        grammarVersion: POD.isArabicGrammar ? 'ar_grammar_v2' : '',
         savedAt: Date.now()
       }).then(function() {
-        if (POD.isArabicGrammar && POD.grammarBoard && window.NabighArabicGrammarBoard) {
-          window.NabighArabicGrammarBoard.saveBoardLocal(POD.lessonKey, POD.grammarBoard);
+        if (POD.isArabicGrammar && window.NabighArabicGrammarBoard) {
+          if (POD.grammarBoard) {
+            window.NabighArabicGrammarBoard.saveBoardLocal(POD.lessonKey, POD.grammarBoard);
+          }
+          if (typeof window.NabighArabicGrammarBoard.saveCueTimingsLocal === 'function') {
+            window.NabighArabicGrammarBoard.saveCueTimingsLocal(POD.lessonKey, POD.partCueTimings || []);
+          }
         }
         POD.isSavedOffline = true;
         updatePodControlsUI_();
@@ -22439,14 +22867,18 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
           POD.episodeTitle = res.episodeTitle || l.title;
           POD.partsMeta = res.partsMeta;
           POD.parts = res.partsMeta.map(function(_, i) { return i === 0 ? res.part0B64 : null; });
+          POD.partCueTimings = res.partsMeta.map(function(_, i) { return i === 0 ? (res.cueTimings || null) : null; });
           POD.mime = res.mime || 'audio/wav';
           POD.isSavedOffline = false;
           POD.isArabicGrammar = Boolean(isArNow && (res.isArabicGrammar || isArNow));
           POD.grammarBoard = (POD.isArabicGrammar && window.NabighArabicGrammarBoard)
             ? window.NabighArabicGrammarBoard.normalizeBoard(res.grammarBoard)
             : null;
-          if (POD.isArabicGrammar && POD.grammarBoard && window.NabighArabicGrammarBoard) {
-            window.NabighArabicGrammarBoard.saveBoardLocal(key, POD.grammarBoard);
+          if (POD.isArabicGrammar && window.NabighArabicGrammarBoard) {
+            if (POD.grammarBoard) {
+              window.NabighArabicGrammarBoard.saveBoardLocal(key, POD.grammarBoard);
+            }
+            persistArabicCueTimingsProgressively_(key, POD.partCueTimings);
           }
           var badgeLabel = POD.isArabicGrammar
             ? (res.cached ? '⚡ جاهز من أرشيف نابغ السحابي (قواعد + سبورة)' : '✨ حصة نحو صوتية + سبورة مرئية')
@@ -22467,21 +22899,38 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       getSavedPodcastOffline_(key).then(function(saved) {
         if (myReqToken !== POD.reqToken) return;
         if (saved && saved.parts && saved.parts.length && saved.partsMeta && saved.partsMeta.length) {
-          POD.lessonKey = key;
-          POD.baseKey = '';
-          POD.episodeTitle = saved.episodeTitle || l.title;
-          POD.partsMeta = saved.partsMeta;
-          POD.parts = saved.parts;
-          POD.mime = saved.mime || 'audio/wav';
-          POD.isSavedOffline = true;
-          POD.isArabicGrammar = Boolean(isArNow && (saved.isArabicGrammar || isArNow));
-          var offlineRawBoard = saved.grammarBoard || (POD.isArabicGrammar && window.NabighArabicGrammarBoard ? window.NabighArabicGrammarBoard.loadBoardLocal(key) : null);
-          POD.grammarBoard = (POD.isArabicGrammar && window.NabighArabicGrammarBoard)
-            ? window.NabighArabicGrammarBoard.normalizeBoard(offlineRawBoard)
-            : null;
-          renderPodcastPlayerUI_(POD.isArabicGrammar
-            ? '📴 يعمل من الذاكرة المحلية (الصوت + سبورة النحو بدون نت)'
-            : '📴 يعمل من الذاكرة المحلية كاملة (بدون نت)');
+          var isArSaved = Boolean(isArNow && (saved.isArabicGrammar || isArNow));
+          var cuesPromise = isArSaved ? getSavedPodcastOffline_(key + '::cues') : Promise.resolve(null);
+          cuesPromise.then(function(cuesRec) {
+            if (myReqToken !== POD.reqToken) return;
+            POD.lessonKey = key;
+            POD.baseKey = '';
+            POD.episodeTitle = saved.episodeTitle || l.title;
+            POD.partsMeta = saved.partsMeta;
+            POD.parts = saved.parts;
+            POD.mime = saved.mime || 'audio/wav';
+            POD.isSavedOffline = true;
+            POD.isArabicGrammar = isArSaved;
+
+            var localCues = (isArSaved && window.NabighArabicGrammarBoard && typeof window.NabighArabicGrammarBoard.loadCueTimingsLocal === 'function')
+              ? window.NabighArabicGrammarBoard.loadCueTimingsLocal(key)
+              : null;
+            var idbCues = (cuesRec && Array.isArray(cuesRec.partCueTimings)) ? cuesRec.partCueTimings : null;
+            var epCues = Array.isArray(saved.partCueTimings) ? saved.partCueTimings : null;
+            POD.partCueTimings = isArSaved
+              ? saved.partsMeta.map(function(_, i) {
+                  return (epCues && epCues[i]) || (idbCues && idbCues[i]) || (localCues && localCues[i]) || null;
+                })
+              : [];
+
+            var offlineRawBoard = saved.grammarBoard || (POD.isArabicGrammar && window.NabighArabicGrammarBoard ? window.NabighArabicGrammarBoard.loadBoardLocal(key) : null);
+            POD.grammarBoard = (POD.isArabicGrammar && window.NabighArabicGrammarBoard)
+              ? window.NabighArabicGrammarBoard.normalizeBoard(offlineRawBoard)
+              : null;
+            renderPodcastPlayerUI_(POD.isArabicGrammar
+              ? '📴 يعمل من الذاكرة المحلية (الصوت + سبورة النحو بدون نت)'
+              : '📴 يعمل من الذاكرة المحلية كاملة (بدون نت)');
+          });
           return;
         }
         startRemoteFetch_();
@@ -22785,6 +23234,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     POD.episodeTitle = '';
     POD.partsMeta = [];
     POD.parts = [];
+    POD.partCueTimings = [];
     POD.partIdx = 0;
     POD.isSavedOffline = false;
     clearPodcastGrammarState_();
