@@ -19695,7 +19695,854 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     }
   });
 })();
-</script>  <script>
+</script>  <style>
+ 
+
+.argb-video-alt-badge {
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #065F46, #047857);
+  color: #FEF3C7;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.65;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.argb-wiz-badge {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 6px 0 4px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0F172A, #132A1E);
+  color: #FDE68A;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.7;
+  text-align: right;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+#argb-board-slot {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.argb-board-card {
+  direction: rtl;
+  text-align: right;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 14px 0;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #0F172A 0%, #132A1E 56%, #0F172A 100%);
+  border: 2px solid #2A4338;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28);
+  color: #F8FAFC;
+  overflow: hidden;
+}
+
+.argb-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.argb-head-info {
+  display: block;
+  flex: 1 1 210px;
+  min-width: 0;
+}
+
+.argb-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  color: #6EE7B7;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+
+.argb-rule-title {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.95;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.argb-toggle-btn {
+  flex: 0 0 auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.14);
+  color: #FEF3C7;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  cursor: pointer;
+  white-space: normal;
+  text-align: center;
+  transition: background 0.18s ease, transform 0.12s ease;
+}
+
+.argb-toggle-btn:hover {
+  background: rgba(251, 191, 36, 0.24);
+}
+
+.argb-toggle-btn:active {
+  transform: scale(0.98);
+}
+
+.argb-collapsed-hint {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #CBD5E1;
+  line-height: 1.9;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.argb-collapsed-hint.hidden {
+  display: none;
+}
+
+.argb-board-body {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 15px 16px 16px;
+}
+
+.argb-board-body.argb-collapsed {
+  display: none;
+}
+
+.argb-sec {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-bottom: 14px;
+}
+
+.argb-sec:last-child {
+  margin-bottom: 0;
+}
+
+.argb-sec-title {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #93C5FD;
+  line-height: 1.7;
+}
+
+.argb-points-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.argb-point-item {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #F1F5F9;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 2.0;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.argb-pt-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: #059669;
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.argb-examples-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.argb-ex-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px 14px 13px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+}
+
+.argb-ex-index {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.18);
+  color: #A7F3D0;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.argb-ex-sentence {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 4px 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 2.1;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  font-family: 'Cairo', 'Tajawal', 'Amiri', 'Noto Naskh Arabic', Tahoma, sans-serif;
+}
+
+.argb-hl {
+  display: inline;
+  background: rgba(251, 191, 36, 0.26);
+  color: #FDE68A;
+  border-bottom: 2px solid #FBBF24;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-weight: 800;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.argb-ex-irab-box {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.78);
+  border-right: 3.5px solid #FBBF24;
+  color: #E2E8F0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 2.0;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.argb-irab-target-lbl {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: rgba(251, 191, 36, 0.2);
+  color: #FDE68A;
+  font-weight: 800;
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+
+.argb-trap-box {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  border-right: 4px solid #F59E0B;
+  color: #FEF3C7;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 2.0;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.argb-trap-hd {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #FCD34D;
+  line-height: 1.7;
+}
+
+.argb-golden-box {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(251, 191, 36, 0.18));
+  border: 1.5px solid rgba(52, 211, 153, 0.52);
+  color: #ECFDF5;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 2.05;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.argb-golden-hd {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #6EE7B7;
+  line-height: 1.7;
+}
+
+@media (max-width: 440px) {
+  .argb-board-head {
+    padding: 12px 12px;
+  }
+  .argb-toggle-btn {
+    width: 100%;
+  }
+  .argb-board-body {
+    padding: 12px;
+  }
+  .argb-rule-title {
+    font-size: 16px;
+  }
+  .argb-ex-sentence {
+    font-size: 17px;
+    line-height: 2.05;
+  }
+  .argb-point-item,
+  .argb-ex-irab-box,
+  .argb-trap-box,
+  .argb-golden-box {
+    font-size: 14.5px;
+    line-height: 2.0;
+  }
+}
+</style>
+
+<script>
+
+
+(function initNabighArabicGrammarBoard_() {
+  var LOCAL_BOARD_PREFIX = 'nabigh_ar_gb_v1_';
+  var DIAC_RE = /[\u064B-\u065F\u0670\u0640]/g;
+  var PUNCT_EDGE_RE = /^([«»"'()\[\]{}.,،؛:؟!\-]*)(.*?)([«»"'()\[\]{}.,،؛:؟!\-]*)$/;
+
+  function escHtml_(str) {
+    return String(str === null || str === undefined ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function stripDiacritics_(txt) {
+    return String(txt || '').replace(DIAC_RE, '');
+  }
+
+  function normArabicLoose_(txt) {
+    return stripDiacritics_(txt)
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .trim();
+  }
+
+  function resolveSubjectName_(subjectId) {
+    var subId = String(subjectId || '').trim();
+    if (!subId) return '';
+    try {
+      var curr = window.STATE && STATE.currentCurriculum;
+      if (curr && curr.subject && String(curr.subject.id || curr.subject.Subject_ID || '').trim() === subId) {
+        if (curr.subject.name || curr.subject.Subject_Name) {
+          return String(curr.subject.name || curr.subject.Subject_Name);
+        }
+      }
+      var subs = (window.STATE && STATE.dashboard && Array.isArray(STATE.dashboard.subjects))
+        ? STATE.dashboard.subjects
+        : [];
+      for (var i = 0; i < subs.length; i++) {
+        var s = subs[i];
+        if (!s) continue;
+        if (String(s.id || s.Subject_ID || '').trim() === subId) {
+          return String(s.name || s.Subject_Name || '');
+        }
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function isArabicSubject_(subjectId) {
+    var raw = String(subjectId || '').trim();
+    if (!raw) return false;
+    var upper = raw.toUpperCase();
+    if (upper === 'ARB_G6' || upper.indexOf('ARB_') === 0) return true;
+    if (/اللغة\s*العربية|العربية/.test(raw)) return true;
+    var resolvedName = resolveSubjectName_(raw);
+    if (resolvedName && /اللغة\s*العربية|العربية/.test(resolvedName)) return true;
+    return false;
+  }
+
+  function isCurrentArabic_() {
+    var subId = (window.STATE && STATE.currentSubjectId) || '';
+    if (isArabicSubject_(subId)) return true;
+    try {
+      var curr = window.STATE && STATE.currentCurriculum;
+      var cName = curr && curr.subject && (curr.subject.name || curr.subject.Subject_Name);
+      if (cName && /اللغة\s*العربية|العربية/.test(String(cName))) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function normalizeBoard_(rawBoard) {
+    if (!rawBoard || typeof rawBoard !== 'object') return null;
+
+    var clean = function(v, maxLen) {
+      return String(v || '').replace(/\r/g, '').replace(/\s+/g, ' ').trim().slice(0, maxLen || 600);
+    };
+
+    var ruleTitle = clean(rawBoard.ruleTitle, 180) || 'قاعدة الدرس النحوية';
+    var summaryPoints = (Array.isArray(rawBoard.summaryPoints) ? rawBoard.summaryPoints : [])
+      .map(function(p) { return clean(p, 260); })
+      .filter(Boolean)
+      .slice(0, 5);
+
+    var examples = (Array.isArray(rawBoard.examples) ? rawBoard.examples : [])
+      .map(function(ex) {
+        if (!ex || typeof ex !== 'object') return null;
+        var sentence = clean(ex.sentence, 320);
+        var targetWord = clean(ex.targetWord, 120);
+        var irab = clean(ex.irab, 340);
+        if (!sentence || !irab) return null;
+        return { sentence: sentence, targetWord: targetWord, irab: irab };
+      })
+      .filter(Boolean)
+      .slice(0, 4);
+
+    var examTrap = clean(rawBoard.examTrap, 380);
+    var goldenRule = clean(rawBoard.goldenRule, 260);
+
+    if (!summaryPoints.length && !examples.length && !examTrap && !goldenRule) {
+      return null;
+    }
+
+    return {
+      ruleTitle: ruleTitle,
+      summaryPoints: summaryPoints,
+      examples: examples,
+      examTrap: examTrap,
+      goldenRule: goldenRule
+    };
+  }
+
+  
+
+  function highlightWholeTargetWord_(sentence, targetWord) {
+    var safeSentence = String(sentence || '');
+    var rawTarget = String(targetWord || '').trim();
+    if (!safeSentence) return '';
+    if (!rawTarget) return escHtml_(safeSentence);
+
+    var targetWords = rawTarget.split(/\s+/).map(function(w) {
+      var m = w.match(PUNCT_EDGE_RE);
+      return m ? m[2] : w;
+    }).filter(Boolean);
+
+    if (!targetWords.length) return escHtml_(safeSentence);
+
+    
+    var parts = safeSentence.split(/(\s+)/);
+    var tokens = parts.map(function(part) {
+      if (!part || /^\s+$/.test(part)) {
+        return { isSpace: true, raw: part };
+      }
+      var m = part.match(PUNCT_EDGE_RE);
+      var lead = m ? m[1] : '';
+      var core = m ? m[2] : part;
+      var trail = m ? m[3] : '';
+      return {
+        isSpace: false,
+        raw: part,
+        lead: lead,
+        core: core,
+        trail: trail,
+        strict: stripDiacritics_(core),
+        loose: normArabicLoose_(core)
+      };
+    });
+
+    var wordIndices = [];
+    for (var i = 0; i < tokens.length; i++) {
+      if (!tokens[i].isSpace && tokens[i].core) wordIndices.push(i);
+    }
+
+    var findMatchRange_ = function(useLoose) {
+      var tNorms = targetWords.map(function(w) {
+        return useLoose ? normArabicLoose_(w) : stripDiacritics_(w);
+      });
+      var n = tNorms.length;
+      for (var wPos = 0; wPos <= wordIndices.length - n; wPos++) {
+        var allMatch = true;
+        for (var k = 0; k < n; k++) {
+          var tok = tokens[wordIndices[wPos + k]];
+          var cmp = useLoose ? tok.loose : tok.strict;
+          if (!cmp || cmp !== tNorms[k]) {
+            allMatch = false;
+            break;
+          }
+        }
+        if (allMatch) {
+          return {
+            startIdx: wordIndices[wPos],
+            endIdx: wordIndices[wPos + n - 1]
+          };
+        }
+      }
+      return null;
+    };
+
+    var range = findMatchRange_(false) || findMatchRange_(true);
+    if (!range) {
+      return escHtml_(safeSentence);
+    }
+
+    var out = [];
+    for (var idx = 0; idx < tokens.length; idx++) {
+      var tk = tokens[idx];
+      if (idx < range.startIdx || idx > range.endIdx) {
+        out.push(escHtml_(tk.raw));
+      } else if (range.startIdx === range.endIdx) {
+        out.push(
+          escHtml_(tk.lead) +
+          '<mark class="argb-hl">' + escHtml_(tk.core) + '</mark>' +
+          escHtml_(tk.trail)
+        );
+      } else if (idx === range.startIdx) {
+        out.push(escHtml_(tk.lead) + '<mark class="argb-hl">' + escHtml_(tk.core) + escHtml_(tk.trail));
+      } else if (idx === range.endIdx) {
+        out.push(escHtml_(tk.lead) + escHtml_(tk.core) + '</mark>' + escHtml_(tk.trail));
+      } else {
+        out.push(escHtml_(tk.raw));
+      }
+    }
+
+    return out.join('');
+  }
+
+  function renderBoardHtml_(rawBoard) {
+    var board = normalizeBoard_(rawBoard);
+    if (!board) return '';
+
+    var pointsHtml = '';
+    if (board.summaryPoints.length) {
+      pointsHtml =
+        '<div class="argb-sec">' +
+          '<div class="argb-sec-title">📌 ملخص القاعدة النحوية</div>' +
+          '<ol class="argb-points-list">' +
+            board.summaryPoints.map(function(pt, i) {
+              return '<li class="argb-point-item"><span class="argb-pt-num">' + (i + 1) + '</span>' + escHtml_(pt) + '</li>';
+            }).join('') +
+          '</ol>' +
+        '</div>';
+    }
+
+    var examplesHtml = '';
+    if (board.examples.length) {
+      examplesHtml =
+        '<div class="argb-sec">' +
+          '<div class="argb-sec-title">✍️ أمثلة مشكّلة مع الإعراب المبسط</div>' +
+          '<div class="argb-examples-list">' +
+            board.examples.map(function(ex, i) {
+              var highlightedSentence = highlightWholeTargetWord_(ex.sentence, ex.targetWord);
+              return (
+                '<div class="argb-ex-card">' +
+                  '<span class="argb-ex-index">المثال ' + (i + 1) + '</span>' +
+                  '<div class="argb-ex-sentence">' + highlightedSentence + '</div>' +
+                  '<div class="argb-ex-irab-box">' +
+                    (ex.targetWord
+                      ? '<span class="argb-irab-target-lbl">' + escHtml_(ex.targetWord) + '</span>'
+                      : '') +
+                    escHtml_(ex.irab) +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>' +
+        '</div>';
+    }
+
+    var trapHtml = board.examTrap
+      ? '<div class="argb-sec">' +
+          '<div class="argb-trap-box">' +
+            '<span class="argb-trap-hd">⚠️ فخ الامتحان (انتبه جيداً!)</span>' +
+            escHtml_(board.examTrap) +
+          '</div>' +
+        '</div>'
+      : '';
+
+    var goldenHtml = board.goldenRule
+      ? '<div class="argb-sec">' +
+          '<div class="argb-golden-box">' +
+            '<span class="argb-golden-hd">✨ القاعدة الذهبية للحفظ</span>' +
+            escHtml_(board.goldenRule) +
+          '</div>' +
+        '</div>'
+      : '';
+
+    return (
+      '<section class="argb-board-card" id="argb-board-card" aria-label="سبورة النحو المرئية">' +
+        '<div class="argb-board-head">' +
+          '<div class="argb-head-info">' +
+            '<span class="argb-eyebrow">📋 سبورة النحو المرئية • الصف السادس</span>' +
+            '<h4 class="argb-rule-title">' + escHtml_(board.ruleTitle) + '</h4>' +
+          '</div>' +
+          '<button type="button" id="argb-toggle-btn" class="argb-toggle-btn" aria-expanded="true" onclick="window.NabighArabicGrammarBoard.toggleBoard(this)">🙈 إخفاء السبورة (اختبار سماعي)</button>' +
+        '</div>' +
+        '<div id="argb-collapsed-hint" class="argb-collapsed-hint hidden">🎧 وضع الاختبار السماعي مفعّل — استمع لشرح الأستاذ أولاً ثم اضغط «إظهار سبورة النحو» لمراجعة القاعدة والإعراب.</div>' +
+        '<div id="argb-board-body" class="argb-board-body">' +
+          pointsHtml +
+          examplesHtml +
+          trapHtml +
+          goldenHtml +
+        '</div>' +
+      '</section>'
+    );
+  }
+
+  function toggleBoard_(btnEl) {
+    var bodyEl = document.getElementById('argb-board-body');
+    var hintEl = document.getElementById('argb-collapsed-hint');
+    var btn = btnEl || document.getElementById('argb-toggle-btn');
+    if (!bodyEl) return;
+
+    var willCollapse = !bodyEl.classList.contains('argb-collapsed');
+    bodyEl.classList.toggle('argb-collapsed', willCollapse);
+    if (hintEl) hintEl.classList.toggle('hidden', !willCollapse);
+    if (btn) {
+      btn.setAttribute('aria-expanded', willCollapse ? 'false' : 'true');
+      btn.textContent = willCollapse
+        ? '👁️ إظهار سبورة النحو'
+        : '🙈 إخفاء السبورة (اختبار سماعي)';
+    }
+  }
+
+  function clearBoard_(containerEl) {
+    var slot = containerEl || document.getElementById('argb-board-slot');
+    if (slot) slot.innerHTML = '';
+  }
+
+  function mountBoard_(rawBoard, containerEl) {
+    var slot = containerEl || document.getElementById('argb-board-slot');
+    if (!slot) return;
+    if (!isCurrentArabic_()) {
+      slot.innerHTML = '';
+      return;
+    }
+    var html = renderBoardHtml_(rawBoard);
+    slot.innerHTML = html;
+  }
+
+  function saveBoardLocal_(offlineKey, rawBoard) {
+    if (!offlineKey) return;
+    var norm = normalizeBoard_(rawBoard);
+    if (!norm) return;
+    try {
+      localStorage.setItem(LOCAL_BOARD_PREFIX + String(offlineKey), JSON.stringify(norm));
+    } catch (e) {}
+  }
+
+  function loadBoardLocal_(offlineKey) {
+    if (!offlineKey) return null;
+    try {
+      var raw = localStorage.getItem(LOCAL_BOARD_PREFIX + String(offlineKey));
+      if (!raw) return null;
+      return normalizeBoard_(JSON.parse(raw));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function removeBoardLocal_(offlineKey) {
+    if (!offlineKey) return;
+    try {
+      localStorage.removeItem(LOCAL_BOARD_PREFIX + String(offlineKey));
+    } catch (e) {}
+  }
+
+  
+
+  function decoratePodcastTriggers_() {
+    var isAr = isCurrentArabic_();
+    var wizPodBtns = document.querySelectorAll('button.adv-mcard.indigo[onclick*="podcast"]');
+    for (var i = 0; i < wizPodBtns.length; i++) {
+      var btn = wizPodBtns[i];
+      var existingBadge = btn.querySelector('.argb-wiz-badge');
+      var titleEl = btn.querySelector('strong');
+      var descEl = btn.querySelector('small');
+
+      if (isAr) {
+        if (!btn.dataset.argbOrigTitle && titleEl) btn.dataset.argbOrigTitle = titleEl.textContent;
+        if (!btn.dataset.argbOrigDesc && descEl) btn.dataset.argbOrigDesc = descEl.textContent;
+        if (titleEl) titleEl.textContent = 'بودكاست القواعد والنحو + السبورة';
+        if (descEl) descEl.textContent = 'شرح نحوي منظّم + سبورة القاعدة والأمثلة المشكّلة والإعراب وفخ الامتحان';
+        if (!existingBadge) {
+          var badge = document.createElement('span');
+          badge.className = 'argb-wiz-badge';
+          badge.textContent = '🎙️ بودكاست القواعد والنحو + السبورة (بديل الفيديو)';
+          var topRow = btn.querySelector('.adv-mc-top');
+          if (topRow && topRow.parentNode) topRow.insertAdjacentElement('afterend', badge);
+          else btn.insertBefore(badge, btn.firstChild);
+        }
+      } else {
+        if (existingBadge) existingBadge.remove();
+        if (btn.dataset.argbOrigTitle && titleEl) titleEl.textContent = btn.dataset.argbOrigTitle;
+        if (btn.dataset.argbOrigDesc && descEl) descEl.textContent = btn.dataset.argbOrigDesc;
+      }
+    }
+  }
+
+  function installAutoHooks_() {
+    var scheduleDecorate_ = function() {
+      setTimeout(decoratePodcastTriggers_, 30);
+    };
+
+    if (typeof window.renderLessonViewer === 'function' && !window.renderLessonViewer._argbHooked) {
+      var origViewer = window.renderLessonViewer;
+      window.renderLessonViewer = function() {
+        clearBoard_();
+        var r = origViewer.apply(this, arguments);
+        scheduleDecorate_();
+        return r;
+      };
+      window.renderLessonViewer._argbHooked = true;
+    }
+
+    if (typeof window.advWizGoStep === 'function' && !window.advWizGoStep._argbHooked) {
+      var origStep = window.advWizGoStep;
+      window.advWizGoStep = function() {
+        var r = origStep.apply(this, arguments);
+        scheduleDecorate_();
+        return r;
+      };
+      window.advWizGoStep._argbHooked = true;
+    }
+
+    if (typeof window.advRefreshWizard === 'function' && !window.advRefreshWizard._argbHooked) {
+      var origRef = window.advRefreshWizard;
+      window.advRefreshWizard = function() {
+        var r = origRef.apply(this, arguments);
+        scheduleDecorate_();
+        return r;
+      };
+      window.advRefreshWizard._argbHooked = true;
+    }
+  }
+
+  window.NabighArabicGrammarBoard = {
+    CACHE_SUFFIX: 'ar_grammar_v1',
+    isArabicSubject: isArabicSubject_,
+    isCurrentArabic: isCurrentArabic_,
+    normalizeBoard: normalizeBoard_,
+    highlightWholeTargetWord: highlightWholeTargetWord_,
+    renderBoardHtml: renderBoardHtml_,
+    mountBoard: mountBoard_,
+    clearBoard: clearBoard_,
+    toggleBoard: toggleBoard_,
+    saveBoardLocal: saveBoardLocal_,
+    loadBoardLocal: loadBoardLocal_,
+    removeBoardLocal: removeBoardLocal_,
+    decoratePodcastTriggers: decoratePodcastTriggers_
+  };
+
+  window.addEventListener('DOMContentLoaded', function() {
+    installAutoHooks_();
+    setTimeout(installAutoHooks_, 150);
+  });
+  window.addEventListener('load', installAutoHooks_);
+})();
+</script>
+  <script>
 
 
 (function initNabighGoldenBatch_() {
@@ -19722,6 +20569,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     audioEl: null,
     blobUrl: null,
     isSavedOffline: false,
+    isArabicGrammar: false,
+    grammarBoard: null,
     reqToken: 0
   };
 
@@ -19743,6 +20592,35 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var l = window.STATE && STATE.currentLesson;
     if (!subId || !l) return '';
     return makeLessonKey_(subId, l.lessonCode || l.title || '');
+  }
+
+  function isArabicPodNow_() {
+    return Boolean(window.NabighArabicGrammarBoard && window.NabighArabicGrammarBoard.isCurrentArabic());
+  }
+
+  function getPodcastStorageKey_(subId, code) {
+    var base = makeLessonKey_(subId, code);
+    if (!base) return '';
+    var isAr = Boolean(window.NabighArabicGrammarBoard && window.NabighArabicGrammarBoard.isArabicSubject(subId));
+    return isAr ? (base + '::ar_grammar_v1') : base;
+  }
+
+  function getCurrentPodStorageKey_() {
+    var subId = (window.STATE && STATE.currentSubjectId) || '';
+    var l = window.STATE && STATE.currentLesson;
+    if (!subId || !l) return '';
+    return getPodcastStorageKey_(subId, l.lessonCode || l.title || '');
+  }
+
+  function clearPodcastGrammarState_() {
+    POD.isArabicGrammar = false;
+    POD.grammarBoard = null;
+    if (window.NabighArabicGrammarBoard && typeof window.NabighArabicGrammarBoard.clearBoard === 'function') {
+      window.NabighArabicGrammarBoard.clearBoard();
+    } else {
+      var slot = document.getElementById('argb-board-slot');
+      if (slot) slot.innerHTML = '';
+    }
   }
 
   function buildLessonCtxForGolden_() {
@@ -19881,8 +20759,10 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     if (!viewer || !l) return;
 
     var key = getCurrentLessonKey_();
+    var podKey = getCurrentPodStorageKey_();
     var crown = MASTERED_MAP[key];
-    var isPodOffline = Boolean(OFFLINE_POD_KEYS[key]);
+    var isPodOffline = Boolean(OFFLINE_POD_KEYS[podKey]);
+    var isArNow = isArabicPodNow_();
 
     var oldRow = document.getElementById('gb-golden-strip');
     if (oldRow) oldRow.remove();
@@ -19890,13 +20770,22 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var strip = document.createElement('div');
     strip.id = 'gb-golden-strip';
     strip.className = 'gb-golden-strip';
-    strip.innerHTML =
-      '<button type="button" class="gb-hero-btn pod" onclick="gbOpenPodcastModal()">' +
-        '<span class="gb-hb-icon">🎧</span>' +
+    var podBtnInner = isArNow
+      ? '<span class="gb-hb-icon">🎙️</span>' +
+        '<span class="gb-hb-body">' +
+          '<span class="argb-video-alt-badge">🎙️ بودكاست القواعد والنحو + السبورة (بديل الفيديو)</span>' +
+          '<strong>بودكاست القواعد والنحو + السبورة</strong>' +
+          '<small>' + (isPodOffline ? '📴 محفوظ مع السبورة جاهز بدون إنترنت' : 'شرح نحوي منظّم + سبورة القاعدة والإعراب وفخ الامتحان') + '</small>' +
+        '</span>'
+      : '<span class="gb-hb-icon">🎧</span>' +
         '<span class="gb-hb-body">' +
           '<strong>بودكاست الحصة السوداني</strong>' +
           '<small>' + (isPodOffline ? '📴 محفوظ جاهز بدون إنترنت' : 'حوار إذاعي حيّ بين الأستاذ وتلميذ') + '</small>' +
-        '</span>' +
+        '</span>';
+
+    strip.innerHTML =
+      '<button type="button" class="gb-hero-btn pod" onclick="gbOpenPodcastModal()">' +
+        podBtnInner +
       '</button>' +
       '<button type="button" class="gb-hero-btn feynman ' + (crown ? 'crowned' : '') + '" onclick="gbOpenLittleTeacherModal()">' +
         '<span class="gb-hb-icon">' + (crown ? '👑' : '🎤') + '</span>' +
@@ -19913,6 +20802,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       var tabsEl = viewer.querySelector('.tabs');
       if (tabsEl && tabsEl.parentNode) tabsEl.parentNode.insertBefore(strip, tabsEl);
       else viewer.insertBefore(strip, viewer.firstChild);
+    }
+    if (window.NabighArabicGrammarBoard && typeof window.NabighArabicGrammarBoard.decoratePodcastTriggers === 'function') {
+      window.NabighArabicGrammarBoard.decoratePodcastTriggers();
     }
   }
 
@@ -20191,6 +21083,14 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       }).join('') +
     '</div>';
 
+    var isArGrammar = Boolean(POD.isArabicGrammar && isArabicPodNow_());
+    var castLineHtml = isArGrammar
+      ? '👨‍🏫 أستاذ النحو (نابغ) &nbsp;•&nbsp; شرح القواعد والإعراب + سبورة النحو المرئية'
+      : '👨‍🏫 الأستاذ نابغ (صوت رجالي عميق) &nbsp;×&nbsp; 👧 التلميذة سارة (صوت طالبة حيوي)';
+    var scriptSummaryLabel = isArGrammar
+      ? ('📜 نص شرح القواعد والنحو الكامل (' + POD.partsMeta.length + ' أجزاء)')
+      : ('📜 نص الحوار الإذاعي الكامل (' + POD.partsMeta.length + ' أجزاء)');
+
     body.innerHTML =
       '<div class="gb-pod-studio">' +
         '<div class="gb-pod-top">' +
@@ -20198,7 +21098,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
           '<span id="gb-pod-part-tag" class="gb-pod-part-tag"></span>' +
         '</div>' +
         '<div class="gb-pod-title">' + esc(POD.episodeTitle) + '</div>' +
-        '<div class="gb-pod-cast">👨‍🏫 الأستاذ نابغ (صوت رجالي عميق) &nbsp;×&nbsp; 👧 التلميذة سارة (صوت طالبة حيوي)</div>' +
+        '<div class="gb-pod-cast">' + castLineHtml + '</div>' +
         '<div id="gb-pod-wave" class="gb-pod-wave">' +
           '<span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>' +
         '</div>' +
@@ -20214,10 +21114,17 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
           '<button type="button" class="btn btn-ghost btn-sm" title="إعادة تسجيل الحلقة من جديد" onclick="gbRegeneratePodcast()">🔄 إعادة تسجيل</button>' +
         '</div>' +
       '</div>' +
-      '<details class="gb-script-details" open>' +
-        '<summary>📜 نص الحوار الإذاعي الكامل (' + POD.partsMeta.length + ' أجزاء)</summary>' +
+      '<div id="argb-board-slot"></div>' +
+      '<details class="gb-script-details"' + (isArGrammar ? '' : ' open') + '>' +
+        '<summary>' + scriptSummaryLabel + '</summary>' +
         '<div id="gb-dlg-list" class="gb-dlg-list"></div>' +
       '</details>';
+
+    if (isArGrammar && POD.grammarBoard && window.NabighArabicGrammarBoard) {
+      window.NabighArabicGrammarBoard.mountBoard(POD.grammarBoard);
+    } else if (window.NabighArabicGrammarBoard) {
+      window.NabighArabicGrammarBoard.clearBoard();
+    }
 
     playPodPart_(0, true);
   }
@@ -20267,6 +21174,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     if (!POD.lessonKey || !POD.partsMeta.length) return;
     if (POD.isSavedOffline) {
       deletePodcastOffline_(POD.lessonKey).then(function() {
+        if (window.NabighArabicGrammarBoard) window.NabighArabicGrammarBoard.removeBoardLocal(POD.lessonKey);
         POD.isSavedOffline = false;
         updatePodControlsUI_();
         injectGoldenButtons_();
@@ -20286,12 +21194,22 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         partsMeta: POD.partsMeta,
         parts: POD.parts,
         mime: POD.mime,
+        isArabicGrammar: Boolean(POD.isArabicGrammar),
+        grammarBoard: POD.grammarBoard || null,
+        grammarVersion: POD.isArabicGrammar ? 'ar_grammar_v1' : '',
         savedAt: Date.now()
       }).then(function() {
+        if (POD.isArabicGrammar && POD.grammarBoard && window.NabighArabicGrammarBoard) {
+          window.NabighArabicGrammarBoard.saveBoardLocal(POD.lessonKey, POD.grammarBoard);
+        }
         POD.isSavedOffline = true;
         updatePodControlsUI_();
         injectGoldenButtons_();
-        if (typeof showToast === 'function') showToast('✅ تم حفظ الحلقة الكاملة (' + POD.partsMeta.length + ' أجزاء) على هاتفك للعمل بدون نت!');
+        if (typeof showToast === 'function') {
+          showToast(POD.isArabicGrammar
+            ? '✅ تم حفظ بودكاست النحو + سبورة القواعد على هاتفك للعمل بدون نت!'
+            : ('✅ تم حفظ الحلقة الكاملة (' + POD.partsMeta.length + ' أجزاء) على هاتفك للعمل بدون نت!'));
+        }
       }).catch(function() {
         if (typeof showToast === 'function') showToast('تعذر الحفظ المحلي، تأكد من توفر مساحة على الهاتف.');
       });
@@ -20302,6 +21220,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     POD.reqToken++;
     POD.loadingIdx = -1;
     stopPodcastAudio_();
+    clearPodcastGrammarState_();
     var m = document.getElementById('gb-podcast-modal');
     if (m) m.classList.add('hidden');
   };
@@ -20310,6 +21229,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     if (window.NabighOffline && !NabighOffline.isOnline()) {
       return showToast('📴 إعادة تسجيل الحلقة تتطلب اتصالاً بالإنترنت.');
     }
+    if (window.NabighArabicGrammarBoard) window.NabighArabicGrammarBoard.removeBoardLocal(POD.lessonKey);
     deletePodcastOffline_(POD.lessonKey).then(function() {
       POD.isSavedOffline = false;
       window.gbOpenPodcastModal(true);
@@ -20323,10 +21243,19 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
     if (typeof window.sr2StopAudio === 'function') window.sr2StopAudio();
     stopPodcastAudio_();
+    clearPodcastGrammarState_();
 
     var modal = ensurePodcastModalDOM_();
     var body = document.getElementById('gb-podcast-body');
-    var key = getCurrentLessonKey_();
+    var key = getCurrentPodStorageKey_();
+    var isArNow = isArabicPodNow_();
+    var headTitle = modal.querySelector('.modal-sheet-head h3');
+    if (headTitle) {
+      headTitle.textContent = isArNow
+        ? '🎙️ بودكاست القواعد والنحو + السبورة (بديل الفيديو)'
+        : '🎧 بودكاست الحصة السوداني الشامل';
+    }
+
     var myReqToken = ++POD.reqToken;
     POD.loadingIdx = -1;
     POD.pendingPlayIdx = -1;
@@ -20343,8 +21272,16 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     body.innerHTML =
       '<div class="gb-loading-box">' +
         '<div class="spinner" style="margin:0 auto 12px;"></div>' +
-        '<div style="font-weight:800;font-size:15px;color:#1e1b4b;margin-bottom:6px;">🎙️ جاري تجهيز الحلقة الشاملة (3 أجزاء بصوتين متمايزين)...</div>' +
-        '<div style="font-size:12.5px;color:var(--muted);">يبدأ تشغيل الجزء الأول فور جهوزه بينما يتجهز الجزءان الثاني والثالث تلقائياً في الخلفية!</div>' +
+        '<div style="font-weight:800;font-size:15px;color:#1e1b4b;margin-bottom:6px;">' +
+          (isArNow
+            ? '🎙️ جاري تجهيز بودكاست القواعد والنحو + سبورة الإعراب المرئية...'
+            : '🎙️ جاري تجهيز الحلقة الشاملة (3 أجزاء بصوتين متمايزين)...') +
+        '</div>' +
+        '<div style="font-size:12.5px;color:var(--muted);">' +
+          (isArNow
+            ? 'ستظهر سبورة القاعدة والأمثلة المشكّلة وفخ الامتحان أسفل المشغّل مباشرة فور جهوز الجزء الأول!'
+            : 'يبدأ تشغيل الجزء الأول فور جهوزه بينما يتجهز الجزءان الثاني والثالث تلقائياً في الخلفية!') +
+        '</div>' +
       '</div>';
 
     var startRemoteFetch_ = function() {
@@ -20369,7 +21306,17 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
           POD.parts = res.partsMeta.map(function(_, i) { return i === 0 ? res.part0B64 : null; });
           POD.mime = res.mime || 'audio/wav';
           POD.isSavedOffline = false;
-          renderPodcastPlayerUI_(res.cached ? '⚡ جاهز من أرشيف نابغ السحابي (3 أجزاء)' : '✨ حلقة شاملة جديدة (3 أجزاء بصوتين متمايزين)');
+          POD.isArabicGrammar = Boolean(isArNow && (res.isArabicGrammar || isArNow));
+          POD.grammarBoard = (POD.isArabicGrammar && window.NabighArabicGrammarBoard)
+            ? window.NabighArabicGrammarBoard.normalizeBoard(res.grammarBoard)
+            : null;
+          if (POD.isArabicGrammar && POD.grammarBoard && window.NabighArabicGrammarBoard) {
+            window.NabighArabicGrammarBoard.saveBoardLocal(key, POD.grammarBoard);
+          }
+          var badgeLabel = POD.isArabicGrammar
+            ? (res.cached ? '⚡ جاهز من أرشيف نابغ السحابي (قواعد + سبورة)' : '✨ حصة نحو صوتية + سبورة مرئية')
+            : (res.cached ? '⚡ جاهز من أرشيف نابغ السحابي (3 أجزاء)' : '✨ حلقة شاملة جديدة (3 أجزاء بصوتين متمايزين)');
+          renderPodcastPlayerUI_(badgeLabel);
           scheduleNextBgPart_(myReqToken);
         })
         .withFailureHandler(function(err) {
@@ -20392,7 +21339,14 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
           POD.parts = saved.parts;
           POD.mime = saved.mime || 'audio/wav';
           POD.isSavedOffline = true;
-          renderPodcastPlayerUI_('📴 يعمل من الذاكرة المحلية كاملة (بدون نت)');
+          POD.isArabicGrammar = Boolean(isArNow && (saved.isArabicGrammar || isArNow));
+          var offlineRawBoard = saved.grammarBoard || (POD.isArabicGrammar && window.NabighArabicGrammarBoard ? window.NabighArabicGrammarBoard.loadBoardLocal(key) : null);
+          POD.grammarBoard = (POD.isArabicGrammar && window.NabighArabicGrammarBoard)
+            ? window.NabighArabicGrammarBoard.normalizeBoard(offlineRawBoard)
+            : null;
+          renderPodcastPlayerUI_(POD.isArabicGrammar
+            ? '📴 يعمل من الذاكرة المحلية (الصوت + سبورة النحو بدون نت)'
+            : '📴 يعمل من الذاكرة المحلية كاملة (بدون نت)');
           return;
         }
         startRemoteFetch_();
@@ -20664,6 +21618,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       var origViewer = window.renderLessonViewer;
       window.renderLessonViewer = function() {
         ensureCrownsLoaded_();
+        clearPodcastGrammarState_();
         var r = origViewer.apply(this, arguments);
         injectGoldenButtons_();
         return r;
@@ -20674,7 +21629,10 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     if (typeof window.navigate === 'function' && !window.navigate._gbHooked) {
       var origNav = window.navigate;
       window.navigate = function(view) {
-        if (view !== 'curriculum') stopPodcastAudio_();
+        if (view !== 'curriculum') {
+          stopPodcastAudio_();
+          clearPodcastGrammarState_();
+        }
         return origNav.apply(this, arguments);
       };
       window.navigate._gbHooked = true;
@@ -20694,6 +21652,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     POD.parts = [];
     POD.partIdx = 0;
     POD.isSavedOffline = false;
+    clearPodcastGrammarState_();
     stopPodcastAudio_();
     FEYNMAN_BUSY = false;
     MASTERED_MAP = {};
