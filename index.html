@@ -6449,7 +6449,7 @@
     0%   { transform: translateX(60%); }
     100% { transform: translateX(-60%); }
   }
-  .lrp-paper-stage:not(.lrp-user-closed) { display: block !important; padding-top: 66px; }
+  .lrp-paper-stage:not(.lrp-user-closed) { display: block !important; padding-top: 66px; overflow-anchor: none; }
   .lrp-user-closed { display: none !important; }
   .lrp-paper-stage button[onclick*="submitPaperExam"] { display: none !important; }
   .lrp-paper-stage .paper-choice,
@@ -6718,6 +6718,7 @@
   }
 
   @media (max-width: 640px) {
+    .lrp-paper-stage:not(.lrp-user-closed) { padding-top: 96px; }
     .lrp-row-rel { padding-left: 62px !important; }
     .lrp-margin-stamp { left: 4px; top: 8px; transform: scale(0.86); transform-origin: top left; }
     .lrp-control-bar { top: 6px; padding: 7px 10px; }
@@ -11035,7 +11036,7 @@ window.NabighOffline = (function () {
       document.getElementById('exam-paper-body').innerHTML = `
         <div id="paper-live-grading-bar" class="grading-live-bar hidden">
           <span id="paper-live-status">✍️ الأستاذ يصحح الورقة الآن...</span>
-          <button type="button" class="btn btn-amber btn-sm" onclick="PAPER_GRADING_SKIP=true">⚡ تخطي الحركة وعرض الدرجة فوراً</button>
+          <button type="button" class="btn btn-amber btn-sm" onclick="PAPER_GRADING_SKIP=true;if(window._LRP_BUSY&&typeof window.lrpSkipToResult==='function')window.lrpSkipToResult();">⚡ تخطي الحركة وعرض الدرجة فوراً</button>
         </div>
 
         <div class="exam-paper-sheet" id="exam-paper-sheet">
@@ -11304,7 +11305,7 @@ window.NabighOffline = (function () {
 
       
       const sheetEl = document.getElementById('exam-paper-sheet');
-      if (sheetEl) sheetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (sheetEl && !PAPER_GRADING_SKIP) sheetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
       const stamp = document.getElementById('paper-teacher-stamp');
       if (stamp) {
@@ -35506,7 +35507,15 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     accEarnedUnits: 0,
     lastData: null,
     gradedPaperReady: false,
-    onShowDone: null
+    onShowDone: null,
+    scrollRafId: 0,
+    settleRafId: 0,
+    scrollFallbackTimer: null,
+    activeScrollResolve: null,
+    activeScrollToken: 0,
+    userTouchedDuringStep: false,
+    touchListenersBound: false,
+    unlockedNodes: []
   };
 
   function finishShowPromise_() {
@@ -35529,7 +35538,32 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  function cancelActiveScroll_(markUserInterrupted) {
+    LRP.activeScrollToken++;
+    if (LRP.scrollRafId) {
+      try { cancelAnimationFrame(LRP.scrollRafId); } catch (e) { clearTimeout(LRP.scrollRafId); }
+      LRP.scrollRafId = 0;
+    }
+    if (LRP.settleRafId) {
+      try { cancelAnimationFrame(LRP.settleRafId); } catch (e) { clearTimeout(LRP.settleRafId); }
+      LRP.settleRafId = 0;
+    }
+    if (LRP.scrollFallbackTimer) {
+      clearTimeout(LRP.scrollFallbackTimer);
+      LRP.scrollFallbackTimer = null;
+    }
+    if (markUserInterrupted) {
+      LRP.userTouchedDuringStep = true;
+    }
+    if (typeof LRP.activeScrollResolve === 'function') {
+      var doneFn = LRP.activeScrollResolve;
+      LRP.activeScrollResolve = null;
+      try { doneFn({ interrupted: Boolean(markUserInterrupted) }); } catch (e) {}
+    }
+  }
+
   function clearAllTimers_() {
+    cancelActiveScroll_(false);
     for (var i = 0; i < LRP.timers.length; i++) clearTimeout(LRP.timers[i]);
     LRP.timers = [];
     if (LRP.watcherId) {
@@ -35540,6 +35574,385 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       clearTimeout(LRP.curtainTimer);
       LRP.curtainTimer = null;
     }
+  }
+
+   
+  var lrpSupportsPassive_ = false;
+  try {
+    var passiveProbe = Object.defineProperty({}, 'passive', {
+      get: function() { lrpSupportsPassive_ = true; return true; }
+    });
+    window.addEventListener('lrpPassiveProbe', null, passiveProbe);
+    window.removeEventListener('lrpPassiveProbe', null, passiveProbe);
+  } catch (e) {}
+
+  function raf_(fn) {
+    if (typeof window.requestAnimationFrame === 'function') {
+      return window.requestAnimationFrame(fn);
+    }
+    return setTimeout(function() { fn(Date.now()); }, 16);
+  }
+
+  function nowMs_() {
+    return (window.performance && typeof window.performance.now === 'function')
+      ? window.performance.now()
+      : Date.now();
+  }
+
+  function isExternalSkipRequested_() {
+    try {
+      return Boolean(LRP.running && typeof PAPER_GRADING_SKIP !== 'undefined' && PAPER_GRADING_SKIP);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function handleExternalSkipIfNeeded_() {
+    if (!isExternalSkipRequested_()) return false;
+    if (!(window.STATE && STATE.exam)) {
+      cleanupGradingTheater_();
+    } else if (typeof window.lrpSkipToResult === 'function') {
+      window.lrpSkipToResult();
+    }
+    return true;
+  }
+
+  function bindScrollInterruptListenersOnce_() {
+    if (LRP.touchListenersBound) return;
+    LRP.touchListenersBound = true;
+    var evtOpts = lrpSupportsPassive_ ? { passive: true } : false;
+
+    function onUserScrollGesture_(ev) {
+      if (!LRP.activeScrollResolve) return;
+      var t = ev && ev.target;
+      if (t && typeof t.closest === 'function' && t.closest('#lrp-control-bar')) return;
+      cancelActiveScroll_(true);
+    }
+
+    window.addEventListener('touchstart', onUserScrollGesture_, evtOpts);
+    window.addEventListener('touchmove', onUserScrollGesture_, evtOpts);
+    window.addEventListener('wheel', onUserScrollGesture_, evtOpts);
+  }
+
+  function rememberUnlockedNode_(el) {
+    for (var i = 0; i < LRP.unlockedNodes.length; i++) {
+      if (LRP.unlockedNodes[i].el === el) return;
+    }
+    LRP.unlockedNodes.push({
+      el: el,
+      overflow: el.style.overflow,
+      overflowY: el.style.overflowY,
+      position: el.style.position
+    });
+  }
+
+  function restoreUnlockedNodes_() {
+    for (var i = 0; i < LRP.unlockedNodes.length; i++) {
+      var rec = LRP.unlockedNodes[i];
+      if (!rec || !rec.el) continue;
+      try {
+        rec.el.style.overflow = rec.overflow;
+        rec.el.style.overflowY = rec.overflowY;
+        rec.el.style.position = rec.position;
+      } catch (e) {}
+    }
+    LRP.unlockedNodes = [];
+  }
+
+  function ensureScrollUnlocked_(startEl) {
+    try {
+      var ae = document.activeElement;
+      if (ae && ae !== document.body && ae !== document.documentElement && typeof ae.blur === 'function') {
+        var tag = String(ae.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || ae.isContentEditable) {
+          ae.blur();
+        }
+      }
+    } catch (e) {}
+
+    try {
+      if (document.documentElement && document.documentElement.classList.contains('no-scroll')) {
+        document.documentElement.classList.remove('no-scroll');
+      }
+      if (document.body && document.body.classList.contains('no-scroll')) {
+        document.body.classList.remove('no-scroll');
+      }
+    } catch (e) {}
+
+    if (!window.getComputedStyle) return;
+    var node = startEl ? startEl.parentElement : document.body;
+    while (node) {
+      try {
+        var cs = window.getComputedStyle(node);
+        var isRoot = (node === document.body || node === document.documentElement);
+        var oy = String(cs.overflowY || '').toLowerCase();
+        var ov = String(cs.overflow || '').toLowerCase();
+        var pos = String(cs.position || '').toLowerCase();
+
+        if (oy === 'hidden' || ov === 'hidden' || (isRoot && pos === 'fixed')) {
+          rememberUnlockedNode_(node);
+          if (oy === 'hidden' || ov === 'hidden') {
+            node.style.overflowY = isRoot ? 'auto' : 'visible';
+          }
+          if (isRoot && pos === 'fixed') {
+            node.style.position = 'static';
+          }
+        }
+      } catch (e) {}
+      if (node === document.documentElement) break;
+      node = node.parentElement || (node === document.body ? document.documentElement : null);
+    }
+  }
+
+  function resolveScrollContainer_(startEl) {
+    var node = startEl ? startEl.parentElement : null;
+    while (node && node !== document.body && node !== document.documentElement) {
+      if (window.getComputedStyle) {
+        var cs = window.getComputedStyle(node);
+        var oy = String(cs.overflowY || cs.overflow || '').toLowerCase();
+        if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') &&
+            node.clientHeight > 0 &&
+            node.scrollHeight > node.clientHeight + 2) {
+          return { isWindow: false, el: node };
+        }
+      }
+      node = node.parentElement;
+    }
+
+    
+    if (document.body && document.documentElement && window.getComputedStyle) {
+      try {
+        var htmlCs = window.getComputedStyle(document.documentElement);
+        var bodyCs = window.getComputedStyle(document.body);
+        var htmlOy = String(htmlCs.overflowY || '').toLowerCase();
+        var bodyOy = String(bodyCs.overflowY || '').toLowerCase();
+        if ((htmlOy === 'hidden' || htmlOy === 'clip') &&
+            (bodyOy === 'auto' || bodyOy === 'scroll' || bodyOy === 'overlay') &&
+            document.body.clientHeight > 0 &&
+            document.body.scrollHeight > document.body.clientHeight + 2) {
+          return { isWindow: false, el: document.body };
+        }
+      } catch (e) {}
+    }
+
+    var rootScroller = document.scrollingElement || document.documentElement || document.body;
+    return { isWindow: true, el: rootScroller };
+  }
+
+  function getContainerScrollTop_(sc) {
+    if (!sc.isWindow && sc.el) return sc.el.scrollTop || 0;
+    return window.pageYOffset ||
+           (sc.el && sc.el.scrollTop) ||
+           (document.documentElement && document.documentElement.scrollTop) ||
+           (document.body && document.body.scrollTop) || 0;
+  }
+
+  function setContainerScrollTop_(sc, nextY) {
+    var y = Math.max(0, Math.round(nextY));
+    if (!sc.isWindow && sc.el) {
+      sc.el.scrollTop = y;
+      return;
+    }
+    try { window.scrollTo(0, y); } catch (e) {}
+    if (Math.abs(getContainerScrollTop_(sc) - y) > 2) {
+      if (sc.el) sc.el.scrollTop = y;
+      if (document.documentElement && Math.abs(getContainerScrollTop_(sc) - y) > 2) {
+        document.documentElement.scrollTop = y;
+      }
+      if (document.body && Math.abs(getContainerScrollTop_(sc) - y) > 2) {
+        document.body.scrollTop = y;
+      }
+    }
+  }
+
+  function getContainerViewportMetrics_(sc) {
+    if (!sc.isWindow && sc.el) {
+      var r = sc.el.getBoundingClientRect();
+      var ch = sc.el.clientHeight || r.height || window.innerHeight || 600;
+      return {
+        top: r.top,
+        height: ch,
+        maxScroll: Math.max(0, sc.el.scrollHeight - ch)
+      };
+    }
+    var vh = (window.visualViewport && window.visualViewport.height > 80)
+      ? window.visualViewport.height
+      : (window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 600);
+    var sh = Math.max(
+      (sc.el && sc.el.scrollHeight) || 0,
+      (document.documentElement && document.documentElement.scrollHeight) || 0,
+      (document.body && document.body.scrollHeight) || 0
+    );
+    return {
+      top: 0,
+      height: vh,
+      maxScroll: Math.max(0, sh - vh)
+    };
+  }
+
+  function computeSafeTopOffset_(sc, targetEl, metrics) {
+    var safeOffset = 16;
+    var viewTop = metrics.top;
+    var maxAllowedOffset = Math.round(metrics.height * 0.46);
+
+    function considerBar_(el) {
+      if (!el || el.classList.contains('hidden')) return;
+      if (window.getComputedStyle) {
+        var cs = window.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') return;
+        var pos = String(cs.position || '').toLowerCase();
+        if (pos !== 'fixed' && pos !== 'sticky') return;
+      }
+      var rect = el.getBoundingClientRect();
+      if (rect.height <= 0 || rect.height > metrics.height * 0.44) return;
+      if (rect.top <= viewTop + 140 && rect.bottom > viewTop) {
+        var needed = Math.ceil(rect.bottom - viewTop) + 14;
+        if (needed > safeOffset) safeOffset = needed;
+      }
+    }
+
+    considerBar_(document.getElementById('lrp-control-bar'));
+    considerBar_(document.querySelector('.mobile-bar'));
+    considerBar_(document.getElementById('ans-nav-bar') || document.querySelector('.ans-nav-bar'));
+    considerBar_(document.getElementById('paper-live-grading-bar'));
+
+    if (targetEl && typeof targetEl.closest === 'function') {
+      var pinnedGroup = targetEl.closest('.rq-img-group-shell.pinned');
+      if (pinnedGroup) {
+        var stickyMedia = pinnedGroup.querySelector('.rq-ig-media-sticky');
+        if (stickyMedia && window.getComputedStyle && window.getComputedStyle(stickyMedia).position === 'sticky') {
+          var smRect = stickyMedia.getBoundingClientRect();
+          if (smRect.height > 0) {
+            safeOffset = Math.max(safeOffset, Math.min(maxAllowedOffset, safeOffset + Math.round(smRect.height * 0.55)));
+          }
+        }
+      }
+    }
+
+    return Math.min(maxAllowedOffset, safeOffset);
+  }
+
+  function computeTargetScrollTop_(sc, targetEl, mode) {
+    var metrics = getContainerViewportMetrics_(sc);
+    var currentY = getContainerScrollTop_(sc);
+    var rect = targetEl.getBoundingClientRect();
+    var relTop = rect.top - metrics.top;
+    var minSafeTop = computeSafeTopOffset_(sc, targetEl, metrics);
+
+    var desiredRelTop = minSafeTop;
+    if (mode !== 'start') {
+      var upperThird = Math.round(metrics.height * 0.24);
+      desiredRelTop = Math.max(minSafeTop, upperThird);
+      if (rect.height > (metrics.height - desiredRelTop - 28)) {
+        desiredRelTop = minSafeTop;
+      }
+    }
+
+    var rawTarget = currentY + (relTop - desiredRelTop);
+    return Math.max(0, Math.min(metrics.maxScroll, Math.round(rawTarget)));
+  }
+
+  function easeInOutCubic_(t) {
+    return t < 0.5 ? (4 * t * t * t) : (1 - Math.pow(-2 * t + 2, 3) / 2);
+  }
+
+  function runProgrammaticScroll_(sc, startY, targetY, durationMs, allowWhenStopped) {
+    return new Promise(function(resolve) {
+      cancelActiveScroll_(false);
+      var token = ++LRP.activeScrollToken;
+      LRP.activeScrollResolve = resolve;
+
+      function settleAndFinish_(interrupted) {
+        if (token !== LRP.activeScrollToken) return;
+        if (LRP.scrollFallbackTimer) {
+          clearTimeout(LRP.scrollFallbackTimer);
+          LRP.scrollFallbackTimer = null;
+        }
+        LRP.scrollRafId = 0;
+        LRP.settleRafId = raf_(function() {
+          if (token !== LRP.activeScrollToken) return;
+          LRP.settleRafId = 0;
+          LRP.activeScrollResolve = null;
+          resolve({ interrupted: Boolean(interrupted) });
+        });
+      }
+
+      var dist = targetY - startY;
+      if (Math.abs(dist) <= 3) {
+        settleAndFinish_(false);
+        return;
+      }
+
+      var startTime = nowMs_();
+      var dur = Math.max(240, durationMs || 400);
+
+      
+      LRP.scrollFallbackTimer = setTimeout(function() {
+        if (token !== LRP.activeScrollToken) return;
+        if (!allowWhenStopped && (LRP.cancelled || LRP.paused || handleExternalSkipIfNeeded_())) {
+          if (token === LRP.activeScrollToken) cancelActiveScroll_(false);
+          return;
+        }
+        setContainerScrollTop_(sc, targetY);
+        settleAndFinish_(false);
+      }, dur + 220);
+
+      function tickFrame_() {
+        if (token !== LRP.activeScrollToken) return;
+        if (!allowWhenStopped) {
+          if (handleExternalSkipIfNeeded_() || LRP.cancelled || LRP.paused) {
+            if (token === LRP.activeScrollToken) cancelActiveScroll_(false);
+            return;
+          }
+        }
+
+        var elapsed = Math.max(0, nowMs_() - startTime);
+        var t = Math.min(1, elapsed / dur);
+        var nextY = startY + dist * easeInOutCubic_(t);
+        setContainerScrollTop_(sc, nextY);
+
+        if (t < 1) {
+          LRP.scrollRafId = raf_(tickFrame_);
+        } else {
+          settleAndFinish_(false);
+        }
+      }
+
+      LRP.scrollRafId = raf_(tickFrame_);
+    });
+  }
+
+  function smoothScrollToElement_(targetEl, opts) {
+    var options = opts || {};
+    var allowWhenStopped = Boolean(options.allowWhenStopped);
+    if (!targetEl) return Promise.resolve({ interrupted: false });
+    if (!allowWhenStopped && (handleExternalSkipIfNeeded_() || LRP.cancelled || LRP.paused)) {
+      return Promise.resolve({ interrupted: true });
+    }
+
+    bindScrollInterruptListenersOnce_();
+    ensureScrollUnlocked_(targetEl);
+    LRP.userTouchedDuringStep = false;
+
+    var sc = resolveScrollContainer_(targetEl);
+    var startY = getContainerScrollTop_(sc);
+    var targetY = computeTargetScrollTop_(sc, targetEl, options.mode || 'upper-third');
+    var absDist = Math.abs(targetY - startY);
+    var baseMs = options.duration || Math.min(445, Math.max(355, Math.round(345 + Math.min(absDist, 850) * 0.12)));
+    var effectiveMs = allowWhenStopped
+      ? baseMs
+      : Math.max(265, Math.round(baseMs / Math.sqrt(LRP.speed || 1)));
+
+    return runProgrammaticScroll_(sc, startY, targetY, effectiveMs, allowWhenStopped);
+  }
+
+  function smoothScrollToTop_(refEl, durationMs) {
+    var anchor = refEl || document.getElementById('exam-paper-body') || document.body;
+    bindScrollInterruptListenersOnce_();
+    ensureScrollUnlocked_(anchor);
+    var sc = resolveScrollContainer_(anchor);
+    var startY = getContainerScrollTop_(sc);
+    return runProgrammaticScroll_(sc, startY, 0, durationMs || 370, true);
   }
 
   function schedule_(fn, ms) {
@@ -36139,10 +36552,12 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
    
   function lockPaperForGrading_(paperBody) {
+    ensureScrollUnlocked_(paperBody);
     paperBody.classList.remove('hidden', 'lrp-capturing', 'lrp-user-closed');
     paperBody.classList.add('lrp-paper-stage');
     var inputs = paperBody.querySelectorAll('input, textarea, select');
     for (var i = 0; i < inputs.length; i++) {
+      try { if (document.activeElement === inputs[i]) inputs[i].blur(); } catch (e) {}
       inputs[i].setAttribute('readonly', 'readonly');
       var t = String(inputs[i].type || '').toLowerCase();
       if (inputs[i].tagName === 'SELECT' || t === 'radio' || t === 'checkbox') {
@@ -36155,58 +36570,74 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     return Math.max(160, Math.round(ms / (LRP.speed || 1)));
   }
 
+  function isRectVisibleInViewport_(rect) {
+    var vh = (window.visualViewport && window.visualViewport.height > 80)
+      ? window.visualViewport.height
+      : (window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 600);
+    return Boolean(rect && rect.bottom > 44 && rect.top < vh - 24);
+  }
+
   function runGradingFromStep_(runId, data, startIdx) {
     var total = data.items.length;
 
     function runStep_(idx) {
+      if (handleExternalSkipIfNeeded_()) return;
       if (LRP.cancelled || LRP.paused || runId !== LRP.currentRunId) return;
       LRP.resumeIdx = idx;
 
       if (idx >= total) {
         updateControlBar_(total - 1, total, data.earnedDisplay, data.maxDisplay, false, '🧮 الأستاذ يرصد مجموع درجاتك في أعلى الورقة...');
         var hBox = document.getElementById('lrp-header-grade-box');
-        if (hBox) {
-          try { hBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { window.scrollTo(0, 0); }
-        }
 
-        schedule_(function() {
+        
+        smoothScrollToElement_(hBox, { mode: 'upper-third', duration: 420 }).then(function() {
+          if (handleExternalSkipIfNeeded_()) return;
           if (LRP.cancelled || LRP.paused || runId !== LRP.currentRunId) return;
-          var circleEl = document.getElementById('lrp-score-circle');
-          if (circleEl) {
-            var rect = circleEl.getBoundingClientRect();
-            movePenTo_(rect.left + rect.width * 0.5, rect.top + rect.height * 0.45, true);
-            circleEl.classList.add('show');
-            playPenStrokeSound_('circle');
-          }
 
           schedule_(function() {
+            if (handleExternalSkipIfNeeded_()) return;
             if (LRP.cancelled || LRP.paused || runId !== LRP.currentRunId) return;
-            hidePen_();
+            var circleEl = document.getElementById('lrp-score-circle');
+            if (circleEl) {
+              var rect = circleEl.getBoundingClientRect();
+              if (!LRP.userTouchedDuringStep || isRectVisibleInViewport_(rect)) {
+                movePenTo_(rect.left + rect.width * 0.5, rect.top + rect.height * 0.45, true);
+              }
+              circleEl.classList.add('show');
+              playPenStrokeSound_('circle');
+            }
 
             schedule_(function() {
+              if (handleExternalSkipIfNeeded_()) return;
               if (LRP.cancelled || LRP.paused || runId !== LRP.currentRunId) return;
-              var stampEl = document.getElementById('lrp-teacher-stamp');
-              if (stampEl) {
-                stampEl.classList.add('show');
-                playStampThudSound_();
-              }
-              LRP.running = false;
-              LRP.paused = false;
-              if (data && data.paperBody) {
-                var heldMarks = data.paperBody.querySelectorAll('.pen-mark-area.lrp-hold-result');
-                for (var hm = 0; hm < heldMarks.length; hm++) {
-                  heldMarks[hm].classList.remove('lrp-hold-result');
-                  if (heldMarks[hm].children.length > 0) heldMarks[hm].classList.remove('hidden');
+              hidePen_();
+
+              schedule_(function() {
+                if (handleExternalSkipIfNeeded_()) return;
+                if (LRP.cancelled || LRP.paused || runId !== LRP.currentRunId) return;
+                var stampEl = document.getElementById('lrp-teacher-stamp');
+                if (stampEl) {
+                  stampEl.classList.add('show');
+                  playStampThudSound_();
                 }
-              }
-              updateControlBar_(total, total, data.earnedDisplay, data.maxDisplay, true);
-              var footEl = document.getElementById('lrp-footer-actions');
-              if (footEl) footEl.classList.remove('hidden');
-              injectReturnToGradedPaperBtnInReport_();
-              setTimeout(finishShowPromise_, 360);
-            }, scaledMs_(500));
-          }, scaledMs_(950));
-        }, scaledMs_(900));
+                LRP.running = false;
+                LRP.paused = false;
+                if (data && data.paperBody) {
+                  var heldMarks = data.paperBody.querySelectorAll('.pen-mark-area.lrp-hold-result');
+                  for (var hm = 0; hm < heldMarks.length; hm++) {
+                    heldMarks[hm].classList.remove('lrp-hold-result');
+                    if (heldMarks[hm].children.length > 0) heldMarks[hm].classList.remove('hidden');
+                  }
+                }
+                updateControlBar_(total, total, data.earnedDisplay, data.maxDisplay, true);
+                var footEl = document.getElementById('lrp-footer-actions');
+                if (footEl) footEl.classList.remove('hidden');
+                injectReturnToGradedPaperBtnInReport_();
+                setTimeout(finishShowPromise_, 360);
+              }, scaledMs_(500));
+            }, scaledMs_(950));
+          }, scaledMs_(280));
+        });
         return;
       }
 
@@ -36226,22 +36657,30 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       
       row.classList.add('lrp-row-focus');
       updateControlBar_(idx, total, curLiveScore, data.maxDisplay, false, '👀 الأستاذ يقرأ إجابتك في <b>سؤال ' + (idx + 1) + ' من ' + total + '</b>...');
-      try { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
 
-      schedule_(function() {
+      smoothScrollToElement_(row, { mode: 'upper-third' }).then(function() {
+        if (handleExternalSkipIfNeeded_()) return;
         if (LRP.cancelled || LRP.paused || runId !== LRP.currentRunId) return;
+
+        
         var rect = row.getBoundingClientRect();
-        var readX = Math.min(window.innerWidth - 95, Math.max(90, rect.left + rect.width * 0.45));
-        var readY = rect.top + Math.min(62, Math.max(28, rect.height * 0.42));
-        movePenTo_(readX, readY, false);
+        if (!LRP.userTouchedDuringStep || isRectVisibleInViewport_(rect)) {
+          var readX = Math.min(window.innerWidth - 95, Math.max(90, rect.left + rect.width * 0.45));
+          var readY = rect.top + Math.min(62, Math.max(28, rect.height * 0.42));
+          movePenTo_(readX, readY, false);
+        }
 
         
         schedule_(function() {
+          if (handleExternalSkipIfNeeded_()) return;
           if (LRP.cancelled || LRP.paused || runId !== LRP.currentRunId) return;
+
           var r2 = row.getBoundingClientRect();
-          var penX = Math.max(24, r2.left + 34);
-          var penY = r2.top + Math.min(48, Math.max(24, r2.height * 0.35));
-          movePenTo_(penX, penY, true);
+          if (!LRP.userTouchedDuringStep || isRectVisibleInViewport_(r2)) {
+            var penX = Math.max(24, r2.left + 34);
+            var penY = r2.top + Math.min(48, Math.max(24, r2.height * 0.35));
+            movePenTo_(penX, penY, true);
+          }
 
           var markMsg = item.isCorrect
             ? ('✅ إجابة صحيحة في <b>سؤال ' + (idx + 1) + '</b> — أحسنت!')
@@ -36265,12 +36704,13 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
           
           var holdMs = item.isCorrect ? 1350 : (item.isPartial ? 2400 : 3000);
           schedule_(function() {
+            if (handleExternalSkipIfNeeded_()) return;
             if (LRP.cancelled || LRP.paused || runId !== LRP.currentRunId) return;
             row.classList.remove('lrp-row-focus');
             runStep_(idx + 1);
           }, scaledMs_(holdMs));
-        }, scaledMs_(780));
-      }, scaledMs_(520));
+        }, scaledMs_(660));
+      });
     }
 
     runStep_(startIdx);
@@ -36290,6 +36730,10 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     LRP.running = true;
     LRP.resumeIdx = 0;
     LRP.accEarnedUnits = 0;
+    LRP.userTouchedDuringStep = false;
+    if (window.STATE && STATE.exam) {
+      try { PAPER_GRADING_SKIP = false; } catch (e) {}
+    }
 
     var paperBody = data.paperBody;
     var resBody = document.getElementById('exam-result-body');
@@ -36408,7 +36852,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       revealPaperExtras_();
       var footEl = document.getElementById('lrp-footer-actions');
       if (footEl) footEl.classList.add('hidden');
-      try { postActions.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { window.scrollTo(0, 0); }
+      smoothScrollToElement_(postActions, { mode: 'start', duration: 380, allowWhenStopped: true });
       finishShowPromise_();
       return;
     }
@@ -36421,7 +36865,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       resBody.classList.remove('lrp-hold-result', 'hidden');
       injectReturnToGradedPaperBtnInReport_();
     }
-    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    smoothScrollToTop_(resBody || paperBody, 360);
     finishShowPromise_();
   };
 
@@ -36432,7 +36876,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     if (resBody) resBody.classList.add('lrp-hold-result');
     if (paperBody) paperBody.classList.remove('lrp-user-closed', 'hidden');
     updateControlBar_(LRP.lastData.items.length, LRP.lastData.items.length, LRP.lastData.earnedDisplay, LRP.lastData.maxDisplay, true);
-    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    smoothScrollToTop_(paperBody, 360);
   };
 
   window.lrpPrintGradedPaper = function() {
@@ -36469,7 +36913,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     LRP.capturing = false;
     LRP.gradedPaperReady = false;
     LRP.lastData = null;
+    LRP.userTouchedDuringStep = false;
     clearAllTimers_();
+    restoreUnlockedNodes_();
     hidePen_();
     hideReceiveCurtain_();
     var bar = document.getElementById('lrp-control-bar');
@@ -36606,6 +37052,15 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         return origNav.apply(this, arguments);
       };
       window.navigate._lrpHooked = true;
+    }
+
+    if (typeof window.logout === 'function' && !window.logout._lrpHooked) {
+      var origLogout = window.logout;
+      window.logout = function() {
+        cleanupGradingTheater_();
+        return origLogout.apply(this, arguments);
+      };
+      window.logout._lrpHooked = true;
     }
   });
 })();
