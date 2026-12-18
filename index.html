@@ -19761,7 +19761,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 .argb-board-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
   width: 100%;
@@ -19774,8 +19774,15 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
 .argb-head-info {
   display: block;
-  flex: 1 1 210px;
+  flex: 1 1 220px;
   min-width: 0;
+}
+
+.argb-head-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .argb-eyebrow {
@@ -19787,11 +19794,51 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   line-height: 1.6;
 }
 
+.argb-live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.55);
+  color: #E2E8F0;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.argb-live-status.is-writing {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #A7F3D0;
+}
+
+.argb-live-status.is-paused {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(251, 191, 36, 0.6);
+  color: #FDE68A;
+}
+
+.argb-live-status.is-done {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: rgba(96, 165, 250, 0.6);
+  color: #DBEAFE;
+}
+
+.argb-rule-title-wrap {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+}
+
 .argb-rule-title {
   display: block;
   width: 100%;
   min-width: 0;
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 17px;
   font-weight: 800;
   color: #FFFFFF;
@@ -19801,29 +19848,76 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   overflow-wrap: break-word;
 }
 
+.argb-title-underline {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: 2.5px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.15), #FBBF24 45%, #34D399 100%);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.argb-title-underline.is-drawn {
+  transform: scaleX(1);
+}
+
+.argb-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.argb-mode-btn,
 .argb-toggle-btn {
   flex: 0 0 auto;
   max-width: 100%;
   box-sizing: border-box;
-  padding: 7px 12px;
+  padding: 7px 11px;
   border-radius: 10px;
-  border: 1px solid rgba(251, 191, 36, 0.55);
-  background: rgba(251, 191, 36, 0.14);
-  color: #FEF3C7;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1.5;
   cursor: pointer;
   white-space: normal;
   text-align: center;
-  transition: background 0.18s ease, transform 0.12s ease;
+  transition: background 0.18s ease, transform 0.12s ease, border-color 0.18s ease;
+}
+
+.argb-mode-btn {
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  background: rgba(16, 185, 129, 0.16);
+  color: #D1FAE5;
+}
+
+.argb-mode-btn:hover {
+  background: rgba(16, 185, 129, 0.28);
+}
+
+.argb-mode-btn.is-full-active {
+  border-color: rgba(96, 165, 250, 0.65);
+  background: rgba(59, 130, 246, 0.22);
+  color: #DBEAFE;
+}
+
+.argb-toggle-btn {
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.14);
+  color: #FEF3C7;
 }
 
 .argb-toggle-btn:hover {
   background: rgba(251, 191, 36, 0.24);
 }
 
+.argb-mode-btn:active,
 .argb-toggle-btn:active {
   transform: scale(0.98);
 }
@@ -19837,7 +19931,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   font-size: 13.5px;
   font-weight: 600;
   color: #CBD5E1;
-  line-height: 1.9;
+  line-height: 1.95;
   white-space: normal;
   word-break: normal;
   overflow-wrap: break-word;
@@ -19857,6 +19951,84 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
 .argb-board-body.argb-collapsed {
   display: none;
+}
+
+.argb-ready-hint {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(110, 231, 183, 0.45);
+  background: rgba(15, 23, 42, 0.48);
+  color: #D1FAE5;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.95;
+  text-align: center;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.argb-ready-hint.hidden {
+  display: none;
+}
+
+ 
+.argb-w {
+  display: inline;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.argb-w.is-written {
+  opacity: 1;
+}
+
+ 
+.argb-chalk-cursor {
+  display: inline-block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  margin-right: 3px;
+  font-size: 0.86em;
+  line-height: 1;
+  vertical-align: baseline;
+  animation: argbChalkPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes argbChalkPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.38;
+    transform: translateY(-1px);
+  }
+}
+
+ 
+.argb-reveal-block.argb-future {
+  display: none;
+}
+
+.argb-reveal-block.is-shown {
+  animation: argbRevealIn 0.24s ease-out;
+}
+
+@keyframes argbRevealIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .argb-sec {
@@ -19879,7 +20051,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   font-size: 13.5px;
   font-weight: 800;
   color: #93C5FD;
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 .argb-points-list {
@@ -19975,14 +20147,23 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
 .argb-hl {
   display: inline;
-  background: rgba(251, 191, 36, 0.26);
-  color: #FDE68A;
-  border-bottom: 2px solid #FBBF24;
+  background: transparent;
+  color: inherit;
+  border-bottom: 2px solid transparent;
   border-radius: 6px;
-  padding: 2px 6px;
+  padding: 1px 0;
   font-weight: 800;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  transition: background 0.28s ease, color 0.24s ease, border-bottom-color 0.28s ease, padding 0.22s ease, box-shadow 0.28s ease;
+}
+
+.argb-hl.is-active {
+  background: rgba(251, 191, 36, 0.26);
+  color: #FDE68A;
+  border-bottom-color: #FBBF24;
+  padding: 2px 6px;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
 }
 
 .argb-ex-irab-box {
@@ -20042,7 +20223,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   font-size: 14px;
   font-weight: 800;
   color: #FCD34D;
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 .argb-golden-box {
@@ -20061,6 +20242,12 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   white-space: normal;
   word-break: normal;
   overflow-wrap: break-word;
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.argb-golden-box.is-glowing {
+  border-color: rgba(110, 231, 183, 0.85);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35), 0 0 20px rgba(16, 185, 129, 0.28);
 }
 
 .argb-golden-hd {
@@ -20070,15 +20257,19 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   font-size: 13.5px;
   font-weight: 800;
   color: #6EE7B7;
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 @media (max-width: 440px) {
   .argb-board-head {
     padding: 12px 12px;
   }
-  .argb-toggle-btn {
+  .argb-head-actions {
     width: 100%;
+  }
+  .argb-mode-btn,
+  .argb-toggle-btn {
+    flex: 1 1 140px;
   }
   .argb-board-body {
     padding: 12px;
@@ -20107,6 +20298,41 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   var LOCAL_BOARD_PREFIX = 'nabigh_ar_gb_v1_';
   var DIAC_RE = /[\u064B-\u065F\u0670\u0640]/g;
   var PUNCT_EDGE_RE = /^([«»"'()\[\]{}.,،؛:؟!\-]*)(.*?)([«»"'()\[\]{}.,،؛:؟!\-]*)$/;
+  var PART_START_RATIO = 0.02;
+  var PART_END_RATIO = 0.94;
+  var USER_SCROLL_GRACE_MS = 4000;
+
+  var LIVE = {
+    mounted: false,
+    board: null,
+    slotEl: null,
+    boardEl: null,
+    scrollParentEl: null,
+    wordEls: [],
+    blockMeta: [],
+    secMeta: [],
+    hlGroups: [],
+    titleBlock: null,
+    goldenBoxEl: null,
+    titleUnderlineEl: null,
+    readyHintEl: null,
+    statusBadgeEl: null,
+    modeBtnEl: null,
+    cursorEl: null,
+    timeline: null,
+    partsCount: 3,
+    partIndex: 0,
+    audioEl: null,
+    isPlaying: false,
+    isEnded: false,
+    fullMode: false,
+    isCollapsed: false,
+    renderedCount: -1,
+    revealedBlocksMap: {},
+    rafId: 0,
+    lastUserInteractTs: 0,
+    boundScrollTargets: []
+  };
 
   function escHtml_(str) {
     return String(str === null || str === undefined ? '' : str)
@@ -20218,20 +20444,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
   
 
-  function highlightWholeTargetWord_(sentence, targetWord) {
+  function analyzeSentenceTokens_(sentence, targetWord) {
     var safeSentence = String(sentence || '');
-    var rawTarget = String(targetWord || '').trim();
-    if (!safeSentence) return '';
-    if (!rawTarget) return escHtml_(safeSentence);
-
-    var targetWords = rawTarget.split(/\s+/).map(function(w) {
-      var m = w.match(PUNCT_EDGE_RE);
-      return m ? m[2] : w;
-    }).filter(Boolean);
-
-    if (!targetWords.length) return escHtml_(safeSentence);
-
-    
     var parts = safeSentence.split(/(\s+)/);
     var tokens = parts.map(function(part) {
       if (!part || /^\s+$/.test(part)) {
@@ -20251,6 +20465,16 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         loose: normArabicLoose_(core)
       };
     });
+
+    var rawTarget = String(targetWord || '').trim();
+    if (!rawTarget) return { tokens: tokens, range: null };
+
+    var targetWords = rawTarget.split(/\s+/).map(function(w) {
+      var m = w.match(PUNCT_EDGE_RE);
+      return m ? m[2] : w;
+    }).filter(Boolean);
+
+    if (!targetWords.length) return { tokens: tokens, range: null };
 
     var wordIndices = [];
     for (var i = 0; i < tokens.length; i++) {
@@ -20283,9 +20507,18 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     };
 
     var range = findMatchRange_(false) || findMatchRange_(true);
-    if (!range) {
-      return escHtml_(safeSentence);
-    }
+    return { tokens: tokens, range: range };
+  }
+
+  
+
+  function highlightWholeTargetWord_(sentence, targetWord) {
+    var safeSentence = String(sentence || '');
+    if (!safeSentence) return '';
+    var info = analyzeSentenceTokens_(safeSentence, targetWord);
+    var tokens = info.tokens;
+    var range = info.range;
+    if (!range) return escHtml_(safeSentence);
 
     var out = [];
     for (var idx = 0; idx < tokens.length; idx++) {
@@ -20295,99 +20528,774 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       } else if (range.startIdx === range.endIdx) {
         out.push(
           escHtml_(tk.lead) +
-          '<mark class="argb-hl">' + escHtml_(tk.core) + '</mark>' +
+          '<mark class="argb-hl is-active">' + escHtml_(tk.core) + '</mark>' +
           escHtml_(tk.trail)
         );
       } else if (idx === range.startIdx) {
-        out.push(escHtml_(tk.lead) + '<mark class="argb-hl">' + escHtml_(tk.core) + escHtml_(tk.trail));
+        out.push(escHtml_(tk.lead) + '<mark class="argb-hl is-active">' + escHtml_(tk.core) + escHtml_(tk.trail));
       } else if (idx === range.endIdx) {
         out.push(escHtml_(tk.lead) + escHtml_(tk.core) + '</mark>' + escHtml_(tk.trail));
       } else {
         out.push(escHtml_(tk.raw));
       }
     }
-
     return out.join('');
   }
 
-  function renderBoardHtml_(rawBoard) {
+   
+
+  function buildBoardBlueprint_(rawBoard) {
     var board = normalizeBoard_(rawBoard);
-    if (!board) return '';
+    if (!board) return null;
 
-    var pointsHtml = '';
-    if (board.summaryPoints.length) {
-      pointsHtml =
-        '<div class="argb-sec">' +
+    var nextWid = 0;
+    var blocks = [];
+    var hlGroups = [];
+    var nextHlId = 0;
+
+    var makeWordSpan_ = function(rawWordText, writtenByDefault) {
+      var wid = nextWid++;
+      var cls = writtenByDefault ? 'argb-w is-written' : 'argb-w';
+      return '<span class="' + cls + '" data-wid="' + wid + '">' + escHtml_(rawWordText) + '</span>';
+    };
+
+    var tokenizePlain_ = function(text, writtenByDefault) {
+      var startWid = nextWid;
+      var parts = String(text || '').split(/(\s+)/);
+      var out = [];
+      for (var i = 0; i < parts.length; i++) {
+        var part = parts[i];
+        if (!part) continue;
+        if (/^\s+$/.test(part)) {
+          out.push(part);
+        } else {
+          out.push(makeWordSpan_(part, writtenByDefault));
+        }
+      }
+      return { html: out.join(''), startWid: startWid, endWid: nextWid };
+    };
+
+    var tokenizeSentence_ = function(sentence, targetWord, writtenByDefault) {
+      var startWid = nextWid;
+      var info = analyzeSentenceTokens_(sentence, targetWord);
+      var tokens = info.tokens;
+      var range = info.range;
+      var out = [];
+
+      if (!range) {
+        for (var i = 0; i < tokens.length; i++) {
+          var tk0 = tokens[i];
+          if (!tk0.raw) continue;
+          if (tk0.isSpace) out.push(tk0.raw);
+          else out.push(makeWordSpan_(tk0.raw, writtenByDefault));
+        }
+        return { html: out.join(''), startWid: startWid, endWid: nextWid };
+      }
+
+      var hlId = nextHlId++;
+      var hlStartWid = -1;
+      var hlEndWid = -1;
+      var hlCls = writtenByDefault ? 'argb-hl is-active' : 'argb-hl';
+
+      for (var idx = 0; idx < tokens.length; idx++) {
+        var tk = tokens[idx];
+        if (!tk.raw) continue;
+        if (tk.isSpace) {
+          out.push(tk.raw);
+          continue;
+        }
+        if (idx < range.startIdx || idx > range.endIdx) {
+          out.push(makeWordSpan_(tk.raw, writtenByDefault));
+          continue;
+        }
+        if (range.startIdx === range.endIdx) {
+          var singleWid = nextWid;
+          hlStartWid = singleWid;
+          hlEndWid = singleWid + 1;
+          out.push(
+            '<span class="' + (writtenByDefault ? 'argb-w is-written' : 'argb-w') + '" data-wid="' + (nextWid++) + '">' +
+              escHtml_(tk.lead) +
+              '<mark class="' + hlCls + '" data-hlid="' + hlId + '">' + escHtml_(tk.core) + '</mark>' +
+              escHtml_(tk.trail) +
+            '</span>'
+          );
+        } else if (idx === range.startIdx) {
+          hlStartWid = nextWid;
+          out.push(
+            escHtml_(tk.lead) +
+            '<mark class="' + hlCls + '" data-hlid="' + hlId + '">' +
+            makeWordSpan_(tk.core + tk.trail, writtenByDefault)
+          );
+        } else if (idx === range.endIdx) {
+          out.push(
+            makeWordSpan_(tk.lead + tk.core, writtenByDefault) +
+            '</mark>' +
+            escHtml_(tk.trail)
+          );
+          hlEndWid = nextWid;
+        } else {
+          out.push(makeWordSpan_(tk.raw, writtenByDefault));
+        }
+      }
+
+      if (hlStartWid >= 0 && hlEndWid > hlStartWid) {
+        hlGroups.push({ hlId: hlId, startWid: hlStartWid, endWid: hlEndWid });
+      }
+      return { html: out.join(''), startWid: startWid, endWid: nextWid };
+    };
+
+    var pushBlock_ = function(id, kind, naturalPart, startWid, endWid, secId, cardId) {
+      var wc = Math.max(0, endWid - startWid);
+      var blk = {
+        id: id,
+        kind: kind,
+        naturalPart: naturalPart,
+        startWid: startWid,
+        endWid: endWid,
+        wordCount: wc,
+        secId: secId || '',
+        cardId: cardId || ''
+      };
+      blocks.push(blk);
+      return blk;
+    };
+
+    
+    var titleTok = tokenizePlain_(board.ruleTitle, false);
+    var titleBlock = pushBlock_('argb-blk-title', 'title', 0, titleTok.startWid, titleTok.endWid, '', '');
+
+    var pointsItemsHtml = [];
+    var pointsStartWid = nextWid;
+    for (var p = 0; p < board.summaryPoints.length; p++) {
+      var ptId = 'argb-blk-pt-' + p;
+      var ptTok = tokenizePlain_(board.summaryPoints[p], false);
+      pushBlock_(ptId, 'point', 0, ptTok.startWid, ptTok.endWid, 'argb-sec-points', '');
+      pointsItemsHtml.push(
+        '<li id="' + ptId + '" class="argb-point-item argb-reveal-block argb-future">' +
+          '<span class="argb-pt-num">' + (p + 1) + '</span>' + ptTok.html +
+        '</li>'
+      );
+    }
+    var pointsEndWid = nextWid;
+
+    var pointsHtml = board.summaryPoints.length
+      ? '<div id="argb-sec-points" class="argb-sec argb-reveal-block argb-future">' +
           '<div class="argb-sec-title">📌 ملخص القاعدة النحوية</div>' +
-          '<ol class="argb-points-list">' +
-            board.summaryPoints.map(function(pt, i) {
-              return '<li class="argb-point-item"><span class="argb-pt-num">' + (i + 1) + '</span>' + escHtml_(pt) + '</li>';
-            }).join('') +
-          '</ol>' +
-        '</div>';
-    }
+          '<ol class="argb-points-list">' + pointsItemsHtml.join('') + '</ol>' +
+        '</div>'
+      : '';
 
-    var examplesHtml = '';
-    if (board.examples.length) {
-      examplesHtml =
-        '<div class="argb-sec">' +
-          '<div class="argb-sec-title">✍️ أمثلة مشكّلة مع الإعراب المبسط</div>' +
-          '<div class="argb-examples-list">' +
-            board.examples.map(function(ex, i) {
-              var highlightedSentence = highlightWholeTargetWord_(ex.sentence, ex.targetWord);
-              return (
-                '<div class="argb-ex-card">' +
-                  '<span class="argb-ex-index">المثال ' + (i + 1) + '</span>' +
-                  '<div class="argb-ex-sentence">' + highlightedSentence + '</div>' +
-                  '<div class="argb-ex-irab-box">' +
-                    (ex.targetWord
-                      ? '<span class="argb-irab-target-lbl">' + escHtml_(ex.targetWord) + '</span>'
-                      : '') +
-                    escHtml_(ex.irab) +
-                  '</div>' +
-                '</div>'
-              );
-            }).join('') +
+    
+    var examplesCardsHtml = [];
+    var examplesStartWid = nextWid;
+    for (var e = 0; e < board.examples.length; e++) {
+      var ex = board.examples[e];
+      var cardId = 'argb-ex-card-' + e;
+      var sentId = 'argb-blk-ex-s-' + e;
+      var irabId = 'argb-blk-ex-i-' + e;
+
+      var sentTok = tokenizeSentence_(ex.sentence, ex.targetWord, false);
+      pushBlock_(sentId, 'example-sentence', 1, sentTok.startWid, sentTok.endWid, 'argb-sec-examples', cardId);
+
+      var irabTok = tokenizePlain_(ex.irab, false);
+      pushBlock_(irabId, 'example-irab', 1, irabTok.startWid, irabTok.endWid, 'argb-sec-examples', cardId);
+
+      examplesCardsHtml.push(
+        '<div id="' + cardId + '" class="argb-ex-card argb-reveal-block argb-future">' +
+          '<span class="argb-ex-index">المثال ' + (e + 1) + '</span>' +
+          '<div id="' + sentId + '" class="argb-ex-sentence">' + sentTok.html + '</div>' +
+          '<div id="' + irabId + '" class="argb-ex-irab-box argb-reveal-block argb-future">' +
+            (ex.targetWord
+              ? '<span class="argb-irab-target-lbl">' + escHtml_(ex.targetWord) + '</span>'
+              : '') +
+            irabTok.html +
           '</div>' +
-        '</div>';
+        '</div>'
+      );
     }
+    var examplesEndWid = nextWid;
 
-    var trapHtml = board.examTrap
-      ? '<div class="argb-sec">' +
+    var examplesHtml = board.examples.length
+      ? '<div id="argb-sec-examples" class="argb-sec argb-reveal-block argb-future">' +
+          '<div class="argb-sec-title">✍️ أمثلة مشكّلة مع الإعراب المبسط</div>' +
+          '<div class="argb-examples-list">' + examplesCardsHtml.join('') + '</div>' +
+        '</div>'
+      : '';
+
+    
+    var trapHtml = '';
+    var trapStartWid = nextWid;
+    if (board.examTrap) {
+      var trapTok = tokenizePlain_(board.examTrap, false);
+      pushBlock_('argb-sec-trap', 'trap', 2, trapTok.startWid, trapTok.endWid, 'argb-sec-trap', '');
+      trapHtml =
+        '<div id="argb-sec-trap" class="argb-sec argb-reveal-block argb-future">' +
           '<div class="argb-trap-box">' +
             '<span class="argb-trap-hd">⚠️ فخ الامتحان (انتبه جيداً!)</span>' +
-            escHtml_(board.examTrap) +
+            trapTok.html +
           '</div>' +
-        '</div>'
-      : '';
+        '</div>';
+    }
+    var trapEndWid = nextWid;
 
-    var goldenHtml = board.goldenRule
-      ? '<div class="argb-sec">' +
-          '<div class="argb-golden-box">' +
+    var goldenHtml = '';
+    var goldenStartWid = nextWid;
+    if (board.goldenRule) {
+      var goldenTok = tokenizePlain_(board.goldenRule, false);
+      pushBlock_('argb-sec-golden', 'golden', 2, goldenTok.startWid, goldenTok.endWid, 'argb-sec-golden', '');
+      goldenHtml =
+        '<div id="argb-sec-golden" class="argb-sec argb-reveal-block argb-future">' +
+          '<div id="argb-golden-box" class="argb-golden-box">' +
             '<span class="argb-golden-hd">✨ القاعدة الذهبية للحفظ</span>' +
-            escHtml_(board.goldenRule) +
+            goldenTok.html +
           '</div>' +
-        '</div>'
-      : '';
+        '</div>';
+    }
+    var goldenEndWid = nextWid;
 
-    return (
-      '<section class="argb-board-card" id="argb-board-card" aria-label="سبورة النحو المرئية">' +
+    var sections = [];
+    if (board.summaryPoints.length) {
+      sections.push({ id: 'argb-sec-points', startWid: pointsStartWid, endWid: pointsEndWid });
+    }
+    if (board.examples.length) {
+      sections.push({ id: 'argb-sec-examples', startWid: examplesStartWid, endWid: examplesEndWid });
+    }
+    if (board.examTrap) {
+      sections.push({ id: 'argb-sec-trap', startWid: trapStartWid, endWid: trapEndWid });
+    }
+    if (board.goldenRule) {
+      sections.push({ id: 'argb-sec-golden', startWid: goldenStartWid, endWid: goldenEndWid });
+    }
+
+    var html =
+      '<section class="argb-board-card" id="argb-board-card" aria-label="سبورة النحو المرئية الحيّة">' +
         '<div class="argb-board-head">' +
           '<div class="argb-head-info">' +
-            '<span class="argb-eyebrow">📋 سبورة النحو المرئية • الصف السادس</span>' +
-            '<h4 class="argb-rule-title">' + escHtml_(board.ruleTitle) + '</h4>' +
+            '<div class="argb-head-top-row">' +
+              '<span class="argb-eyebrow">📋 سبورة النحو المرئية • الصف السادس</span>' +
+              '<span id="argb-live-status" class="argb-live-status">🎧 جاهز للكتابة الحية</span>' +
+            '</div>' +
+            '<div class="argb-rule-title-wrap">' +
+              '<h4 id="argb-blk-title" class="argb-rule-title">' + titleTok.html + '</h4>' +
+              '<span id="argb-title-underline" class="argb-title-underline" aria-hidden="true"></span>' +
+            '</div>' +
           '</div>' +
-          '<button type="button" id="argb-toggle-btn" class="argb-toggle-btn" aria-expanded="true" onclick="window.NabighArabicGrammarBoard.toggleBoard(this)">🙈 إخفاء السبورة (اختبار سماعي)</button>' +
+          '<div class="argb-head-actions">' +
+            '<button type="button" id="argb-mode-btn" class="argb-mode-btn" onclick="window.NabighArabicGrammarBoard.toggleFullMode(this)">📋 عرض السبورة كاملة</button>' +
+            '<button type="button" id="argb-toggle-btn" class="argb-toggle-btn" aria-expanded="true" onclick="window.NabighArabicGrammarBoard.toggleBoard(this)">🙈 إخفاء السبورة (اختبار سماعي)</button>' +
+          '</div>' +
         '</div>' +
-        '<div id="argb-collapsed-hint" class="argb-collapsed-hint hidden">🎧 وضع الاختبار السماعي مفعّل — استمع لشرح الأستاذ أولاً ثم اضغط «إظهار سبورة النحو» لمراجعة القاعدة والإعراب.</div>' +
+        '<div id="argb-collapsed-hint" class="argb-collapsed-hint hidden">🎧 وضع الاختبار السماعي مفعّل — استمع لشرح الأستاذ أولاً ثم اضغط «إظهار السبورة» لمراجعة القاعدة والإعراب.</div>' +
         '<div id="argb-board-body" class="argb-board-body">' +
+          '<div id="argb-ready-hint" class="argb-ready-hint">🎧 اضغط تشغيل الصوت لتبدأ الكتابة الحية على السبورة أمامك...</div>' +
           pointsHtml +
           examplesHtml +
           trapHtml +
           goldenHtml +
         '</div>' +
-      '</section>'
-    );
+      '</section>';
+
+    return {
+      board: board,
+      html: html,
+      totalWords: nextWid,
+      blocks: blocks,
+      sections: sections,
+      hlGroups: hlGroups,
+      titleBlock: titleBlock
+    };
+  }
+
+  
+
+  function buildTimeline_(blocks, totalWords, partsCount) {
+    var pCount = Math.max(1, Math.floor(Number(partsCount) || 3));
+    var wordSchedules = new Array(totalWords);
+    var partWords = [];
+    for (var p = 0; p < pCount; p++) partWords.push([]);
+
+    if (pCount === 3) {
+      for (var i = 0; i < blocks.length; i++) {
+        var b = blocks[i];
+        var targetPart = Math.max(0, Math.min(2, Number(b.naturalPart) || 0));
+        for (var w = b.startWid; w < b.endWid; w++) {
+          partWords[targetPart].push({ wid: w, isBlockStart: w === b.startWid && w > 0 });
+        }
+      }
+    } else if (pCount === 1) {
+      for (var i1 = 0; i1 < blocks.length; i1++) {
+        var b1 = blocks[i1];
+        for (var w1 = b1.startWid; w1 < b1.endWid; w1++) {
+          partWords[0].push({ wid: w1, isBlockStart: w1 === b1.startWid && w1 > 0 });
+        }
+      }
+    } else {
+      
+      var safeTotal = Math.max(1, totalWords);
+      for (var i2 = 0; i2 < blocks.length; i2++) {
+        var b2 = blocks[i2];
+        for (var w2 = b2.startWid; w2 < b2.endWid; w2++) {
+          var assigned = Math.min(pCount - 1, Math.floor((w2 / safeTotal) * pCount));
+          partWords[assigned].push({ wid: w2, isBlockStart: w2 === b2.startWid && w2 > 0 });
+        }
+      }
+    }
+
+    var partMeta = [];
+    var cumulativeBefore = 0;
+    var span = PART_END_RATIO - PART_START_RATIO;
+
+    for (var pi = 0; pi < pCount; pi++) {
+      var list = partWords[pi];
+      var count = list.length;
+      var weights = [];
+      var totalWeight = 0;
+      for (var k = 0; k < count; k++) {
+        var pauseBonus = (k > 0 && list[k].isBlockStart) ? 0.35 : 0;
+        totalWeight += 1 + pauseBonus;
+        weights.push(totalWeight);
+      }
+
+      var ratios = [];
+      for (var k2 = 0; k2 < count; k2++) {
+        var normPos = count <= 1
+          ? 0
+          : ((weights[k2] - 1) / Math.max(1, totalWeight - 1));
+        var revealRatio = PART_START_RATIO + normPos * span;
+        ratios.push(revealRatio);
+        wordSchedules[list[k2].wid] = {
+          partIndex: pi,
+          revealRatio: revealRatio
+        };
+      }
+
+      partMeta.push({
+        partIndex: pi,
+        startOffset: cumulativeBefore,
+        wordCount: count,
+        ratios: ratios
+      });
+      cumulativeBefore += count;
+    }
+
+    return {
+      partsCount: pCount,
+      totalWords: totalWords,
+      partMeta: partMeta,
+      wordSchedules: wordSchedules
+    };
+  }
+
+  
+
+  function computeTargetWrittenCount_(timeline, state) {
+    if (!timeline || !timeline.totalWords) return 0;
+    var st = state || {};
+    if (st.fullMode || st.isEnded) return timeline.totalWords;
+
+    var pCount = timeline.partsCount || 1;
+    var pIdx = Math.max(0, Math.min(pCount - 1, Math.floor(Number(st.partIndex) || 0)));
+    var pm = timeline.partMeta[pIdx];
+    if (!pm) return 0;
+
+    var baseCount = pm.startOffset;
+    var dur = Number(st.duration);
+    if (!isFinite(dur) || dur <= 0) {
+      return baseCount;
+    }
+
+    var cur = Math.max(0, Number(st.currentTime) || 0);
+    var ratio = Math.max(0, Math.min(1, cur / dur));
+
+    
+    var ratios = pm.ratios;
+    var lo = 0;
+    var hi = ratios.length;
+    while (lo < hi) {
+      var mid = (lo + hi) >>> 1;
+      if (ratios[mid] <= ratio + 1e-6) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+
+    return Math.min(timeline.totalWords, baseCount + lo);
+  }
+
+   
+
+  function findScrollableParent_(startEl) {
+    var el = startEl ? startEl.parentElement : null;
+    while (el && el !== document.body && el !== document.documentElement) {
+      try {
+        var cs = window.getComputedStyle(el);
+        var ovY = cs ? cs.overflowY : '';
+        if ((ovY === 'auto' || ovY === 'scroll' || ovY === 'overlay') && el.scrollHeight > el.clientHeight + 4) {
+          return el;
+        }
+      } catch (e) {}
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function onUserInteract_() {
+    LIVE.lastUserInteractTs = Date.now();
+  }
+
+  function unbindScrollListeners_() {
+    for (var i = 0; i < LIVE.boundScrollTargets.length; i++) {
+      var t = LIVE.boundScrollTargets[i];
+      try {
+        t.removeEventListener('touchstart', onUserInteract_);
+        t.removeEventListener('wheel', onUserInteract_);
+      } catch (e) {}
+    }
+    LIVE.boundScrollTargets = [];
+  }
+
+  function bindScrollListeners_() {
+    unbindScrollListeners_();
+    var targets = [];
+    if (LIVE.boardEl) targets.push(LIVE.boardEl);
+    var sp = findScrollableParent_(LIVE.slotEl || LIVE.boardEl);
+    LIVE.scrollParentEl = sp;
+    if (sp && targets.indexOf(sp) === -1) targets.push(sp);
+    if (targets.indexOf(window) === -1) targets.push(window);
+
+    for (var i = 0; i < targets.length; i++) {
+      try {
+        targets[i].addEventListener('touchstart', onUserInteract_, { passive: true });
+        targets[i].addEventListener('wheel', onUserInteract_, { passive: true });
+        LIVE.boundScrollTargets.push(targets[i]);
+      } catch (e) {}
+    }
+  }
+
+  function maybeAutoScrollTo_(targetEl) {
+    if (!targetEl || LIVE.isCollapsed || LIVE.fullMode) return;
+    if (Date.now() - LIVE.lastUserInteractTs < USER_SCROLL_GRACE_MS) return;
+
+    
+    var sc = findScrollableParent_(LIVE.slotEl || LIVE.boardEl);
+    if (sc && sc !== LIVE.scrollParentEl) {
+      LIVE.scrollParentEl = sc;
+      bindScrollListeners_();
+    }
+
+    try {
+      var elRect = targetEl.getBoundingClientRect();
+      if (sc) {
+        var scRect = sc.getBoundingClientRect();
+        if (elRect.bottom > scRect.bottom - 14) {
+          var deltaSc = (elRect.bottom - scRect.bottom) + 36;
+          if (typeof sc.scrollTo === 'function') {
+            sc.scrollTo({ top: sc.scrollTop + deltaSc, behavior: 'smooth' });
+          } else {
+            sc.scrollTop = sc.scrollTop + deltaSc;
+          }
+        }
+      } else {
+        var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+        if (vh > 0 && elRect.bottom > vh - 18) {
+          var deltaWin = (elRect.bottom - vh) + 48;
+          if (typeof window.scrollBy === 'function') {
+            window.scrollBy({ top: deltaWin, behavior: 'smooth' });
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function ensureCursorEl_() {
+    if (!LIVE.cursorEl) {
+      var sp = document.createElement('span');
+      sp.className = 'argb-chalk-cursor';
+      sp.setAttribute('aria-hidden', 'true');
+      sp.textContent = '✍️';
+      LIVE.cursorEl = sp;
+    }
+    return LIVE.cursorEl;
+  }
+
+  function detachCursor_() {
+    if (LIVE.cursorEl && LIVE.cursorEl.parentNode) {
+      LIVE.cursorEl.parentNode.removeChild(LIVE.cursorEl);
+    }
+  }
+
+  function placeCursorAfterWord_(wordIdx) {
+    var total = LIVE.wordEls.length;
+    if (
+      LIVE.fullMode ||
+      LIVE.isEnded ||
+      LIVE.isCollapsed ||
+      !LIVE.isPlaying ||
+      wordIdx < 0 ||
+      wordIdx >= total - 1
+    ) {
+      detachCursor_();
+      return;
+    }
+
+    var wEl = LIVE.wordEls[wordIdx];
+    if (!wEl || !wEl.parentNode) {
+      detachCursor_();
+      return;
+    }
+
+    var cursor = ensureCursorEl_();
+    var anchor = wEl;
+
+    
+    if (wEl.parentNode && wEl.parentNode.tagName === 'MARK' && wEl.parentNode.classList.contains('argb-hl')) {
+      var markEl = wEl.parentNode;
+      var markWords = markEl.querySelectorAll('.argb-w');
+      if (markWords.length && markWords[markWords.length - 1] === wEl) {
+        anchor = markEl;
+      }
+    }
+
+    if (anchor.nextSibling !== cursor) {
+      try {
+        anchor.insertAdjacentElement('afterend', cursor);
+      } catch (e) {}
+    }
+  }
+
+  function updateStatusAndButtonsUI_() {
+    var total = LIVE.timeline ? LIVE.timeline.totalWords : 0;
+    var isDone = LIVE.fullMode || LIVE.isEnded || (total > 0 && LIVE.renderedCount >= total);
+
+    if (LIVE.statusBadgeEl) {
+      LIVE.statusBadgeEl.classList.remove('is-writing', 'is-paused', 'is-done');
+      if (isDone) {
+        LIVE.statusBadgeEl.classList.add('is-done');
+        LIVE.statusBadgeEl.textContent = '✅ اكتملت السبورة';
+      } else if (LIVE.isPlaying) {
+        LIVE.statusBadgeEl.classList.add('is-writing');
+        LIVE.statusBadgeEl.textContent = '✍️ كتابة حية مع الصوت';
+      } else if (LIVE.renderedCount > 0) {
+        LIVE.statusBadgeEl.classList.add('is-paused');
+        LIVE.statusBadgeEl.textContent = '⏸️ متوقف مؤقتاً';
+      } else {
+        LIVE.statusBadgeEl.textContent = '🎧 جاهز للكتابة الحية';
+      }
+    }
+
+    if (LIVE.modeBtnEl) {
+      LIVE.modeBtnEl.classList.toggle('is-full-active', LIVE.fullMode);
+      LIVE.modeBtnEl.textContent = LIVE.fullMode
+        ? '✍️ وضع الكتابة الحية'
+        : '📋 عرض السبورة كاملة';
+    }
+  }
+
+  function applyWrittenCount_(targetCount, allowAutoScroll) {
+    if (!LIVE.mounted || !LIVE.timeline) return;
+    var total = LIVE.wordEls.length;
+    var clamped = Math.max(0, Math.min(total, Math.floor(Number(targetCount) || 0)));
+    var prev = LIVE.renderedCount;
+
+    if (prev < 0) {
+      for (var i0 = 0; i0 < total; i0++) {
+        LIVE.wordEls[i0].classList.toggle('is-written', i0 < clamped);
+      }
+    } else if (clamped > prev) {
+      for (var iUp = prev; iUp < clamped; iUp++) {
+        LIVE.wordEls[iUp].classList.add('is-written');
+      }
+    } else if (clamped < prev) {
+      for (var iDn = clamped; iDn < prev; iDn++) {
+        LIVE.wordEls[iDn].classList.remove('is-written');
+      }
+    }
+    LIVE.renderedCount = clamped;
+
+    
+    if (LIVE.readyHintEl) {
+      var showReady = !LIVE.fullMode && clamped === 0;
+      LIVE.readyHintEl.classList.toggle('hidden', !showReady);
+    }
+
+    
+    if (LIVE.titleUnderlineEl && LIVE.titleBlock) {
+      var drawLine = LIVE.fullMode || clamped >= LIVE.titleBlock.endWid || (LIVE.titleBlock.wordCount === 0 && clamped > 0);
+      LIVE.titleUnderlineEl.classList.toggle('is-drawn', drawLine);
+    }
+
+    
+    for (var s = 0; s < LIVE.secMeta.length; s++) {
+      var sec = LIVE.secMeta[s];
+      if (!sec.el) continue;
+      var secVisible = LIVE.fullMode || clamped > sec.startWid;
+      sec.el.classList.toggle('argb-future', !secVisible);
+      sec.el.classList.toggle('is-shown', secVisible);
+    }
+
+    
+    var newestRevealEl = null;
+    for (var b = 0; b < LIVE.blockMeta.length; b++) {
+      var blk = LIVE.blockMeta[b];
+      var isVis = LIVE.fullMode || clamped > blk.startWid;
+
+      if (blk.cardEl) {
+        var cardKey = blk.cardId;
+        var cardVis = LIVE.fullMode || clamped > blk.cardStartWid;
+        var wasCardVis = Boolean(LIVE.revealedBlocksMap[cardKey]);
+        blk.cardEl.classList.toggle('argb-future', !cardVis);
+        blk.cardEl.classList.toggle('is-shown', cardVis);
+        LIVE.revealedBlocksMap[cardKey] = cardVis;
+        if (cardVis && !wasCardVis && blk.kind === 'example-sentence') {
+          newestRevealEl = blk.cardEl;
+        }
+      }
+
+      if (blk.el && blk.kind !== 'title' && blk.kind !== 'example-sentence') {
+        var wasVis = Boolean(LIVE.revealedBlocksMap[blk.id]);
+        blk.el.classList.toggle('argb-future', !isVis);
+        blk.el.classList.toggle('is-shown', isVis);
+        LIVE.revealedBlocksMap[blk.id] = isVis;
+        if (isVis && !wasVis) {
+          newestRevealEl = blk.el;
+        }
+      }
+    }
+
+    
+    for (var h = 0; h < LIVE.hlGroups.length; h++) {
+      var grp = LIVE.hlGroups[h];
+      if (!grp.el) continue;
+      var hlActive = LIVE.fullMode || clamped > grp.startWid;
+      grp.el.classList.toggle('is-active', hlActive);
+    }
+
+    
+    if (LIVE.goldenBoxEl) {
+      var goldenDone = LIVE.fullMode || LIVE.isEnded || (total > 0 && clamped >= total);
+      LIVE.goldenBoxEl.classList.toggle('is-glowing', goldenDone);
+    }
+
+    placeCursorAfterWord_(clamped - 1);
+    updateStatusAndButtonsUI_();
+
+    if (allowAutoScroll && newestRevealEl && LIVE.isPlaying && !LIVE.fullMode && clamped > prev) {
+      maybeAutoScrollTo_(newestRevealEl);
+    }
+  }
+
+  function stopRaf_() {
+    if (LIVE.rafId) {
+      try { cancelAnimationFrame(LIVE.rafId); } catch (e) {}
+      LIVE.rafId = 0;
+    }
+  }
+
+  function syncNowFromAudio_(allowAutoScroll) {
+    if (!LIVE.mounted || !LIVE.timeline) return;
+    var a = LIVE.audioEl;
+    var cur = a ? a.currentTime : 0;
+    var dur = a ? a.duration : 0;
+    var targetCount = computeTargetWrittenCount_(LIVE.timeline, {
+      partIndex: LIVE.partIndex,
+      currentTime: cur,
+      duration: dur,
+      isEnded: LIVE.isEnded,
+      fullMode: LIVE.fullMode
+    });
+    applyWrittenCount_(targetCount, allowAutoScroll);
+  }
+
+  function rafTick_() {
+    LIVE.rafId = 0;
+    if (
+      !LIVE.mounted ||
+      !LIVE.isPlaying ||
+      LIVE.fullMode ||
+      LIVE.isCollapsed ||
+      LIVE.isEnded ||
+      !LIVE.audioEl ||
+      !LIVE.boardEl ||
+      !document.body.contains(LIVE.boardEl)
+    ) {
+      return;
+    }
+    syncNowFromAudio_(true);
+    if (LIVE.isPlaying && !LIVE.fullMode && !LIVE.isCollapsed && !LIVE.isEnded) {
+      LIVE.rafId = requestAnimationFrame(rafTick_);
+    }
+  }
+
+  function ensureRafRunning_() {
+    if (
+      LIVE.mounted &&
+      LIVE.isPlaying &&
+      !LIVE.fullMode &&
+      !LIVE.isCollapsed &&
+      !LIVE.isEnded &&
+      LIVE.audioEl &&
+      !LIVE.rafId
+    ) {
+      LIVE.rafId = requestAnimationFrame(rafTick_);
+    }
+  }
+
+  function syncWithAudio_(payload) {
+    if (!LIVE.mounted || !LIVE.timeline) return;
+    var p = payload || {};
+
+    if (p.partsCount && Math.floor(Number(p.partsCount)) !== LIVE.partsCount) {
+      LIVE.partsCount = Math.max(1, Math.floor(Number(p.partsCount)));
+      LIVE.timeline = buildTimeline_(LIVE.blockMeta, LIVE.wordEls.length, LIVE.partsCount);
+    }
+    if (typeof p.partIndex === 'number' && isFinite(p.partIndex)) {
+      LIVE.partIndex = Math.max(0, Math.floor(p.partIndex));
+    }
+    if (p.audioEl) {
+      LIVE.audioEl = p.audioEl;
+    }
+    if (typeof p.isPlaying === 'boolean') {
+      LIVE.isPlaying = p.isPlaying;
+    }
+    if (typeof p.isEnded === 'boolean') {
+      LIVE.isEnded = p.isEnded;
+    }
+
+    if (LIVE.isEnded) {
+      LIVE.isPlaying = false;
+      stopRaf_();
+    }
+
+    syncNowFromAudio_(LIVE.isPlaying && !LIVE.fullMode);
+
+    if (LIVE.isPlaying && !LIVE.fullMode && !LIVE.isCollapsed && !LIVE.isEnded) {
+      ensureRafRunning_();
+    } else {
+      stopRaf_();
+    }
+  }
+
+  function toggleFullMode_(btnEl) {
+    if (!LIVE.mounted || !LIVE.timeline) return;
+    if (btnEl) LIVE.modeBtnEl = btnEl;
+    LIVE.fullMode = !LIVE.fullMode;
+
+    if (LIVE.fullMode) {
+      stopRaf_();
+      detachCursor_();
+      applyWrittenCount_(LIVE.wordEls.length, false);
+    } else {
+      syncNowFromAudio_(false);
+      if (LIVE.isPlaying && !LIVE.isCollapsed && !LIVE.isEnded) {
+        ensureRafRunning_();
+      }
+    }
+  }
+
+  function renderBoardHtml_(rawBoard) {
+    var bp = buildBoardBlueprint_(rawBoard);
+    return bp ? bp.html : '';
   }
 
   function toggleBoard_(btnEl) {
@@ -20397,30 +21305,155 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     if (!bodyEl) return;
 
     var willCollapse = !bodyEl.classList.contains('argb-collapsed');
+    LIVE.isCollapsed = willCollapse;
     bodyEl.classList.toggle('argb-collapsed', willCollapse);
     if (hintEl) hintEl.classList.toggle('hidden', !willCollapse);
     if (btn) {
       btn.setAttribute('aria-expanded', willCollapse ? 'false' : 'true');
       btn.textContent = willCollapse
-        ? '👁️ إظهار سبورة النحو'
+        ? '👁️ إظهار السبورة'
         : '🙈 إخفاء السبورة (اختبار سماعي)';
+    }
+
+    if (willCollapse) {
+      stopRaf_();
+      detachCursor_();
+    } else if (LIVE.mounted) {
+      syncNowFromAudio_(false);
+      if (LIVE.isPlaying && !LIVE.fullMode && !LIVE.isEnded) {
+        ensureRafRunning_();
+      }
     }
   }
 
+  function resetLiveState_() {
+    stopRaf_();
+    detachCursor_();
+    unbindScrollListeners_();
+    LIVE.mounted = false;
+    LIVE.board = null;
+    LIVE.slotEl = null;
+    LIVE.boardEl = null;
+    LIVE.scrollParentEl = null;
+    LIVE.wordEls = [];
+    LIVE.blockMeta = [];
+    LIVE.secMeta = [];
+    LIVE.hlGroups = [];
+    LIVE.titleBlock = null;
+    LIVE.goldenBoxEl = null;
+    LIVE.titleUnderlineEl = null;
+    LIVE.readyHintEl = null;
+    LIVE.statusBadgeEl = null;
+    LIVE.modeBtnEl = null;
+    LIVE.timeline = null;
+    LIVE.partsCount = 3;
+    LIVE.partIndex = 0;
+    LIVE.audioEl = null;
+    LIVE.isPlaying = false;
+    LIVE.isEnded = false;
+    LIVE.fullMode = false;
+    LIVE.isCollapsed = false;
+    LIVE.renderedCount = -1;
+    LIVE.revealedBlocksMap = {};
+    LIVE.lastUserInteractTs = 0;
+  }
+
   function clearBoard_(containerEl) {
+    resetLiveState_();
     var slot = containerEl || document.getElementById('argb-board-slot');
     if (slot) slot.innerHTML = '';
   }
 
-  function mountBoard_(rawBoard, containerEl) {
+  function mountBoard_(rawBoard, containerEl, opts) {
+    resetLiveState_();
     var slot = containerEl || document.getElementById('argb-board-slot');
     if (!slot) return;
     if (!isCurrentArabic_()) {
       slot.innerHTML = '';
       return;
     }
-    var html = renderBoardHtml_(rawBoard);
-    slot.innerHTML = html;
+
+    var bp = buildBoardBlueprint_(rawBoard);
+    if (!bp) {
+      slot.innerHTML = '';
+      return;
+    }
+
+    
+    slot.innerHTML = bp.html;
+
+    var boardEl = slot.querySelector('#argb-board-card');
+    if (!boardEl) return;
+
+    var wordNodeList = boardEl.querySelectorAll('.argb-w');
+    var wordEls = [];
+    for (var i = 0; i < wordNodeList.length; i++) {
+      wordEls.push(wordNodeList[i]);
+    }
+
+    var cardFirstWidMap = {};
+    for (var c = 0; c < bp.blocks.length; c++) {
+      var cb = bp.blocks[c];
+      if (cb.cardId && typeof cardFirstWidMap[cb.cardId] !== 'number') {
+        cardFirstWidMap[cb.cardId] = cb.startWid;
+      }
+    }
+
+    var blockMeta = bp.blocks.map(function(b) {
+      return {
+        id: b.id,
+        kind: b.kind,
+        naturalPart: b.naturalPart,
+        startWid: b.startWid,
+        endWid: b.endWid,
+        wordCount: b.wordCount,
+        secId: b.secId,
+        cardId: b.cardId,
+        cardStartWid: b.cardId ? cardFirstWidMap[b.cardId] : b.startWid,
+        el: boardEl.querySelector('#' + b.id),
+        cardEl: b.cardId ? boardEl.querySelector('#' + b.cardId) : null
+      };
+    });
+
+    var secMeta = bp.sections.map(function(s) {
+      return {
+        id: s.id,
+        startWid: s.startWid,
+        endWid: s.endWid,
+        el: boardEl.querySelector('#' + s.id)
+      };
+    });
+
+    var hlGroups = bp.hlGroups.map(function(g) {
+      return {
+        hlId: g.hlId,
+        startWid: g.startWid,
+        endWid: g.endWid,
+        el: boardEl.querySelector('[data-hlid="' + g.hlId + '"]')
+      };
+    });
+
+    var pCount = (opts && opts.partsCount) ? Math.max(1, Math.floor(Number(opts.partsCount))) : 3;
+
+    LIVE.mounted = true;
+    LIVE.board = bp.board;
+    LIVE.slotEl = slot;
+    LIVE.boardEl = boardEl;
+    LIVE.wordEls = wordEls;
+    LIVE.blockMeta = blockMeta;
+    LIVE.secMeta = secMeta;
+    LIVE.hlGroups = hlGroups;
+    LIVE.titleBlock = bp.titleBlock;
+    LIVE.goldenBoxEl = boardEl.querySelector('#argb-golden-box');
+    LIVE.titleUnderlineEl = boardEl.querySelector('#argb-title-underline');
+    LIVE.readyHintEl = boardEl.querySelector('#argb-ready-hint');
+    LIVE.statusBadgeEl = boardEl.querySelector('#argb-live-status');
+    LIVE.modeBtnEl = boardEl.querySelector('#argb-mode-btn');
+    LIVE.partsCount = pCount;
+    LIVE.timeline = buildTimeline_(blockMeta, wordEls.length, pCount);
+
+    bindScrollListeners_();
+    applyWrittenCount_(0, false);
   }
 
   function saveBoardLocal_(offlineKey, rawBoard) {
@@ -20529,10 +21562,17 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     mountBoard: mountBoard_,
     clearBoard: clearBoard_,
     toggleBoard: toggleBoard_,
+    toggleFullMode: toggleFullMode_,
+    syncWithAudio: syncWithAudio_,
     saveBoardLocal: saveBoardLocal_,
     loadBoardLocal: loadBoardLocal_,
     removeBoardLocal: removeBoardLocal_,
-    decoratePodcastTriggers: decoratePodcastTriggers_
+    decoratePodcastTriggers: decoratePodcastTriggers_,
+    _engine: {
+      buildBoardBlueprint: buildBoardBlueprint_,
+      buildTimeline: buildTimeline_,
+      computeTargetWrittenCount: computeTargetWrittenCount_
+    }
   };
 
   window.addEventListener('DOMContentLoaded', function() {
@@ -20621,6 +21661,24 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       var slot = document.getElementById('argb-board-slot');
       if (slot) slot.innerHTML = '';
     }
+  }
+
+  function syncGrammarBoardAudio_(opts) {
+    if (!POD.isArabicGrammar || !POD.grammarBoard) return;
+    if (!window.NabighArabicGrammarBoard || typeof window.NabighArabicGrammarBoard.syncWithAudio !== 'function') return;
+    var o = opts || {};
+    var a = POD.audioEl || null;
+    if (a && a.muted && o.isPlaying) return;
+    var playingFlag = (typeof o.isPlaying === 'boolean')
+      ? o.isPlaying
+      : Boolean(POD.playing && a && !a.paused);
+    window.NabighArabicGrammarBoard.syncWithAudio({
+      partIndex: POD.partIdx,
+      partsCount: (POD.partsMeta && POD.partsMeta.length) || 3,
+      audioEl: a,
+      isPlaying: playingFlag,
+      isEnded: Boolean(o.isEnded)
+    });
   }
 
   function buildLessonCtxForGolden_() {
@@ -20853,7 +21911,24 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     if (!POD.audioEl) {
       POD.audioEl = new Audio();
       POD.audioEl.preload = 'auto';
-      POD.audioEl.addEventListener('timeupdate', updatePodProgressUI_);
+      POD.audioEl.addEventListener('play', function() {
+        if (POD.audioEl && POD.audioEl.muted) return;
+        syncGrammarBoardAudio_({ isPlaying: true, isEnded: false });
+      });
+      POD.audioEl.addEventListener('pause', function() {
+        if (POD.audioEl && POD.audioEl.muted) return;
+        syncGrammarBoardAudio_({ isPlaying: false, isEnded: false });
+      });
+      POD.audioEl.addEventListener('seeked', function() {
+        syncGrammarBoardAudio_({ isPlaying: Boolean(POD.playing && POD.audioEl && !POD.audioEl.paused), isEnded: false });
+      });
+      POD.audioEl.addEventListener('loadedmetadata', function() {
+        syncGrammarBoardAudio_({ isPlaying: Boolean(POD.playing && POD.audioEl && !POD.audioEl.paused), isEnded: false });
+      });
+      POD.audioEl.addEventListener('timeupdate', function() {
+        updatePodProgressUI_();
+        syncGrammarBoardAudio_({ isPlaying: Boolean(POD.playing && POD.audioEl && !POD.audioEl.paused), isEnded: false });
+      });
       POD.audioEl.addEventListener('ended', function() {
         var nextIdx = POD.partIdx + 1;
         if (nextIdx < POD.partsMeta.length) {
@@ -20863,6 +21938,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
             POD.playing = false;
             POD.pendingPlayIdx = nextIdx;
             updatePodControlsUI_();
+            syncGrammarBoardAudio_({ isPlaying: false, isEnded: false });
             if (typeof showToast === 'function') {
               showToast('⏳ جاري استكمال تجهيز الجزء ' + (nextIdx + 1) + ' وسيعمل تلقائياً...');
             }
@@ -20871,6 +21947,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         } else {
           POD.playing = false;
           updatePodControlsUI_();
+          syncGrammarBoardAudio_({ isPlaying: false, isEnded: true });
         }
       });
     }
@@ -20979,12 +22056,17 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       POD.playing = true;
       var p = a.play();
       if (p && typeof p.catch === 'function') {
-        p.catch(function() { POD.playing = false; updatePodControlsUI_(); });
+        p.catch(function() {
+          POD.playing = false;
+          updatePodControlsUI_();
+          syncGrammarBoardAudio_({ isPlaying: false, isEnded: false });
+        });
       }
     } else {
       POD.playing = false;
     }
     updatePodControlsUI_();
+    syncGrammarBoardAudio_({ isPlaying: Boolean(POD.playing), isEnded: false });
   }
 
   function stopPodcastAudio_() {
@@ -20999,6 +22081,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       } catch (e) {}
     }
     updatePodControlsUI_();
+    syncGrammarBoardAudio_({ isPlaying: false, isEnded: false });
   }
 
   function fetchPodcastPart_(idx, token) {
@@ -21121,7 +22204,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       '</details>';
 
     if (isArGrammar && POD.grammarBoard && window.NabighArabicGrammarBoard) {
-      window.NabighArabicGrammarBoard.mountBoard(POD.grammarBoard);
+      window.NabighArabicGrammarBoard.mountBoard(POD.grammarBoard, null, {
+        partsCount: (POD.partsMeta && POD.partsMeta.length) || 3
+      });
     } else if (window.NabighArabicGrammarBoard) {
       window.NabighArabicGrammarBoard.clearBoard();
     }
@@ -21135,12 +22220,20 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       a.pause();
       POD.playing = false;
       updatePodControlsUI_();
+      syncGrammarBoardAudio_({ isPlaying: false, isEnded: false });
     } else {
       if (!a.src && POD.parts[POD.partIdx]) return playPodPart_(POD.partIdx, true);
       POD.playing = true;
       var p = a.play();
-      if (p && typeof p.catch === 'function') p.catch(function() { POD.playing = false; updatePodControlsUI_(); });
+      if (p && typeof p.catch === 'function') {
+        p.catch(function() {
+          POD.playing = false;
+          updatePodControlsUI_();
+          syncGrammarBoardAudio_({ isPlaying: false, isEnded: false });
+        });
+      }
       updatePodControlsUI_();
+      syncGrammarBoardAudio_({ isPlaying: Boolean(POD.playing), isEnded: false });
     }
   };
 
@@ -21152,6 +22245,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     ratio = Math.max(0, Math.min(1, ratio));
     a.currentTime = ratio * a.duration;
     updatePodProgressUI_();
+    syncGrammarBoardAudio_({ isPlaying: Boolean(POD.playing && !a.paused), isEnded: false });
   };
 
   window.gbPodSwitchPart = function(idx) {
