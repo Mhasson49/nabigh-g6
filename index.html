@@ -10346,9 +10346,53 @@ window.NabighOffline = (function () {
       renderLessonViewer();
     }
 
+    const CDN_SUMMARY_TRIED_ = {};
+
+    function hasLessonSummaryReady_(lessonObj) {
+      return Boolean(
+        lessonObj &&
+        lessonObj.summary &&
+        (lessonObj.summary.S_Goal || lessonObj.summary.S_Terms || lessonObj.summary.S_Final || lessonObj.summary.Lesson_Summary)
+      );
+    }
+
+    function tryHydrateSummaryFromCdn_(subId, lessonObj) {
+      if (!subId || !lessonObj || hasLessonSummaryReady_(lessonObj)) return;
+      if (!window.NabighMediaCdn || !window.NabighMediaCdn.isEligible()) return;
+      const targetSubId = String(subId || '').trim();
+      const targetLessonCode = String(lessonObj.lessonCode || '').trim();
+      if (!targetSubId || !targetLessonCode) return;
+
+      const tryKey = targetSubId + '::' + targetLessonCode;
+      if (CDN_SUMMARY_TRIED_[tryKey]) return;
+      CDN_SUMMARY_TRIED_[tryKey] = true;
+
+      window.NabighMediaCdn.getLesson(targetSubId, targetLessonCode)
+        .then(res => {
+          if (!res || !res.data || !res.data.summary) return;
+          if (!hasLessonSummaryReady_({ summary: res.data.summary })) return;
+          if (
+            String(STATE.currentSubjectId || '').trim() !== targetSubId ||
+            !STATE.currentLesson ||
+            String(STATE.currentLesson.lessonCode || '').trim() !== targetLessonCode
+          ) {
+            return;
+          }
+          STATE.currentLesson.summary = Object.assign(STATE.currentLesson.summary || {}, res.data.summary);
+          if (window.NabighOffline && STATE.currentCurriculum) {
+            NabighOffline.updateCachedCurriculum(STATE.currentSubjectId, STATE.currentCurriculum);
+          }
+          renderLessonViewer();
+        })
+        .catch(() => {});
+    }
+
     function switchLessonTab(tab) {
       STATE.currentLessonTab = tab;
       renderLessonViewer();
+      if (tab === 'summary' && STATE.currentLesson && !hasLessonSummaryReady_(STATE.currentLesson)) {
+        tryHydrateSummaryFromCdn_(STATE.currentSubjectId, STATE.currentLesson);
+      }
     }
 
     function renderLessonViewer() {
@@ -10398,7 +10442,7 @@ window.NabighOffline = (function () {
               `).join('')}
             </div>
             <div style="margin-top:12px;">
-              <button class="btn btn-outline btn-sm" onclick="requestSmartSummary()">🔄 إعادة توليد الملخص</button>
+              <button class="btn btn-outline btn-sm" onclick="requestSmartSummary(true)">🔄 إعادة توليد الملخص</button>
             </div>
           `;
         }
@@ -10437,52 +10481,109 @@ window.NabighOffline = (function () {
 
         <div>${tabContent}</div>
       `;
+      if (STATE.currentLessonTab === 'summary' && !hasSummary) {
+        tryHydrateSummaryFromCdn_(STATE.currentSubjectId, l);
+      }
     }
 
-    function requestSmartSummary() {
-      if (window.NabighOffline && !NabighOffline.isOnline()) {
-        return showToast('📴 توليد ملخص جديد بالذكاء الاصطناعي يتطلب اتصالاً بالإنترنت.');
-      }
+    function requestSmartSummary(forceRegen) {
       const l = STATE.currentLesson;
       if (!l) return;
-      const fullText = l.pages.map(p => p.text).join('\n\n');
-      if (!fullText.trim()) return showToast('لا يوجد نص كتاب لتلخيصه في هذا الدرس.');
+      const targetSubId = String(STATE.currentSubjectId || '').trim();
+      const targetLessonCode = String(l.lessonCode || '').trim();
 
-      showLoader('الأستاذ نابغ يجهز الملخص الذكي (6 محاور)...');
-      let finished = false;
-      const timeoutHandle = setTimeout(() => {
-        if (finished) return;
-        finished = true;
-        hideLoader();
-        showToast('⏰ استغرق الذكاء الاصطناعي وقتاً أطول من المعتاد. افحص مفاتيح API أو حاول مجدداً.');
-      }, 45000);
+      const runServerSummary_ = () => {
+        if (window.NabighOffline && !NabighOffline.isOnline()) {
+          return showToast('📴 توليد ملخص جديد بالذكاء الاصطناعي يتطلب اتصالاً بالإنترنت.');
+        }
+        const curLesson = STATE.currentLesson;
+        if (
+          !curLesson ||
+          String(STATE.currentSubjectId || '').trim() !== targetSubId ||
+          String(curLesson.lessonCode || '').trim() !== targetLessonCode
+        ) {
+          return;
+        }
+        const fullText = curLesson.pages.map(p => p.text).join('\n\n');
+        if (!fullText.trim()) return showToast('لا يوجد نص كتاب لتلخيصه في هذا الدرس.');
 
-      google.script.run
-        .withSuccessHandler(res => {
+        showLoader('الأستاذ نابغ يجهز الملخص الذكي (6 محاور)...');
+        let finished = false;
+        const timeoutHandle = setTimeout(() => {
           if (finished) return;
           finished = true;
-          clearTimeout(timeoutHandle);
           hideLoader();
-          if (res && res.ok && res.summary) {
-            l.summary = Object.assign(l.summary || {}, res.summary);
-            if (window.NabighOffline && STATE.currentCurriculum) {
-              NabighOffline.updateCachedCurriculum(STATE.currentSubjectId, STATE.currentCurriculum);
+          showToast('⏰ استغرق الذكاء الاصطناعي وقتاً أطول من المعتاد. افحص مفاتيح API أو حاول مجدداً.');
+        }, 45000);
+
+        google.script.run
+          .withSuccessHandler(res => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timeoutHandle);
+            hideLoader();
+            if (res && res.ok && res.summary) {
+              curLesson.summary = Object.assign(curLesson.summary || {}, res.summary);
+              if (window.NabighOffline && STATE.currentCurriculum) {
+                NabighOffline.updateCachedCurriculum(STATE.currentSubjectId, STATE.currentCurriculum);
+              }
+              if (
+                String(STATE.currentSubjectId || '').trim() === targetSubId &&
+                STATE.currentLesson &&
+                String(STATE.currentLesson.lessonCode || '').trim() === targetLessonCode
+              ) {
+                STATE.currentLessonTab = 'summary';
+                renderLessonViewer();
+              }
+              showToast('✅ تم توليد وحفظ الملخص الذكي محلياً وسحابياً!');
+            } else {
+              showToast((res && res.message) || 'تعذر توليد الملخص الذكي، حاول مجدداً.');
             }
-            STATE.currentLessonTab = 'summary';
-            renderLessonViewer();
-            showToast('✅ تم توليد وحفظ الملخص الذكي محلياً وسحابياً!');
-          } else {
-            showToast((res && res.message) || 'تعذر توليد الملخص الذكي، حاول مجدداً.');
-          }
-        })
-        .withFailureHandler(err => {
-          if (finished) return;
-          finished = true;
-          clearTimeout(timeoutHandle);
-          hideLoader();
-          showToast('تعذر توليد الملخص: ' + err.message);
-        })
-        .generateSmartLessonSummaryFast(l.primaryMaterialId, l.lessonCode, l.title, fullText);
+          })
+          .withFailureHandler(err => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timeoutHandle);
+            hideLoader();
+            showToast('تعذر توليد الملخص: ' + err.message);
+          })
+          .generateSmartLessonSummaryFast(curLesson.primaryMaterialId, curLesson.lessonCode, curLesson.title, fullText);
+      };
+
+      if (!forceRegen && !hasLessonSummaryReady_(l) && targetSubId && targetLessonCode && window.NabighMediaCdn && window.NabighMediaCdn.isEligible()) {
+        showLoader('⚡ جاري تحميل الملخص الذكي للدرس...');
+        window.NabighMediaCdn.getLesson(targetSubId, targetLessonCode)
+          .then(res => {
+            if (
+              String(STATE.currentSubjectId || '').trim() !== targetSubId ||
+              !STATE.currentLesson ||
+              String(STATE.currentLesson.lessonCode || '').trim() !== targetLessonCode
+            ) {
+              hideLoader();
+              return;
+            }
+            if (res && res.data && res.data.summary && hasLessonSummaryReady_({ summary: res.data.summary })) {
+              hideLoader();
+              STATE.currentLesson.summary = Object.assign(STATE.currentLesson.summary || {}, res.data.summary);
+              if (window.NabighOffline && STATE.currentCurriculum) {
+                NabighOffline.updateCachedCurriculum(STATE.currentSubjectId, STATE.currentCurriculum);
+              }
+              STATE.currentLessonTab = 'summary';
+              renderLessonViewer();
+              showToast('⚡ تم تحميل وحفظ الملخص الذكي بنجاح!');
+              return;
+            }
+            hideLoader();
+            runServerSummary_();
+          })
+          .catch(() => {
+            hideLoader();
+            runServerSummary_();
+          });
+        return;
+      }
+
+      runServerSummary_();
     }
 
     let ACTIVE_VIDEO_BLOB_URL = null;
@@ -18260,6 +18361,397 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 </script>  <script>
 
 
+(function initNabighMediaCdn_() {
+  var SLUG_SALT = 'NBG_G6_M1_2026';
+  var MANIFEST_PRIMARY_URL = 'https://raw.githubusercontent.com/Mhasson49/nabigh-g6-media/main/m.json';
+  var MANIFEST_FALLBACK_URL = 'https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-media@main/m.json';
+  var JSDELIVR_TAG_BASE = 'https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-media@';
+  var RAW_TAG_BASE = 'https://raw.githubusercontent.com/Mhasson49/nabigh-g6-media/';
+
+  var MANIFEST_LS_KEY = 'nabigh_cdn_manifest_v1';
+  var MANIFEST_TTL_MS = 30 * 60 * 1000;
+  var TIMEOUT_MANIFEST_MS = 6000;
+  var TIMEOUT_LESSON_MS = 8000;
+  var TIMEOUT_CUES_MS = 8000;
+  var TIMEOUT_AUDIO_MS = 20000;
+
+  var cacheOwnerEmail = '';
+  var manifestMem = null;
+  var manifestMemAt = 0;
+  var manifestInFlight = null;
+  var lessonMemCache = {};
+  var lessonInFlight = {};
+
+   
+  function fnv1a32_(str, seed) {
+    var h = seed >>> 0;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function hex8_(num) {
+    var s = (num >>> 0).toString(16);
+    return ('00000000' + s).slice(-8);
+  }
+
+  function computeLessonSlug_(subjectId, lessonCode) {
+    var s = String(subjectId || '').trim();
+    var c = String(lessonCode || '').trim();
+    var canonical = SLUG_SALT + '|' + s + '::' + c;
+    var h1 = fnv1a32_(canonical, 0x811c9dc5);
+    var h2 = fnv1a32_(canonical + '#2', 0x9e3779b9);
+    return hex8_(h1) + hex8_(h2);
+  }
+
+   
+  function getCurrentEmail_() {
+    return (window.STATE && STATE.user && STATE.user.email)
+      ? String(STATE.user.email).trim().toLowerCase()
+      : '';
+  }
+
+  function clearSessionCache_() {
+    cacheOwnerEmail = '';
+    manifestMem = null;
+    manifestMemAt = 0;
+    manifestInFlight = null;
+    lessonMemCache = {};
+    lessonInFlight = {};
+  }
+
+  function isGuestNow_() {
+    var em = getCurrentEmail_();
+    var u = window.STATE && STATE.user;
+    if (typeof window.isNabighGuestMode === 'function' && window.isNabighGuestMode()) return true;
+    if (!u || !em) return true;
+    if (u.isGuest === true) return true;
+    if (String(u.planType || '').toUpperCase() === 'GUEST_TRIAL') return true;
+    if (em === 'guest' || em.indexOf('guest@nabigh') === 0) return true;
+    return false;
+  }
+
+  function isEligibleForCdn_() {
+    if (isGuestNow_()) {
+      if (cacheOwnerEmail) clearSessionCache_();
+      return false;
+    }
+    var u = window.STATE && STATE.user;
+    if (!u) return false;
+    if (!u.isAdmin && window.NabighOffline && typeof window.NabighOffline.isSessionExpiredNow === 'function') {
+      try {
+        if (window.NabighOffline.isSessionExpiredNow(u)) {
+          clearSessionCache_();
+          return false;
+        }
+      } catch (e) {}
+    }
+    var em = getCurrentEmail_();
+    if (cacheOwnerEmail && cacheOwnerEmail !== em) {
+      clearSessionCache_();
+    }
+    cacheOwnerEmail = em;
+    return true;
+  }
+
+  function isBrowserOnline_() {
+    if (window.NabighOffline && typeof window.NabighOffline.isOnline === 'function') {
+      try { return Boolean(window.NabighOffline.isOnline()); } catch (e) {}
+    }
+    return typeof navigator === 'undefined' ? true : (navigator.onLine !== false);
+  }
+
+   
+  async function fetchWithTimeout_(url, timeoutMs, opts) {
+    if (typeof fetch !== 'function') throw new Error('fetch_unavailable');
+    var hasAbort = typeof AbortController === 'function';
+    var controller = hasAbort ? new AbortController() : null;
+    var timer = null;
+    var fetchOpts = Object.assign({ credentials: 'omit' }, opts || {});
+    if (controller) fetchOpts.signal = controller.signal;
+
+    try {
+      if (hasAbort) {
+        timer = setTimeout(function() {
+          try { controller.abort(); } catch (e) {}
+        }, timeoutMs);
+        return await fetch(url, fetchOpts);
+      }
+      return await new Promise(function(resolve, reject) {
+        var settled = false;
+        timer = setTimeout(function() {
+          if (!settled) {
+            settled = true;
+            reject(new Error('timeout'));
+          }
+        }, timeoutMs);
+        fetch(url, fetchOpts).then(
+          function(res) { if (!settled) { settled = true; resolve(res); } },
+          function(err) { if (!settled) { settled = true; reject(err); } }
+        );
+      });
+    } finally {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    }
+  }
+
+  async function fetchJsonWithFallback_(urls, timeoutMs, opts) {
+    for (var i = 0; i < urls.length; i++) {
+      try {
+        var resp = await fetchWithTimeout_(urls[i], timeoutMs, opts);
+        if (!resp || !resp.ok) continue;
+        var data = await resp.json();
+        if (data && typeof data === 'object') return data;
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function fetchAudioBlobWithFallback_(urls, timeoutMs) {
+    for (var i = 0; i < urls.length; i++) {
+      try {
+        var resp = await fetchWithTimeout_(urls[i], timeoutMs, { cache: 'default' });
+        if (!resp || !resp.ok) continue;
+        var buf = await resp.arrayBuffer();
+        if (buf && buf.byteLength > 0) {
+          return new Blob([buf], { type: 'audio/mpeg' });
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+   
+  function isValidManifest_(obj) {
+    return Boolean(obj && typeof obj === 'object' && typeof obj.tag === 'string' && obj.tag.trim() && obj.items && typeof obj.items === 'object');
+  }
+
+  function readStoredManifest_() {
+    try {
+      var raw = localStorage.getItem(MANIFEST_LS_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (parsed && isValidManifest_(parsed.data)) {
+        return { fetchedAt: Number(parsed.fetchedAt) || 0, data: parsed.data };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function writeStoredManifest_(data, nowMs) {
+    try {
+      localStorage.setItem(MANIFEST_LS_KEY, JSON.stringify({ fetchedAt: nowMs, data: data }));
+    } catch (e) {}
+  }
+
+  async function getManifest_(forceRefresh) {
+    if (!isEligibleForCdn_()) return null;
+    var ownerSnap = cacheOwnerEmail;
+    var now = Date.now();
+
+    if (!forceRefresh && manifestMem && (now - manifestMemAt) < MANIFEST_TTL_MS) {
+      return manifestMem;
+    }
+
+    var stored = readStoredManifest_();
+    if (!forceRefresh && stored && (now - stored.fetchedAt) < MANIFEST_TTL_MS) {
+      manifestMem = stored.data;
+      manifestMemAt = stored.fetchedAt;
+      return manifestMem;
+    }
+
+    if (!isBrowserOnline_()) {
+      if (manifestMem) return manifestMem;
+      if (stored && stored.data) {
+        manifestMem = stored.data;
+        manifestMemAt = stored.fetchedAt;
+        return manifestMem;
+      }
+      return null;
+    }
+
+    if (manifestInFlight) return manifestInFlight;
+
+    manifestInFlight = (async function() {
+      try {
+        var fresh = await fetchJsonWithFallback_(
+          [MANIFEST_PRIMARY_URL, MANIFEST_FALLBACK_URL],
+          TIMEOUT_MANIFEST_MS,
+          { cache: 'no-store' }
+        );
+        if (ownerSnap !== cacheOwnerEmail || !isEligibleForCdn_()) return null;
+        if (isValidManifest_(fresh)) {
+          var ts = Date.now();
+          manifestMem = fresh;
+          manifestMemAt = ts;
+          writeStoredManifest_(fresh, ts);
+          return fresh;
+        }
+        if (stored && stored.data) {
+          manifestMem = stored.data;
+          manifestMemAt = stored.fetchedAt;
+          return stored.data;
+        }
+        return manifestMem || null;
+      } finally {
+        manifestInFlight = null;
+      }
+    })();
+
+    return manifestInFlight;
+  }
+
+  async function getLessonItem_(subjectId, lessonCode) {
+    if (!isEligibleForCdn_()) return null;
+    var s = String(subjectId || '').trim();
+    var c = String(lessonCode || '').trim();
+    if (!s || !c) return null;
+    var manifest = await getManifest_(false);
+    if (!manifest || !manifest.items) return null;
+    var slug = computeLessonSlug_(s, c);
+    var item = manifest.items[slug];
+    if (!item || typeof item !== 'object') return null;
+    return {
+      slug: slug,
+      tag: String(manifest.tag || '').trim(),
+      item: item
+    };
+  }
+
+   
+  async function getLesson_(subjectId, lessonCode) {
+    if (!isEligibleForCdn_()) return null;
+    var ownerSnap = cacheOwnerEmail;
+    var entry = await getLessonItem_(subjectId, lessonCode);
+    if (!entry || !entry.tag || !entry.item || Number(entry.item.t) !== 1) return null;
+
+    var cacheKey = entry.tag + ':' + entry.slug;
+    if (Object.prototype.hasOwnProperty.call(lessonMemCache, cacheKey)) {
+      return {
+        slug: entry.slug,
+        tag: entry.tag,
+        item: entry.item,
+        data: lessonMemCache[cacheKey]
+      };
+    }
+
+    if (lessonInFlight[cacheKey]) {
+      return lessonInFlight[cacheKey];
+    }
+
+    var safeTag = encodeURIComponent(entry.tag);
+    var urls = [
+      JSDELIVR_TAG_BASE + safeTag + '/l/' + entry.slug + '.json',
+      RAW_TAG_BASE + safeTag + '/l/' + entry.slug + '.json'
+    ];
+
+    lessonInFlight[cacheKey] = (async function() {
+      try {
+        var json = await fetchJsonWithFallback_(urls, TIMEOUT_LESSON_MS, { cache: 'default' });
+        if (ownerSnap !== cacheOwnerEmail || !isEligibleForCdn_()) return null;
+        if (!json || typeof json !== 'object') return null;
+        lessonMemCache[cacheKey] = json;
+        return {
+          slug: entry.slug,
+          tag: entry.tag,
+          item: entry.item,
+          data: json
+        };
+      } finally {
+        delete lessonInFlight[cacheKey];
+      }
+    })();
+
+    return lessonInFlight[cacheKey];
+  }
+
+   
+  async function getPodcastPart_(subjectId, lessonCode, partIndex) {
+    if (!isEligibleForCdn_()) return null;
+    var idx = Number(partIndex);
+    if (isNaN(idx) || idx < 0 || idx > 5) return null;
+
+    var entry = await getLessonItem_(subjectId, lessonCode);
+    if (!entry || !entry.tag || !entry.item) return null;
+    if (!Array.isArray(entry.item.p) || Number(entry.item.p[idx]) !== 1) return null;
+
+    var safeTag = encodeURIComponent(entry.tag);
+    var audioUrls = [
+      JSDELIVR_TAG_BASE + safeTag + '/a/' + entry.slug + '_p' + idx + '.mp3',
+      RAW_TAG_BASE + safeTag + '/a/' + entry.slug + '_p' + idx + '.mp3'
+    ];
+
+    var needCues = Number(entry.item.g) === 1 && Array.isArray(entry.item.c) && Number(entry.item.c[idx]) === 1;
+    var cuesPromise = needCues
+      ? fetchJsonWithFallback_(
+          [
+            JSDELIVR_TAG_BASE + safeTag + '/c/' + entry.slug + '_p' + idx + '.json',
+            RAW_TAG_BASE + safeTag + '/c/' + entry.slug + '_p' + idx + '.json'
+          ],
+          TIMEOUT_CUES_MS,
+          { cache: 'default' }
+        ).catch(function() { return null; })
+      : Promise.resolve(null);
+
+    var ownerSnap = cacheOwnerEmail;
+    var results = await Promise.all([
+      fetchAudioBlobWithFallback_(audioUrls, TIMEOUT_AUDIO_MS),
+      cuesPromise
+    ]);
+
+    if (ownerSnap !== cacheOwnerEmail || !isEligibleForCdn_()) return null;
+    var blob = results[0];
+    var cueTimings = results[1] || null;
+    if (!(blob instanceof Blob) || blob.size <= 0) return null;
+
+    return {
+      slug: entry.slug,
+      tag: entry.tag,
+      partIndex: idx,
+      blob: blob,
+      mime: 'audio/mpeg',
+      cueTimings: cueTimings,
+      isArabicGrammar: Number(entry.item.g) === 1
+    };
+  }
+
+   
+  function hookCdnLogout_() {
+    ['logout', 'logoutUser', 'handleLogout', 'doLogout', 'signOut', 'gmExitGuestMode', 'gmEnterGuestNow'].forEach(function(fnName) {
+      if (typeof window[fnName] === 'function' && !window[fnName]._cdnLogoutHooked) {
+        var origFn = window[fnName];
+        window[fnName] = function() {
+          clearSessionCache_();
+          return origFn.apply(this, arguments);
+        };
+        window[fnName]._cdnLogoutHooked = true;
+      }
+    });
+  }
+
+  try { hookCdnLogout_(); } catch (e) {}
+  window.addEventListener('DOMContentLoaded', hookCdnLogout_);
+  window.addEventListener('load', hookCdnLogout_);
+
+  window.NabighMediaCdn = {
+    computeLessonSlug: computeLessonSlug_,
+    isEligible: isEligibleForCdn_,
+    getManifest: getManifest_,
+    getLessonItem: getLessonItem_,
+    getLesson: getLesson_,
+    getPodcastPart: getPodcastPart_,
+    clearSessionCache: clearSessionCache_
+  };
+})();
+</script>
+  <script>
+
+
 (function initNabighStudyProgress_() {
   var SP_DATA = { completed: {}, bookmarked: {}, lastLesson: null, loadedFor: '' };
   var SP_FILTER = 'ALL'; 
@@ -22010,10 +22502,14 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   
   var POD = {
     lessonKey: '',
+    subjectId: '',
+    lessonCode: '',
+    lessonTitle: '',
     baseKey: '',
     episodeTitle: '',
     partsMeta: [],
     parts: [],
+    partMimes: [],
     loadingIdx: -1,
     pendingPlayIdx: -1,
     mime: 'audio/wav',
@@ -22227,15 +22723,58 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     }).catch(function() { return null; });
   }
 
-  function savePodcastOffline_(record) {
+  function savePodcastOffline_(record, markOfflineKey) {
+    var shouldMark = markOfflineKey !== false;
     return openPodDb_().then(function(db) {
       return new Promise(function(resolve, reject) {
-        var tx = db.transaction(POD_STORE, 'readwrite');
-        tx.objectStore(POD_STORE).put(record);
-        tx.oncomplete = function() { OFFLINE_POD_KEYS[record.key] = true; resolve(true); };
-        tx.onerror = function() { reject(tx.error); };
+        try {
+          var tx = db.transaction(POD_STORE, 'readwrite');
+          tx.objectStore(POD_STORE).put(record);
+          tx.oncomplete = function() {
+            if (shouldMark) OFFLINE_POD_KEYS[record.key] = true;
+            resolve(true);
+          };
+          tx.onerror = function() { reject(tx.error || new Error('idb_write_error')); };
+          tx.onabort = function() { reject(tx.error || new Error('idb_write_abort')); };
+        } catch (err) {
+          reject(err);
+        }
       });
     });
+  }
+
+  function persistCdnPodcastSnapshotSafe_(token) {
+    try {
+      if (token !== POD.reqToken || !POD.lessonKey || !POD.partsMeta.length) return;
+      var total = POD.partsMeta.length;
+      var ready = countReadyPodParts_();
+      var isComplete = ready >= total;
+      var snapKey = POD.lessonKey;
+      var rec = {
+        key: snapKey,
+        episodeTitle: POD.episodeTitle,
+        partsMeta: POD.partsMeta,
+        parts: POD.parts.slice(),
+        partMimes: (POD.partMimes || []).slice(),
+        partCueTimings: POD.isArabicGrammar ? (POD.partCueTimings || []).slice() : [],
+        mime: POD.mime || 'audio/mpeg',
+        isArabicGrammar: Boolean(POD.isArabicGrammar),
+        grammarBoard: POD.grammarBoard || null,
+        grammarVersion: POD.isArabicGrammar ? 'ar_grammar_v2' : '',
+        isComplete: isComplete,
+        savedAt: Date.now()
+      };
+      savePodcastOffline_(rec, isComplete).then(function() {
+        if (token !== POD.reqToken || POD.lessonKey !== snapKey) return;
+        if (isComplete) {
+          POD.isSavedOffline = true;
+          updatePodControlsUI_();
+          injectGoldenButtons_();
+        }
+      }).catch(function() {
+        
+      });
+    } catch (e) {}
   }
 
   function deletePodcastOffline_(key) {
@@ -22355,11 +22894,25 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   }
 
   function b64ToBlobUrl_(b64, mime) {
+    if (typeof Blob !== 'undefined' && b64 instanceof Blob) {
+      return partToBlobUrl_(b64, mime);
+    }
     var bin = atob(b64);
     var len = bin.length;
     var bytes = new Uint8Array(len);
     for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
     return URL.createObjectURL(new Blob([bytes], { type: mime || 'audio/wav' }));
+  }
+
+  function partToBlobUrl_(part, mime) {
+    if (typeof Blob !== 'undefined' && part instanceof Blob) {
+      if (part.type) return URL.createObjectURL(part);
+      return URL.createObjectURL(new Blob([part], { type: mime || 'audio/mpeg' }));
+    }
+    if (typeof part === 'string' && part) {
+      return b64ToBlobUrl_(part, mime || 'audio/wav');
+    }
+    return null;
   }
 
   function getPodAudio_() {
@@ -22503,7 +23056,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     POD.partIdx = idx;
     POD.pendingPlayIdx = -1;
     revokePodBlob_();
-    POD.blobUrl = b64ToBlobUrl_(POD.parts[idx], POD.mime);
+    var partMime = (POD.partMimes && POD.partMimes[idx]) || POD.mime || 'audio/wav';
+    POD.blobUrl = partToBlobUrl_(POD.parts[idx], partMime);
+    if (!POD.blobUrl) return;
     a.src = POD.blobUrl;
     a.playbackRate = POD.rate;
     renderActivePartScript_();
@@ -22547,43 +23102,123 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       return;
     }
     if (POD.loadingIdx === idx) return;
-    if (!POD.baseKey || (window.NabighOffline && !NabighOffline.isOnline())) return;
 
-    POD.loadingIdx = idx;
-    updatePodControlsUI_();
-
-    google.script.run
-      .withSuccessHandler(function(res) {
-        if (token !== POD.reqToken) return;
-        POD.loadingIdx = -1;
-        if (res && res.ok && res.b64) {
-          POD.parts[idx] = res.b64;
-          if (!Array.isArray(POD.partCueTimings)) POD.partCueTimings = [];
-          POD.partCueTimings[idx] = res.cueTimings || null;
-          if (POD.isArabicGrammar && POD.lessonKey) {
-            persistArabicCueTimingsProgressively_(POD.lessonKey, POD.partCueTimings);
-          }
-          updatePodControlsUI_();
-          if (POD.pendingPlayIdx === idx) {
-            playPodPart_(idx, true);
-          } else if (POD.partIdx === idx) {
-            syncGrammarBoardAudio_();
-          }
-          scheduleNextBgPart_(token);
-        } else {
-          updatePodControlsUI_();
-          if (POD.pendingPlayIdx === idx && typeof showToast === 'function') {
-            showToast((res && res.message) || 'تعذر تحميل هذا الجزء، اضغط عليه لإعادة المحاولة.');
-            POD.pendingPlayIdx = -1;
-          }
-        }
-      })
-      .withFailureHandler(function() {
-        if (token !== POD.reqToken) return;
+    var runServerPart_ = function() {
+      if (token !== POD.reqToken) return;
+      if (window.NabighOffline && !NabighOffline.isOnline()) {
         POD.loadingIdx = -1;
         updatePodControlsUI_();
-      })
-      .getOrGeneratePodcastPartV2(POD.baseKey, idx);
+        return;
+      }
+
+      var callPartServer_ = function(resolvedBaseKey) {
+        if (token !== POD.reqToken) return;
+        if (!resolvedBaseKey) {
+          POD.loadingIdx = -1;
+          updatePodControlsUI_();
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (token !== POD.reqToken) return;
+            POD.loadingIdx = -1;
+            if (res && res.ok && res.b64) {
+              POD.parts[idx] = res.b64;
+              if (!Array.isArray(POD.partMimes)) POD.partMimes = [];
+              POD.partMimes[idx] = res.mime || 'audio/wav';
+              if (!Array.isArray(POD.partCueTimings)) POD.partCueTimings = [];
+              POD.partCueTimings[idx] = res.cueTimings || null;
+              if (POD.isArabicGrammar && POD.lessonKey) {
+                persistArabicCueTimingsProgressively_(POD.lessonKey, POD.partCueTimings);
+              }
+              updatePodControlsUI_();
+              if (POD.pendingPlayIdx === idx) {
+                playPodPart_(idx, true);
+              } else if (POD.partIdx === idx) {
+                syncGrammarBoardAudio_();
+              }
+              scheduleNextBgPart_(token);
+            } else {
+              updatePodControlsUI_();
+              if (POD.pendingPlayIdx === idx && typeof showToast === 'function') {
+                showToast((res && res.message) || 'تعذر تحميل هذا الجزء، اضغط عليه لإعادة المحاولة.');
+                POD.pendingPlayIdx = -1;
+              }
+            }
+          })
+          .withFailureHandler(function() {
+            if (token !== POD.reqToken) return;
+            POD.loadingIdx = -1;
+            updatePodControlsUI_();
+          })
+          .getOrGeneratePodcastPartV2(resolvedBaseKey, idx);
+      };
+
+      if (POD.baseKey) {
+        callPartServer_(POD.baseKey);
+      } else if (POD.subjectId && POD.lessonCode) {
+        var ctxFallback = buildLessonCtxForGolden_();
+        google.script.run
+          .withSuccessHandler(function(prepRes) {
+            if (token !== POD.reqToken) return;
+            if (prepRes && prepRes.ok && prepRes.baseKey) {
+              POD.baseKey = prepRes.baseKey;
+              callPartServer_(POD.baseKey);
+            } else {
+              POD.loadingIdx = -1;
+              updatePodControlsUI_();
+            }
+          })
+          .withFailureHandler(function() {
+            if (token !== POD.reqToken) return;
+            POD.loadingIdx = -1;
+            updatePodControlsUI_();
+          })
+          .prepareLessonPodcastV2(POD.subjectId, POD.lessonCode, POD.lessonTitle || POD.episodeTitle || '', ctxFallback, false);
+      } else {
+        POD.loadingIdx = -1;
+        updatePodControlsUI_();
+      }
+    };
+
+    if (POD.subjectId && POD.lessonCode && window.NabighMediaCdn && window.NabighMediaCdn.isEligible()) {
+      POD.loadingIdx = idx;
+      updatePodControlsUI_();
+      window.NabighMediaCdn.getPodcastPart(POD.subjectId, POD.lessonCode, idx)
+        .then(function(partRes) {
+          if (token !== POD.reqToken) return;
+          if (partRes && partRes.blob instanceof Blob) {
+            POD.loadingIdx = -1;
+            POD.parts[idx] = partRes.blob;
+            if (!Array.isArray(POD.partMimes)) POD.partMimes = [];
+            POD.partMimes[idx] = 'audio/mpeg';
+            if (!Array.isArray(POD.partCueTimings)) POD.partCueTimings = [];
+            POD.partCueTimings[idx] = partRes.cueTimings || null;
+            if (POD.isArabicGrammar && POD.lessonKey) {
+              persistArabicCueTimingsProgressively_(POD.lessonKey, POD.partCueTimings);
+            }
+            persistCdnPodcastSnapshotSafe_(token);
+            updatePodControlsUI_();
+            if (POD.pendingPlayIdx === idx) {
+              playPodPart_(idx, true);
+            } else if (POD.partIdx === idx) {
+              syncGrammarBoardAudio_();
+            }
+            scheduleNextBgPart_(token);
+            return;
+          }
+          runServerPart_();
+        })
+        .catch(function() {
+          runServerPart_();
+        });
+      return;
+    }
+
+    if (!POD.baseKey || (window.NabighOffline && !NabighOffline.isOnline())) return;
+    POD.loadingIdx = idx;
+    updatePodControlsUI_();
+    runServerPart_();
   }
 
   function scheduleNextBgPart_(token) {
@@ -22750,11 +23385,13 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         episodeTitle: POD.episodeTitle,
         partsMeta: POD.partsMeta,
         parts: POD.parts,
+        partMimes: (POD.partMimes || []).slice(),
         partCueTimings: POD.isArabicGrammar ? (POD.partCueTimings || []).slice() : [],
         mime: POD.mime,
         isArabicGrammar: Boolean(POD.isArabicGrammar),
         grammarBoard: POD.grammarBoard || null,
         grammarVersion: POD.isArabicGrammar ? 'ar_grammar_v2' : '',
+        isComplete: true,
         savedAt: Date.now()
       }).then(function() {
         if (POD.isArabicGrammar && window.NabighArabicGrammarBoard) {
@@ -22863,10 +23500,14 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
             return;
           }
           POD.lessonKey = key;
+          POD.subjectId = subId;
+          POD.lessonCode = l.lessonCode || '';
+          POD.lessonTitle = l.title || '';
           POD.baseKey = res.baseKey || '';
           POD.episodeTitle = res.episodeTitle || l.title;
           POD.partsMeta = res.partsMeta;
           POD.parts = res.partsMeta.map(function(_, i) { return i === 0 ? res.part0B64 : null; });
+          POD.partMimes = res.partsMeta.map(function(_, i) { return i === 0 ? (res.mime || 'audio/wav') : ''; });
           POD.partCueTimings = res.partsMeta.map(function(_, i) { return i === 0 ? (res.cueTimings || null) : null; });
           POD.mime = res.mime || 'audio/wav';
           POD.isSavedOffline = false;
@@ -22893,23 +23534,93 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         .prepareLessonPodcastV2(subId, l.lessonCode || '', l.title || '', ctx, Boolean(forceRegenerate));
     };
 
+    var startCdnOrRemoteFetch_ = function() {
+      if (myReqToken !== POD.reqToken) return;
+      if (forceRegenerate || !l.lessonCode || !window.NabighMediaCdn || !window.NabighMediaCdn.isEligible()) {
+        startRemoteFetch_();
+        return;
+      }
+      window.NabighMediaCdn.getLessonItem(subId, l.lessonCode)
+        .then(function(entry) {
+          if (myReqToken !== POD.reqToken) return;
+          if (!entry || !entry.item || Number(entry.item.t) !== 1 || !Array.isArray(entry.item.p) || Number(entry.item.p[0]) !== 1) {
+            startRemoteFetch_();
+            return;
+          }
+          return Promise.all([
+            window.NabighMediaCdn.getLesson(subId, l.lessonCode),
+            window.NabighMediaCdn.getPodcastPart(subId, l.lessonCode, 0)
+          ]).then(function(pair) {
+            if (myReqToken !== POD.reqToken) return;
+            var lessonRes = pair[0];
+            var part0Res = pair[1];
+            var podMeta = lessonRes && lessonRes.data ? lessonRes.data.podcastMeta : null;
+            if (!podMeta || !Array.isArray(podMeta.partsMeta) || !podMeta.partsMeta.length || !part0Res || !(part0Res.blob instanceof Blob)) {
+              startRemoteFetch_();
+              return;
+            }
+            POD.lessonKey = key;
+            POD.subjectId = subId;
+            POD.lessonCode = l.lessonCode || '';
+            POD.lessonTitle = l.title || '';
+            POD.baseKey = '';
+            POD.episodeTitle = podMeta.episodeTitle || l.title;
+            POD.partsMeta = podMeta.partsMeta;
+            POD.parts = podMeta.partsMeta.map(function(_, i) { return i === 0 ? part0Res.blob : null; });
+            POD.partMimes = podMeta.partsMeta.map(function(_, i) { return i === 0 ? 'audio/mpeg' : ''; });
+            POD.partCueTimings = podMeta.partsMeta.map(function(_, i) { return i === 0 ? (part0Res.cueTimings || null) : null; });
+            POD.mime = 'audio/mpeg';
+            POD.isSavedOffline = false;
+            POD.isArabicGrammar = Boolean(isArNow && (podMeta.isArabicGrammar || part0Res.isArabicGrammar || isArNow));
+            POD.grammarBoard = (POD.isArabicGrammar && window.NabighArabicGrammarBoard)
+              ? window.NabighArabicGrammarBoard.normalizeBoard(podMeta.grammarBoard)
+              : null;
+            if (POD.isArabicGrammar && window.NabighArabicGrammarBoard) {
+              if (POD.grammarBoard) {
+                window.NabighArabicGrammarBoard.saveBoardLocal(key, POD.grammarBoard);
+              }
+              persistArabicCueTimingsProgressively_(key, POD.partCueTimings);
+            }
+            persistCdnPodcastSnapshotSafe_(myReqToken);
+            var badgeLabel = POD.isArabicGrammar
+              ? '⚡ بث فوري فائق السرعة (قواعد + سبورة النحو)'
+              : '⚡ بث فوري فائق السرعة (3 أجزاء بصوتين متمايزين)';
+            renderPodcastPlayerUI_(badgeLabel);
+            scheduleNextBgPart_(myReqToken);
+          });
+        })
+        .catch(function() {
+          startRemoteFetch_();
+        });
+    };
+
     if (forceRegenerate) {
       startRemoteFetch_();
     } else {
       getSavedPodcastOffline_(key).then(function(saved) {
         if (myReqToken !== POD.reqToken) return;
-        if (saved && saved.parts && saved.parts.length && saved.partsMeta && saved.partsMeta.length) {
+        if (saved && saved.parts && saved.parts[0] && saved.partsMeta && saved.partsMeta.length) {
           var isArSaved = Boolean(isArNow && (saved.isArabicGrammar || isArNow));
           var cuesPromise = isArSaved ? getSavedPodcastOffline_(key + '::cues') : Promise.resolve(null);
           cuesPromise.then(function(cuesRec) {
             if (myReqToken !== POD.reqToken) return;
             POD.lessonKey = key;
+            POD.subjectId = subId;
+            POD.lessonCode = l.lessonCode || '';
+            POD.lessonTitle = l.title || '';
             POD.baseKey = '';
             POD.episodeTitle = saved.episodeTitle || l.title;
             POD.partsMeta = saved.partsMeta;
-            POD.parts = saved.parts;
-            POD.mime = saved.mime || 'audio/wav';
-            POD.isSavedOffline = true;
+            POD.parts = saved.parts.slice();
+            POD.mime = saved.mime || ((typeof Blob !== 'undefined' && saved.parts[0] instanceof Blob) ? 'audio/mpeg' : 'audio/wav');
+            POD.partMimes = Array.isArray(saved.partMimes) && saved.partMimes.length
+              ? saved.partMimes.slice()
+              : saved.parts.map(function(p) {
+                  if (!p) return '';
+                  return (typeof Blob !== 'undefined' && p instanceof Blob) ? (p.type || 'audio/mpeg') : (saved.mime || 'audio/wav');
+                });
+            var allReady = saved.partsMeta.every(function(_, i) { return Boolean(POD.parts[i]); });
+            POD.isSavedOffline = allReady;
             POD.isArabicGrammar = isArSaved;
 
             var localCues = (isArSaved && window.NabighArabicGrammarBoard && typeof window.NabighArabicGrammarBoard.loadCueTimingsLocal === 'function')
@@ -22928,12 +23639,15 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
               ? window.NabighArabicGrammarBoard.normalizeBoard(offlineRawBoard)
               : null;
             renderPodcastPlayerUI_(POD.isArabicGrammar
-              ? '📴 يعمل من الذاكرة المحلية (الصوت + سبورة النحو بدون نت)'
-              : '📴 يعمل من الذاكرة المحلية كاملة (بدون نت)');
+              ? (allReady ? '📴 يعمل من الذاكرة المحلية (الصوت + سبورة النحو بدون نت)' : '⚡ الجزء الأول جاهز محلياً + جاري استكمال الباقي...')
+              : (allReady ? '📴 يعمل من الذاكرة المحلية كاملة (بدون نت)' : '⚡ الجزء الأول جاهز محلياً + جاري استكمال الباقي...'));
+            if (!allReady) {
+              scheduleNextBgPart_(myReqToken);
+            }
           });
           return;
         }
-        startRemoteFetch_();
+        startCdnOrRemoteFetch_();
       });
     }
   };
@@ -23230,10 +23944,14 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     POD.loadingIdx = -1;
     POD.pendingPlayIdx = -1;
     POD.lessonKey = '';
+    POD.subjectId = '';
+    POD.lessonCode = '';
+    POD.lessonTitle = '';
     POD.baseKey = '';
     POD.episodeTitle = '';
     POD.partsMeta = [];
     POD.parts = [];
+    POD.partMimes = [];
     POD.partCueTimings = [];
     POD.partIdx = 0;
     POD.isSavedOffline = false;
@@ -24166,39 +24884,72 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       } catch (e) {}
     }
 
-    if (window.NabighOffline && !NabighOffline.isOnline()) {
-      body.innerHTML = '<div class="gb-loading-box"><div style="font-size:34px;">📴</div><div style="font-weight:800;margin-top:8px;">بطاقات هذا الدرس غير محمّلة بعد. افتحها مرة واحدة بالإنترنت لتعمل معك بعدها بدون نت دائماً!</div></div>';
+    var runServerFlashcards_ = function() {
+      if (myToken !== FC.reqToken) return;
+      if (window.NabighOffline && !NabighOffline.isOnline()) {
+        body.innerHTML = '<div class="gb-loading-box"><div style="font-size:34px;">📴</div><div style="font-weight:800;margin-top:8px;">بطاقات هذا الدرس غير محمّلة بعد. افتحها مرة واحدة بالإنترنت لتعمل معك بعدها بدون نت دائماً!</div></div>';
+        return;
+      }
+
+      body.innerHTML =
+        '<div class="gb-loading-box">' +
+          '<div class="spinner" style="margin:0 auto 12px;"></div>' +
+          '<div style="font-weight:800;color:#1e1b4b;">🃏 جاري استخراج بطاقات الحفظ وشفرات التذكّر الذكية...</div>' +
+          '<div style="font-size:12px;color:var(--muted);margin-top:4px;">تُحفظ تلقائياً لتفتح لك ولباقي الطلاب في أقل من ثانية وبدون نت!</div>' +
+        '</div>';
+
+      var ctx = buildLessonCtx_();
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (myToken !== FC.reqToken) return;
+          if (!res || !res.ok || !res.cards || !res.cards.length) {
+            body.innerHTML = '<div class="gb-loading-box"><div style="font-size:30px;">⚠️</div><div style="font-weight:800;color:#b91c1c;margin-top:8px;">' + esc((res && res.message) || 'تعذر تجهيز البطاقات الآن.') + '</div></div>';
+            return;
+          }
+          try { localStorage.setItem(FC_CACHE_PREFIX + key, JSON.stringify(res.cards)); } catch (e) {}
+          FC.allCards = res.cards;
+          FC.queue = res.cards.slice();
+          FC.masteredIds = {};
+          FC.flipped = false;
+          injectFlashcardsButton_();
+          renderFlashcardStage_();
+        })
+        .withFailureHandler(function(err) {
+          if (myToken !== FC.reqToken) return;
+          body.innerHTML = '<div class="gb-loading-box"><div style="font-size:30px;">⚠️</div><div style="font-weight:800;color:#b91c1c;margin-top:8px;">خطأ في الاتصال: ' + esc(err.message) + '</div></div>';
+        })
+        .getOrGenerateLessonFlashcards(l.primaryMaterialId || '', l.lessonCode || '', l.title || '', ctx, Boolean(forceRegen));
+    };
+
+    if (!forceRegen && l.lessonCode && window.NabighMediaCdn && window.NabighMediaCdn.isEligible()) {
+      body.innerHTML =
+        '<div class="gb-loading-box">' +
+          '<div class="spinner" style="margin:0 auto 12px;"></div>' +
+          '<div style="font-weight:800;color:#1e1b4b;">⚡ جاري تحميل بطاقات الحفظ للدرس...</div>' +
+        '</div>';
+      window.NabighMediaCdn.getLesson(subId, l.lessonCode)
+        .then(function(cdnRes) {
+          if (myToken !== FC.reqToken) return;
+          var cards = cdnRes && cdnRes.data && Array.isArray(cdnRes.data.flashcards) ? cdnRes.data.flashcards : null;
+          if (cards && cards.length > 0) {
+            try { localStorage.setItem(FC_CACHE_PREFIX + key, JSON.stringify(cards)); } catch (e) {}
+            FC.allCards = cards;
+            FC.queue = cards.slice();
+            FC.masteredIds = {};
+            FC.flipped = false;
+            injectFlashcardsButton_();
+            renderFlashcardStage_();
+            return;
+          }
+          runServerFlashcards_();
+        })
+        .catch(function() {
+          runServerFlashcards_();
+        });
       return;
     }
 
-    body.innerHTML =
-      '<div class="gb-loading-box">' +
-        '<div class="spinner" style="margin:0 auto 12px;"></div>' +
-        '<div style="font-weight:800;color:#1e1b4b;">🃏 جاري استخراج بطاقات الحفظ وشفرات التذكّر الذكية...</div>' +
-        '<div style="font-size:12px;color:var(--muted);margin-top:4px;">تُحفظ تلقائياً لتفتح لك ولباقي الطلاب في أقل من ثانية وبدون نت!</div>' +
-      '</div>';
-
-    var ctx = buildLessonCtx_();
-    google.script.run
-      .withSuccessHandler(function(res) {
-        if (myToken !== FC.reqToken) return;
-        if (!res || !res.ok || !res.cards || !res.cards.length) {
-          body.innerHTML = '<div class="gb-loading-box"><div style="font-size:30px;">⚠️</div><div style="font-weight:800;color:#b91c1c;margin-top:8px;">' + esc((res && res.message) || 'تعذر تجهيز البطاقات الآن.') + '</div></div>';
-          return;
-        }
-        try { localStorage.setItem(FC_CACHE_PREFIX + key, JSON.stringify(res.cards)); } catch (e) {}
-        FC.allCards = res.cards;
-        FC.queue = res.cards.slice();
-        FC.masteredIds = {};
-        FC.flipped = false;
-        injectFlashcardsButton_();
-        renderFlashcardStage_();
-      })
-      .withFailureHandler(function(err) {
-        if (myToken !== FC.reqToken) return;
-        body.innerHTML = '<div class="gb-loading-box"><div style="font-size:30px;">⚠️</div><div style="font-weight:800;color:#b91c1c;margin-top:8px;">خطأ في الاتصال: ' + esc(err.message) + '</div></div>';
-      })
-      .getOrGenerateLessonFlashcards(l.primaryMaterialId || '', l.lessonCode || '', l.title || '', ctx, Boolean(forceRegen));
+    runServerFlashcards_();
   };
 
    
@@ -24534,28 +25285,53 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       } catch (e) {}
     }
 
-    if (window.NabighOffline && !NabighOffline.isOnline()) {
-      body.innerHTML = '<div class="gb-loading-box"><div style="font-size:34px;">📴</div><div style="font-weight:800;margin-top:8px;">خريطة هذا الدرس غير محفوظة بعد. افتحها مرة واحدة بالإنترنت لتعمل معك بعدها بدون نت!</div></div>';
+    var runServerVisualMap_ = function() {
+      if (myToken !== VMAP.reqToken) return;
+      if (window.NabighOffline && !NabighOffline.isOnline()) {
+        body.innerHTML = '<div class="gb-loading-box"><div style="font-size:34px;">📴</div><div style="font-weight:800;margin-top:8px;">خريطة هذا الدرس غير محفوظة بعد. افتحها مرة واحدة بالإنترنت لتعمل معك بعدها بدون نت!</div></div>';
+        return;
+      }
+
+      body.innerHTML = '<div class="gb-loading-box"><div class="spinner" style="margin:0 auto 12px;"></div><div style="font-weight:800;color:#1e1b4b;">🧠 جاري رسم الخريطة البصرية الذكية للدرس...</div></div>';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (myToken !== VMAP.reqToken) return;
+          if (!res || !res.ok || !res.mapData) {
+            body.innerHTML = '<div class="gb-loading-box"><div style="font-size:30px;">⚠️</div><div style="font-weight:800;color:#b91c1c;margin-top:8px;">' + esc((res && res.message) || 'تعذر رسم الخريطة الآن.') + '</div></div>';
+            return;
+          }
+          try { localStorage.setItem(VMAP_PREFIX + key, JSON.stringify(res.mapData)); } catch (e) {}
+          VMAP.data = res.mapData;
+          injectVisualMapButton_(); injectMicroCheckWidget_(); renderVisualMapStage_(res.mapData);
+        })
+        .withFailureHandler(function(err) {
+          if (myToken !== VMAP.reqToken) return;
+          body.innerHTML = '<div class="gb-loading-box"><div style="font-size:30px;">⚠️</div><div style="font-weight:800;color:#b91c1c;margin-top:8px;">خطأ: ' + esc(err.message) + '</div></div>';
+        })
+        .getOrGenerateLessonVisualMap(l.primaryMaterialId || '', l.lessonCode || '', l.title || '', getSubjectNameById_(subId), buildLessonCtx_(), Boolean(forceRegen));
+    };
+
+    if (!forceRegen && l.lessonCode && window.NabighMediaCdn && window.NabighMediaCdn.isEligible()) {
+      body.innerHTML = '<div class="gb-loading-box"><div class="spinner" style="margin:0 auto 12px;"></div><div style="font-weight:800;color:#1e1b4b;">⚡ جاري تحميل الخريطة البصرية للدرس...</div></div>';
+      window.NabighMediaCdn.getLesson(subId, l.lessonCode)
+        .then(function(cdnRes) {
+          if (myToken !== VMAP.reqToken) return;
+          var mapData = cdnRes && cdnRes.data ? cdnRes.data.visualMap : null;
+          if (mapData && Array.isArray(mapData.branches) && mapData.branches.length > 0) {
+            try { localStorage.setItem(VMAP_PREFIX + key, JSON.stringify(mapData)); } catch (e) {}
+            VMAP.data = mapData;
+            injectVisualMapButton_(); injectMicroCheckWidget_(); renderVisualMapStage_(mapData);
+            return;
+          }
+          runServerVisualMap_();
+        })
+        .catch(function() {
+          runServerVisualMap_();
+        });
       return;
     }
 
-    body.innerHTML = '<div class="gb-loading-box"><div class="spinner" style="margin:0 auto 12px;"></div><div style="font-weight:800;color:#1e1b4b;">🧠 جاري رسم الخريطة البصرية الذكية للدرس...</div></div>';
-    google.script.run
-      .withSuccessHandler(function(res) {
-        if (myToken !== VMAP.reqToken) return;
-        if (!res || !res.ok || !res.mapData) {
-          body.innerHTML = '<div class="gb-loading-box"><div style="font-size:30px;">⚠️</div><div style="font-weight:800;color:#b91c1c;margin-top:8px;">' + esc((res && res.message) || 'تعذر رسم الخريطة الآن.') + '</div></div>';
-          return;
-        }
-        try { localStorage.setItem(VMAP_PREFIX + key, JSON.stringify(res.mapData)); } catch (e) {}
-        VMAP.data = res.mapData;
-        injectVisualMapButton_(); injectMicroCheckWidget_(); renderVisualMapStage_(res.mapData);
-      })
-      .withFailureHandler(function(err) {
-        if (myToken !== VMAP.reqToken) return;
-        body.innerHTML = '<div class="gb-loading-box"><div style="font-size:30px;">⚠️</div><div style="font-weight:800;color:#b91c1c;margin-top:8px;">خطأ: ' + esc(err.message) + '</div></div>';
-      })
-      .getOrGenerateLessonVisualMap(l.primaryMaterialId || '', l.lessonCode || '', l.title || '', getSubjectNameById_(subId), buildLessonCtx_(), Boolean(forceRegen));
+    runServerVisualMap_();
   };
 
    
@@ -41207,9 +41983,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     if (!forceRegen) {
       try {
         var raw = localStorage.getItem(CACHE_PREFIX + key);
-        if (raw) {
+        if (raw !== null && raw !== '') {
           var cached = JSON.parse(raw);
-          if (Array.isArray(cached) && cached.length) {
+          if (Array.isArray(cached)) {
             REC.segments = cached;
             renderRecitationStage_();
             return;
@@ -41218,34 +41994,59 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       } catch (e) {}
     }
 
-    if (window.NabighOffline && !NabighOffline.isOnline()) {
-      REC.segments = [];
-      body.innerHTML = '<div style="text-align:center;padding:24px;"><div style="font-size:32px;">🔴</div><p style="font-weight:700;">افتح «مُحفّظ السور والأبيات» مرة واحدة بالإنترنت لهذا الدرس ليعمل معك لاحقاً بدون نت، أو أدخل النص يدوياً:</p><button type="button" class="btn btn-primary btn-sm" onclick="recOpenCustomBox()">✍️ أدخل نصاً للتسميع الآن</button></div>';
+    var runServerRecitation_ = function() {
+      if (myTok !== REC.reqToken) return;
+      if (window.NabighOffline && !NabighOffline.isOnline()) {
+        REC.segments = [];
+        body.innerHTML = '<div style="text-align:center;padding:24px;"><div style="font-size:32px;">🔴</div><p style="font-weight:700;">افتح «مُحفّظ السور والأبيات» مرة واحدة بالإنترنت لهذا الدرس ليعمل معك لاحقاً بدون نت، أو أدخل النص يدوياً:</p><button type="button" class="btn btn-primary btn-sm" onclick="recOpenCustomBox()">✍️ أدخل نصاً للتسميع الآن</button></div>';
+        return;
+      }
+
+      body.innerHTML = '<div style="text-align:center;padding:28px;"><div class="spinner" style="margin:0 auto 10px;"></div><div style="font-weight:800;color:#1e1b4b;">🎙️ جاري تجهيز مقاطع التسميع والحفظ من نص الدرس...</div></div>';
+      var fullTxt = (l.pages || []).map(function(p) { return p.text || ''; }).join('\n\n');
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (myTok !== REC.reqToken) return;
+          if (!res || !res.ok || !Array.isArray(res.segments)) {
+            REC.segments = [];
+            renderRecitationStage_();
+            if (res && res.message) showToast(res.message);
+            return;
+          }
+          try { localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(res.segments)); } catch (e) {}
+          REC.segments = res.segments;
+          renderRecitationStage_();
+          if (!res.segments.length && res.message) showToast(res.message);
+        })
+        .withFailureHandler(function(err) {
+          if (myTok !== REC.reqToken) return;
+          REC.segments = [];
+          body.innerHTML = '<div class="auth-msg err">تعذر تجهيز المقاطع: ' + esc(err.message) + '</div><div style="margin-top:10px;text-align:center;"><button type="button" class="btn btn-outline btn-sm" onclick="recOpenCustomBox()">✍️ تسميع نص مخصص</button></div>';
+        })
+        .getOrExtractRecitationSegments(l.primaryMaterialId || '', l.lessonCode || '', l.title || '', subId, fullTxt, Boolean(forceRegen), getEmail_());
+    };
+
+    if (!forceRegen && l.lessonCode && window.NabighMediaCdn && window.NabighMediaCdn.isEligible()) {
+      body.innerHTML = '<div style="text-align:center;padding:28px;"><div class="spinner" style="margin:0 auto 10px;"></div><div style="font-weight:800;color:#1e1b4b;">⚡ جاري تحميل مقاطع التسميع للدرس...</div></div>';
+      window.NabighMediaCdn.getLesson(subId, l.lessonCode)
+        .then(function(cdnRes) {
+          if (myTok !== REC.reqToken) return;
+          if (cdnRes && cdnRes.data && Array.isArray(cdnRes.data.recitation)) {
+            try { localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(cdnRes.data.recitation)); } catch (e) {}
+            REC.segments = cdnRes.data.recitation;
+            renderRecitationStage_();
+            return;
+          }
+          runServerRecitation_();
+        })
+        .catch(function() {
+          runServerRecitation_();
+        });
       return;
     }
 
-    body.innerHTML = '<div style="text-align:center;padding:28px;"><div class="spinner" style="margin:0 auto 10px;"></div><div style="font-weight:800;color:#1e1b4b;">🎙️ جاري تجهيز مقاطع التسميع والحفظ من نص الدرس...</div></div>';
-    var fullTxt = (l.pages || []).map(function(p) { return p.text || ''; }).join('\n\n');
-
-    google.script.run
-      .withSuccessHandler(function(res) {
-        if (myTok !== REC.reqToken) return;
-        if (!res || !res.ok || !Array.isArray(res.segments) || !res.segments.length) {
-          REC.segments = [];
-          renderRecitationStage_();
-          if (res && res.message) showToast(res.message);
-          return;
-        }
-        try { localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(res.segments)); } catch (e) {}
-        REC.segments = res.segments;
-        renderRecitationStage_();
-      })
-      .withFailureHandler(function(err) {
-        if (myTok !== REC.reqToken) return;
-        REC.segments = [];
-        body.innerHTML = '<div class="auth-msg err">تعذر تجهيز المقاطع: ' + esc(err.message) + '</div><div style="margin-top:10px;text-align:center;"><button type="button" class="btn btn-outline btn-sm" onclick="recOpenCustomBox()">✍️ تسميع نص مخصص</button></div>';
-      })
-      .getOrExtractRecitationSegments(l.primaryMaterialId || '', l.lessonCode || '', l.title || '', subId, fullTxt, Boolean(forceRegen), getEmail_());
+    runServerRecitation_();
   };
 
    
