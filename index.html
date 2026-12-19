@@ -22519,6 +22519,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     audioEl: null,
     blobUrl: null,
     isSavedOffline: false,
+    isGuestPreview: false,
     isArabicGrammar: false,
     grammarBoard: null,
     partCueTimings: [],
@@ -22743,34 +22744,51 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     });
   }
 
+  
   function persistCdnPodcastSnapshotSafe_(token) {
     try {
-      if (token !== POD.reqToken || !POD.lessonKey || !POD.partsMeta.length) return;
+      if (token !== POD.reqToken || !POD.lessonKey || !POD.partsMeta || !POD.partsMeta.length) return;
+      if (POD.isGuestPreview || isGuestEmailNow_(getEmail_())) return;
+      if (!POD.parts || !POD.parts[0]) return;
+
+      var hasBlob = (typeof Blob !== 'undefined');
       var total = POD.partsMeta.length;
       var ready = countReadyPodParts_();
       var isComplete = ready >= total;
       var snapKey = POD.lessonKey;
+      var firstPart = POD.parts[0];
+      var baseMime = POD.mime || ((hasBlob && firstPart instanceof Blob) ? (firstPart.type || 'audio/mpeg') : 'audio/wav');
+      var partsSnap = POD.partsMeta.map(function(_, i) { return POD.parts[i] || null; });
+      var mimesSnap = partsSnap.map(function(p, i) {
+        if (!p) return '';
+        var m = POD.partMimes && POD.partMimes[i];
+        if (m) return m;
+        return (hasBlob && p instanceof Blob) ? (p.type || 'audio/mpeg') : baseMime;
+      });
+
       var rec = {
         key: snapKey,
+        baseKey: POD.baseKey || '',
         episodeTitle: POD.episodeTitle,
         partsMeta: POD.partsMeta,
-        parts: POD.parts.slice(),
-        partMimes: (POD.partMimes || []).slice(),
+        parts: partsSnap,
+        partMimes: mimesSnap,
         partCueTimings: POD.isArabicGrammar ? (POD.partCueTimings || []).slice() : [],
-        mime: POD.mime || 'audio/mpeg',
+        mime: baseMime,
         isArabicGrammar: Boolean(POD.isArabicGrammar),
         grammarBoard: POD.grammarBoard || null,
         grammarVersion: POD.isArabicGrammar ? 'ar_grammar_v2' : '',
         isComplete: isComplete,
         savedAt: Date.now()
       };
+
       savePodcastOffline_(rec, isComplete).then(function() {
+        if (!isComplete) return;
+        OFFLINE_POD_KEYS[snapKey] = true;
         if (token !== POD.reqToken || POD.lessonKey !== snapKey) return;
-        if (isComplete) {
-          POD.isSavedOffline = true;
-          updatePodControlsUI_();
-          injectGoldenButtons_();
-        }
+        POD.isSavedOffline = true;
+        updatePodControlsUI_();
+        injectGoldenButtons_();
       }).catch(function() {
         
       });
@@ -23125,11 +23143,16 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
             if (res && res.ok && res.b64) {
               POD.parts[idx] = res.b64;
               if (!Array.isArray(POD.partMimes)) POD.partMimes = [];
-              POD.partMimes[idx] = res.mime || 'audio/wav';
+              POD.partMimes[idx] = res.mime || POD.mime || 'audio/wav';
               if (!Array.isArray(POD.partCueTimings)) POD.partCueTimings = [];
               POD.partCueTimings[idx] = res.cueTimings || null;
               if (POD.isArabicGrammar && POD.lessonKey) {
                 persistArabicCueTimingsProgressively_(POD.lessonKey, POD.partCueTimings);
+              }
+              if (res.isGuestPreview) {
+                POD.isGuestPreview = true;
+              } else {
+                persistCdnPodcastSnapshotSafe_(token);
               }
               updatePodControlsUI_();
               if (POD.pendingPlayIdx === idx) {
@@ -23459,6 +23482,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var myReqToken = ++POD.reqToken;
     POD.loadingIdx = -1;
     POD.pendingPlayIdx = -1;
+    POD.isGuestPreview = false;
 
     try {
       var a = getPodAudio_();
@@ -23509,8 +23533,10 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
           POD.parts = res.partsMeta.map(function(_, i) { return i === 0 ? res.part0B64 : null; });
           POD.partMimes = res.partsMeta.map(function(_, i) { return i === 0 ? (res.mime || 'audio/wav') : ''; });
           POD.partCueTimings = res.partsMeta.map(function(_, i) { return i === 0 ? (res.cueTimings || null) : null; });
+          POD.partMimes[0] = res.mime || 'audio/wav';
           POD.mime = res.mime || 'audio/wav';
           POD.isSavedOffline = false;
+          POD.isGuestPreview = Boolean(res.isGuestPreview);
           POD.isArabicGrammar = Boolean(isArNow && (res.isArabicGrammar || isArNow));
           POD.grammarBoard = (POD.isArabicGrammar && window.NabighArabicGrammarBoard)
             ? window.NabighArabicGrammarBoard.normalizeBoard(res.grammarBoard)
@@ -23520,6 +23546,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
               window.NabighArabicGrammarBoard.saveBoardLocal(key, POD.grammarBoard);
             }
             persistArabicCueTimingsProgressively_(key, POD.partCueTimings);
+          }
+          if (!res.isGuestPreview) {
+            persistCdnPodcastSnapshotSafe_(myReqToken);
           }
           var badgeLabel = POD.isArabicGrammar
             ? (res.cached ? '⚡ جاهز من أرشيف نابغ السحابي (قواعد + سبورة)' : '✨ حصة نحو صوتية + سبورة مرئية')
@@ -23571,6 +23600,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
             POD.partCueTimings = podMeta.partsMeta.map(function(_, i) { return i === 0 ? (part0Res.cueTimings || null) : null; });
             POD.mime = 'audio/mpeg';
             POD.isSavedOffline = false;
+            POD.isGuestPreview = false;
             POD.isArabicGrammar = Boolean(isArNow && (podMeta.isArabicGrammar || part0Res.isArabicGrammar || isArNow));
             POD.grammarBoard = (POD.isArabicGrammar && window.NabighArabicGrammarBoard)
               ? window.NabighArabicGrammarBoard.normalizeBoard(podMeta.grammarBoard)
@@ -23608,7 +23638,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
             POD.subjectId = subId;
             POD.lessonCode = l.lessonCode || '';
             POD.lessonTitle = l.title || '';
-            POD.baseKey = '';
+            POD.baseKey = saved.baseKey || '';
+            POD.isGuestPreview = false;
             POD.episodeTitle = saved.episodeTitle || l.title;
             POD.partsMeta = saved.partsMeta;
             POD.parts = saved.parts.slice();
@@ -23955,6 +23986,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     POD.partCueTimings = [];
     POD.partIdx = 0;
     POD.isSavedOffline = false;
+    POD.isGuestPreview = false;
     clearPodcastGrammarState_();
     stopPodcastAudio_();
     FEYNMAN_BUSY = false;
