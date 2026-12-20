@@ -10208,24 +10208,50 @@ window.NabighOffline = (function () {
     }
 
      
+    function isCurriculumSchemaFresh_(curr) {
+      if (!curr || !Array.isArray(curr.units)) return false;
+      const ver = Number(curr.curriculumSchemaVersion || curr.schemaVersion || 0);
+      if (ver < 3) return false;
+      for (let i = 0; i < curr.units.length; i++) {
+        const ls = curr.units[i] && curr.units[i].lessons;
+        if (Array.isArray(ls) && ls.length > 0) {
+          return Boolean(ls[0] && ls[0].contentType);
+        }
+      }
+      return true;
+    }
+
     async function loadCurriculum(subjectId) {
       STATE.currentSubjectId = subjectId;
-      if (STATE.curriculumCache[subjectId]) {
+      const isOnlineNow = (typeof navigator === 'undefined' || navigator.onLine !== false) &&
+        (!window.NabighOffline || typeof NabighOffline.isOnline !== 'function' || NabighOffline.isOnline());
+
+      if (STATE.curriculumCache[subjectId] && (isCurriculumSchemaFresh_(STATE.curriculumCache[subjectId]) || !isOnlineNow)) {
         STATE.currentCurriculum = STATE.curriculumCache[subjectId];
         renderCurriculumUnits();
         return;
       }
 
       
+      let staleOfflineFallback = null;
       if (window.NabighOffline) {
         const bundle = await NabighOffline.getSubjectBundle(subjectId);
         if (bundle && bundle.curriculum) {
-          STATE.curriculumCache[subjectId] = bundle.curriculum;
-          STATE.currentCurriculum = bundle.curriculum;
-          renderCurriculumUnits();
-          return;
+          if (isCurriculumSchemaFresh_(bundle.curriculum)) {
+            STATE.curriculumCache[subjectId] = bundle.curriculum;
+            STATE.currentCurriculum = bundle.curriculum;
+            renderCurriculumUnits();
+            return;
+          }
+          staleOfflineFallback = bundle.curriculum;
         }
-        if (!NabighOffline.isOnline()) {
+        if (!isOnlineNow) {
+          if (staleOfflineFallback) {
+            STATE.curriculumCache[subjectId] = staleOfflineFallback;
+            STATE.currentCurriculum = staleOfflineFallback;
+            renderCurriculumUnits();
+            return;
+          }
           document.getElementById('curr-units-list').innerHTML =
             `<div class="card" style="color:#92400e;">📴 هذه المادة غير محمّلة محلياً بعد. اتصل بالإنترنت واضغط (التحميل بدون نت) لحفظها على جهازك.</div>`;
           return;
@@ -10244,6 +10270,13 @@ window.NabighOffline = (function () {
         })
         .withFailureHandler(err => {
           hideLoader();
+          if (staleOfflineFallback) {
+            STATE.curriculumCache[subjectId] = staleOfflineFallback;
+            STATE.currentCurriculum = staleOfflineFallback;
+            renderCurriculumUnits();
+            showToast('تعذر التحديث من الخادم — تم فتح النسخة المخبّأة مؤقتاً.');
+            return;
+          }
           showToast('تعذر تحميل المنهج: ' + err.message);
         })
         .getSubjectCurriculum(subjectId);
@@ -10289,31 +10322,52 @@ window.NabighOffline = (function () {
         listEl.innerHTML = `<div class="card" style="color:var(--muted);">لا توجد دروس مسجلة لهذه المادة حالياً.</div>`;
         return;
       }
-      listEl.innerHTML = curr.units.map((u, uIdx) => `
+      listEl.innerHTML = curr.units.map((u, uIdx) => {
+        const realCount = (u.lessons || []).filter(x => x && x.contentType !== 'UNIT_INTRO').length;
+        return `
         <div class="unit-box">
           <div class="unit-header" onclick="toggleUnitBody(${uIdx})">
             <span style="flex:1;">📂 ${esc(u.title)}</span>
             <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
               <button type="button" class="btn btn-primary btn-sm" style="padding:3px 8px;font-size:11px;" title="امتحان شامل على هذه الوحدة" onclick="event.stopPropagation();launchUnitExamFromCurriculum(${uIdx})">📝 امتحن</button>
-              <span class="pill">${u.lessons.length}</span>
+              <span class="pill">${realCount}</span>
             </div>
           </div>
           <div id="unit-body-${uIdx}">
-            ${u.lessons.map((l, lIdx) => `
-              <div class="lesson-item" id="lesson-item-${uIdx}-${lIdx}" onclick="selectLesson(${uIdx}, ${lIdx}, true)">
+            ${u.lessons.map((l, lIdx) => {
+              const isIntro = Boolean(l && l.contentType === 'UNIT_INTRO');
+              const introTag = isIntro
+                ? (l.introKind === 'EXERCISES'
+                  ? '<span class="pill" style="font-size:10px;background:#fef3c7;color:#92400e;">📋 تقويم</span>'
+                  : '<span class="pill" style="font-size:10px;background:#e0f2fe;color:#0369a1;">🎯 أهداف</span>')
+                : '';
+              return `
+              <div class="lesson-item ${isIntro ? 'lesson-item-intro' : ''}" id="lesson-item-${uIdx}-${lIdx}" onclick="selectLesson(${uIdx}, ${lIdx}, true)">
                 <span>${esc(l.title)}</span>
                 <span style="display:flex;gap:4px;flex-shrink:0;">
-                  ${l.videos.length ? '<span title="يوجد فيديو">🎬</span>' : ''}
-                  ${l.questionCount ? `<span class="pill pill-primary" style="font-size:10px;">${l.questionCount}</span>` : ''}
+                  ${isIntro ? introTag : `
+                    ${l.videos.length ? '<span title="يوجد فيديو">🎬</span>' : ''}
+                    ${l.questionCount ? `<span class="pill pill-primary" style="font-size:10px;">${l.questionCount}</span>` : ''}
+                  `}
                 </span>
-              </div>
-            `).join('')}
+              </div>`;
+            }).join('')}
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
       
-      if (curr.units[0] && curr.units[0].lessons[0]) {
-        selectLesson(0, 0, false);
+      let firstU = 0, firstL = 0, foundReal = false;
+      for (let ui = 0; ui < curr.units.length && !foundReal; ui++) {
+        const ls = curr.units[ui].lessons || [];
+        for (let li = 0; li < ls.length; li++) {
+          if (ls[li] && ls[li].contentType !== 'UNIT_INTRO') {
+            firstU = ui; firstL = li; foundReal = true; break;
+          }
+        }
+      }
+      if (curr.units[firstU] && curr.units[firstU].lessons[firstL]) {
+        selectLesson(firstU, firstL, false);
       }
     }
     function toggleUnitBody(uIdx) {
@@ -10357,7 +10411,7 @@ window.NabighOffline = (function () {
     }
 
     function tryHydrateSummaryFromCdn_(subId, lessonObj) {
-      if (!subId || !lessonObj || hasLessonSummaryReady_(lessonObj)) return;
+      if (!subId || !lessonObj || lessonObj.contentType === 'UNIT_INTRO' || hasLessonSummaryReady_(lessonObj)) return;
       if (!window.NabighMediaCdn || !window.NabighMediaCdn.isEligible()) return;
       const targetSubId = String(subId || '').trim();
       const targetLessonCode = String(lessonObj.lessonCode || '').trim();
@@ -10388,6 +10442,11 @@ window.NabighOffline = (function () {
     }
 
     function switchLessonTab(tab) {
+      if (STATE.currentLesson && STATE.currentLesson.contentType === 'UNIT_INTRO') {
+        STATE.currentLessonTab = 'book';
+        renderLessonViewer();
+        return;
+      }
       STATE.currentLessonTab = tab;
       renderLessonViewer();
       if (tab === 'summary' && STATE.currentLesson && !hasLessonSummaryReady_(STATE.currentLesson)) {
@@ -10399,8 +10458,12 @@ window.NabighOffline = (function () {
       const l = STATE.currentLesson;
       if (!l) return;
       const viewer = document.getElementById('curr-lesson-viewer');
+      const isUnitIntro = Boolean(l.contentType === 'UNIT_INTRO');
+      if (isUnitIntro) {
+        STATE.currentLessonTab = 'book';
+      }
       const fullText = l.pages.map(p => p.text).join('\n\n');
-      const hasSummary = Boolean(l.summary && (l.summary.S_Goal || l.summary.S_Terms || l.summary.S_Final || l.summary.Lesson_Summary));
+      const hasSummary = !isUnitIntro && Boolean(l.summary && (l.summary.S_Goal || l.summary.S_Terms || l.summary.S_Final || l.summary.Lesson_Summary));
 
       let tabContent = '';
       if (STATE.currentLessonTab === 'book') {
@@ -10459,6 +10522,24 @@ window.NabighOffline = (function () {
             <div id="video-player-area" style="color:var(--muted);font-size:13px;">اضغط على أي فيديو أعلاه لتشغيله مباشرة داخل المنصة.</div>
           `;
         }
+      }
+
+      if (isUnitIntro) {
+        const introBadge = l.introKind === 'EXERCISES'
+          ? '<span class="pill" style="background:#fef3c7;color:#92400e;font-weight:800;">📋 تقويم وأسئلة الكتاب</span>'
+          : '<span class="pill" style="background:#e0f2fe;color:#0369a1;font-weight:800;">🎯 أهداف ومخرجات الوحدة</span>';
+        viewer.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+            <div>
+              <div style="margin-bottom:6px;">${introBadge}</div>
+              <h2 style="font-size:18px;font-weight:800;color:#1e1b4b;">${esc(l.title)}</h2>
+              <div style="font-size:12px;color:var(--muted);">صفحة قراءة تمهيدية • ${l.pages.length} صفحة</div>
+            </div>
+          </div>
+
+          <div>${tabContent}</div>
+        `;
+        return;
       }
 
       viewer.innerHTML = `
@@ -18860,21 +18941,46 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       .getStudentStudyProgress(em);
   }
 
+  function isUnitIntroLesson_(l) {
+    return Boolean(l && l.contentType === 'UNIT_INTRO');
+  }
+
   function countCompletedForSubject_(subjectId) {
-    var prefix = String(subjectId || '') + '::';
+    var sub = String(subjectId || '').trim();
+    var prefix = sub + '::';
+    
+    var curr = window.STATE && STATE.curriculumCache && STATE.curriculumCache[sub];
+    if (curr && Array.isArray(curr.units)) {
+      var realCount = 0;
+      curr.units.forEach(function(u) {
+        (u.lessons || []).forEach(function(l) {
+          if (isUnitIntroLesson_(l)) return;
+          var k = makeLessonKey_(sub, l.lessonCode);
+          if (SP_DATA.completed && SP_DATA.completed[k]) realCount++;
+        });
+      });
+      return realCount;
+    }
+
     var count = 0;
     Object.keys(SP_DATA.completed || {}).forEach(function(k) {
-      if (k.indexOf(prefix) === 0 && SP_DATA.completed[k]) count++;
+      if (k.indexOf(prefix) === 0 && SP_DATA.completed[k]) {
+        
+        var code = k.slice(prefix.length);
+        if (/(?:_000|_INTRO|_OBJ|_EX)$/i.test(code) || /^(?:ARB|ISL|MAT|SCI|HIS|GEO|ICT)_[1-9]00$/i.test(code)) return;
+        count++;
+      }
     });
     return count;
   }
 
-  function getFlatLessons_() {
+  function getFlatLessons_(includeIntro) {
     var list = [];
     var curr = window.STATE && STATE.currentCurriculum;
     if (!curr || !curr.units) return list;
     curr.units.forEach(function(u, uIdx) {
       (u.lessons || []).forEach(function(l, lIdx) {
+        if (!includeIntro && isUnitIntroLesson_(l)) return;
         list.push({ uIdx: uIdx, lIdx: lIdx, lesson: l, unitTitle: u.title });
       });
     });
@@ -18931,7 +19037,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       var sub = subs[idx];
       if (!sub) return;
       var total = Number(sub.lessonsCount) || 0;
-      var done = countCompletedForSubject_(sub.id);
+      var rawDone = countCompletedForSubject_(sub.id);
+      var done = total > 0 ? Math.min(rawDone, total) : 0;
       var pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
 
       var bar = card.querySelector('.sp-sub-prog');
@@ -19002,26 +19109,33 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
     (curr.units || []).forEach(function(u, uIdx) {
       var uDone = 0;
+      var uRealTotal = 0;
       var visibleInUnit = 0;
       (u.lessons || []).forEach(function(l, lIdx) {
+        var isIntro = isUnitIntroLesson_(l);
         var k = makeLessonKey_(subId, l.lessonCode);
-        var isDone = Boolean(SP_DATA.completed[k]);
-        var isBook = Boolean(SP_DATA.bookmarked[k]);
-        if (isDone) uDone++;
+        var isDone = !isIntro && Boolean(SP_DATA.completed[k]);
+        var isBook = !isIntro && Boolean(SP_DATA.bookmarked[k]);
+        if (!isIntro) {
+          uRealTotal++;
+          if (isDone) uDone++;
+        }
 
         var itemEl = document.getElementById('lesson-item-' + uIdx + '-' + lIdx);
         if (!itemEl) return;
 
         itemEl.classList.toggle('sp-lesson-done', isDone);
-        var show = (SP_FILTER === 'ALL') ||
-          (SP_FILTER === 'PENDING' && !isDone) ||
-          (SP_FILTER === 'BOOKMARKED' && isBook);
+        var show = isIntro
+          ? (SP_FILTER === 'ALL')
+          : ((SP_FILTER === 'ALL') ||
+             (SP_FILTER === 'PENDING' && !isDone) ||
+             (SP_FILTER === 'BOOKMARKED' && isBook));
         itemEl.classList.toggle('hidden', !show);
         if (show) visibleInUnit++;
 
         var oldMarks = itemEl.querySelector('.sp-item-marks');
         if (oldMarks) oldMarks.remove();
-        if (isDone || isBook) {
+        if (!isIntro && (isDone || isBook)) {
           var marks = document.createElement('span');
           marks.className = 'sp-item-marks';
           marks.innerHTML = (isDone ? '<span title="تمت مذاكرته">✅</span>' : '') +
@@ -19037,10 +19151,10 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         if (header) {
           var oldUp = header.querySelector('.sp-unit-pct');
           if (oldUp) oldUp.remove();
-          var uPct = (u.lessons && u.lessons.length) ? Math.round((uDone / u.lessons.length) * 100) : 0;
+          var uPct = uRealTotal > 0 ? Math.min(100, Math.round((uDone / uRealTotal) * 100)) : 0;
           var badge = document.createElement('span');
           badge.className = 'sp-unit-pct' + (uPct === 100 ? ' full' : '');
-          badge.textContent = uDone + '/' + (u.lessons ? u.lessons.length : 0);
+          badge.textContent = Math.min(uDone, uRealTotal) + '/' + uRealTotal;
           header.appendChild(badge);
         }
       }
@@ -19051,7 +19165,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   window.spToggleLessonComplete = function() {
     var subId = window.STATE && STATE.currentSubjectId;
     var l = window.STATE && STATE.currentLesson;
-    if (!subId || !l) return;
+    if (!subId || !l || isUnitIntroLesson_(l)) return;
     var k = makeLessonKey_(subId, l.lessonCode);
     var nextVal = !SP_DATA.completed[k];
     if (nextVal) SP_DATA.completed[k] = Date.now();
@@ -19067,7 +19181,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   window.spToggleLessonBookmark = function() {
     var subId = window.STATE && STATE.currentSubjectId;
     var l = window.STATE && STATE.currentLesson;
-    if (!subId || !l) return;
+    if (!subId || !l || isUnitIntroLesson_(l)) return;
     var k = makeLessonKey_(subId, l.lessonCode);
     var nextVal = !SP_DATA.bookmarked[k];
     if (nextVal) SP_DATA.bookmarked[k] = Date.now();
@@ -19097,7 +19211,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var viewer = document.getElementById('curr-lesson-viewer');
     var subId = window.STATE && STATE.currentSubjectId;
     var l = window.STATE && STATE.currentLesson;
-    if (!viewer || !subId || !l) return;
+    var oldFoot = document.getElementById('sp-lesson-footer');
+    if (oldFoot) oldFoot.remove();
+    if (!viewer || !subId || !l || isUnitIntroLesson_(l)) return;
 
     var k = makeLessonKey_(subId, l.lessonCode);
     var isDone = Boolean(SP_DATA.completed[k]);
@@ -19107,9 +19223,6 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var pos = flat.findIndex(function(x) { return x.uIdx === SP_CUR_U && x.lIdx === SP_CUR_L; });
     var prevItem = pos > 0 ? flat[pos - 1] : null;
     var nextItem = (pos >= 0 && pos + 1 < flat.length) ? flat[pos + 1] : null;
-
-    var oldFoot = document.getElementById('sp-lesson-footer');
-    if (oldFoot) oldFoot.remove();
 
     var foot = document.createElement('div');
     foot.id = 'sp-lesson-footer';
@@ -19185,7 +19298,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         var subId = window.STATE && STATE.currentSubjectId;
         var u = curr && curr.units && curr.units[uIdx];
         var l = u && u.lessons && u.lessons[lIdx];
-        if (userClicked && subId && l) {
+        if (userClicked && subId && l && !isUnitIntroLesson_(l)) {
           SP_DATA.lastLesson = {
             subjectId: subId,
             subjectName: (curr.meta && curr.meta.name) || subId,
@@ -19600,13 +19713,13 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   function injectReaderToolbar_() {
     var viewer = document.getElementById('curr-lesson-viewer');
     var l = window.STATE && STATE.currentLesson;
+    var oldBar = document.getElementById('sr2-reader-bar');
+    if (oldBar) oldBar.remove();
     if (!viewer || !l) return;
 
     var tab = (window.STATE && STATE.currentLessonTab) || 'book';
     applyReaderAppearance_();
-
-    var oldBar = document.getElementById('sr2-reader-bar');
-    if (oldBar) oldBar.remove();
+    if (l.contentType === 'UNIT_INTRO') return;
     if (tab === 'videos') return;
 
     var hasSummary = Boolean(l.summary && (l.summary.S_Goal || l.summary.S_Terms || l.summary.S_Final || l.summary.Lesson_Summary));
@@ -19961,7 +20074,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   function injectMasteryPathAndTutorBtn_() {
     var viewer = document.getElementById('curr-lesson-viewer');
     var l = window.STATE && STATE.currentLesson;
-    if (!viewer || !l) return;
+    var oldBar = document.getElementById('lt-mastery-wrap');
+    if (oldBar) oldBar.remove();
+    if (!viewer || !l || l.contentType === 'UNIT_INTRO') return;
 
     var tab = (window.STATE && STATE.currentLessonTab) || 'book';
     if (tab === 'book' || tab === 'videos') markLessonStep_('s1');
@@ -19970,9 +20085,6 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var key = getCurrentLessonKey_();
     var st = getLessonSteps_(key);
     var doneCount = (st.s1 ? 1 : 0) + (st.s2 ? 1 : 0) + (st.s3 ? 1 : 0);
-
-    var oldBar = document.getElementById('lt-mastery-wrap');
-    if (oldBar) oldBar.remove();
 
     var wrap = document.createElement('div');
     wrap.id = 'lt-mastery-wrap';
@@ -22826,16 +22938,15 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   function injectGoldenButtons_() {
     var viewer = document.getElementById('curr-lesson-viewer');
     var l = window.STATE && STATE.currentLesson;
-    if (!viewer || !l) return;
+    var oldRow = document.getElementById('gb-golden-strip');
+    if (oldRow) oldRow.remove();
+    if (!viewer || !l || l.contentType === 'UNIT_INTRO') return;
 
     var key = getCurrentLessonKey_();
     var podKey = getCurrentPodStorageKey_();
     var crown = MASTERED_MAP[key];
     var isPodOffline = Boolean(OFFLINE_POD_KEYS[podKey]);
     var isArNow = isArabicPodNow_();
-
-    var oldRow = document.getElementById('gb-golden-strip');
-    if (oldRow) oldRow.remove();
 
     var strip = document.createElement('div');
     strip.id = 'gb-golden-strip';
@@ -22889,6 +23000,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         if (!itemEl) return;
         var oldC = itemEl.querySelector('.gb-list-crown');
         if (oldC) oldC.remove();
+        if (l && l.contentType === 'UNIT_INTRO') return;
 
         var key = makeLessonKey_(subId, l.lessonCode);
         var crown = MASTERED_MAP[key];
@@ -24410,10 +24522,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   function injectLivingBookBar_() {
     var viewer = document.getElementById('curr-lesson-viewer');
     var l = window.STATE && STATE.currentLesson;
-    if (!viewer || !l) return;
-
     var oldBar = document.getElementById('ib-living-bar');
     if (oldBar) oldBar.remove();
+    if (!viewer || !l || l.contentType === 'UNIT_INTRO') return;
 
     var tab = (window.STATE && STATE.currentLessonTab) || 'book';
     if (tab !== 'book' || !l.pages || !l.pages.length) return;
@@ -24489,6 +24600,10 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
   function checkTextSelectionInBook_() {
     if (CLOZE_ON) return;
+    if (window.STATE && STATE.currentLesson && STATE.currentLesson.contentType === 'UNIT_INTRO') {
+      hideSelectionBar_();
+      return;
+    }
     var tab = (window.STATE && STATE.currentLessonTab) || 'book';
     if (tab !== 'book') return;
 
@@ -24658,10 +24773,10 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
   function renderLessonNotesBox_() {
     var viewer = document.getElementById('curr-lesson-viewer');
-    if (!viewer) return;
-
+    var l = window.STATE && STATE.currentLesson;
     var oldBox = document.getElementById('ib-notes-box');
     if (oldBox) oldBox.remove();
+    if (!viewer || !l || l.contentType === 'UNIT_INTRO') return;
 
     var tab = (window.STATE && STATE.currentLessonTab) || 'book';
     if (tab !== 'book') return;
@@ -24697,10 +24812,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   function injectFlashcardsButton_() {
     var viewer = document.getElementById('curr-lesson-viewer');
     var l = window.STATE && STATE.currentLesson;
-    if (!viewer || !l) return;
-
     var oldBtn = document.getElementById('ib-flash-trigger-wrap');
     if (oldBtn) oldBtn.remove();
+    if (!viewer || !l || l.contentType === 'UNIT_INTRO') return;
 
     var key = getCurrentLessonKey_();
     var cachedCards = null;
@@ -25125,9 +25239,9 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   function injectVisualMapButton_() {
     var viewer = document.getElementById('curr-lesson-viewer');
     var l = window.STATE && STATE.currentLesson;
-    if (!viewer || !l) return;
     var oldWrap = document.getElementById('vb-vmap-trigger-wrap');
     if (oldWrap) oldWrap.remove();
+    if (!viewer || !l || l.contentType === 'UNIT_INTRO') return;
 
     var key = getCurrentLessonKey_(), cachedMap = null;
     try { var raw = localStorage.getItem(VMAP_PREFIX + key); if (raw) cachedMap = JSON.parse(raw); } catch (e) {}
@@ -25413,9 +25527,10 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
   function injectMicroCheckWidget_() {
     var viewer = document.getElementById('curr-lesson-viewer');
-    if (!viewer) return;
+    var l = window.STATE && STATE.currentLesson;
     var oldMc = document.getElementById('vb-micro-box');
     if (oldMc) oldMc.remove();
+    if (!viewer || !l || l.contentType === 'UNIT_INTRO') return;
     if (((window.STATE && STATE.currentLessonTab) || 'book') !== 'book') return;
 
     var item = buildMicroCheckItem_(getCurrentLessonKey_());
@@ -26078,7 +26193,74 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   try { hookFocusNotebookLogout_(); } catch (e) {}
   window.addEventListener('load', hookFocusNotebookLogout_);
 })();
-</script>  <script>
+</script>  <style>
+   
+  .adv-station.adv-intro-station {
+    background: #f8fafc;
+    border-style: dashed;
+    border-color: #94a3b8;
+  }
+  .adv-station.adv-intro-station .adv-medallion {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    font-size: 16px;
+  }
+  .adv-station.adv-intro-station.adv-intro-ex .adv-medallion {
+    background: #fef3c7 !important;
+    color: #92400e !important;
+  }
+  .adv-nb.intro-obj {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+  }
+  .adv-nb.intro-ex {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+  #curr-lesson-viewer.adv-unit-intro-mode .adv-orig-header,
+  #curr-lesson-viewer.adv-unit-intro-mode .tabs,
+  #curr-lesson-viewer.adv-unit-intro-mode #sr2-reader-bar,
+  #curr-lesson-viewer.adv-unit-intro-mode #sp-lesson-footer {
+    display: none !important;
+  }
+  #curr-lesson-viewer.adv-unit-intro-mode .page-sheet {
+    display: block !important;
+  }
+  .adv-intro-banner {
+    background: linear-gradient(135deg, #f0f9ff 0%, #eef2ff 100%);
+    border: 1.5px solid #bae6fd;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 10px 0 12px;
+    color: #1e293b;
+  }
+  .adv-intro-banner.ex {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #fde68a;
+  }
+  .adv-intro-banner-tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #0284c7;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+  .adv-intro-banner.ex .adv-intro-banner-tag {
+    background: #b45309;
+  }
+  .adv-intro-banner p {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.65;
+  }
+</style>
+<script>
 
 
 (function initNabighAdventurePath_() {
@@ -26120,16 +26302,48 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     );
   }
 
-  function isLessonLockedForGuest_(curr, uIdx, lIdx) {
-    if (!isGuestMode_() || !curr || !Array.isArray(curr.units)) return false;
-    var limit = Number(window.GM_FREE_LESSONS_PER_SUBJECT) || 2;
+  function isUnitIntroItem_(l) {
+    return Boolean(l && l.contentType === 'UNIT_INTRO');
+  }
+
+  function countRealLessonsBefore_(curr, uIdx, lIdx) {
+    if (!curr || !Array.isArray(curr.units)) return 0;
     var count = 0;
     for (var u = 0; u < curr.units.length; u++) {
       var lessons = curr.units[u].lessons || [];
-      if (u === uIdx) return (count + lIdx) >= limit;
-      count += lessons.length;
+      for (var l = 0; l < lessons.length; l++) {
+        if (u === uIdx && l === lIdx) return count;
+        if (!isUnitIntroItem_(lessons[l])) count++;
+      }
     }
-    return false;
+    return count;
+  }
+
+  function isLessonLockedForGuest_(curr, uIdx, lIdx) {
+    if (!isGuestMode_() || !curr || !Array.isArray(curr.units)) return false;
+    var limit = Number(window.GM_FREE_LESSONS_PER_SUBJECT) || 2;
+    return countRealLessonsBefore_(curr, uIdx, lIdx) >= limit;
+  }
+
+  function findNextRealLessonInUnit_(curr, uIdx, afterLIdx) {
+    var u = curr && curr.units && curr.units[uIdx];
+    if (!u || !Array.isArray(u.lessons)) return null;
+    var realSeenBefore = 0;
+    for (var i = 0; i < u.lessons.length; i++) {
+      var item = u.lessons[i];
+      if (!isUnitIntroItem_(item)) {
+        if (i > afterLIdx) {
+          return {
+            uIdx: uIdx,
+            lIdx: i,
+            isFirstRealInUnit: realSeenBefore === 0,
+            title: cleanFriendlyTitle_(item.title, item.lessonCode)
+          };
+        }
+        realSeenBefore++;
+      }
+    }
+    return null;
   }
 
   function makeKey_(subId, code) {
@@ -26374,6 +26588,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
     (curr.units || []).forEach(function(u, uIdx) {
       (u.lessons || []).forEach(function(l, lIdx) {
+        if (isUnitIntroItem_(l)) return;
         totalLessons++;
         var k = makeKey_(subId, l.lessonCode);
         var isDone = Boolean(prog.completed[k]);
@@ -26386,6 +26601,17 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       });
     });
 
+    if (!nextTarget && curr.units) {
+      for (var fu = 0; fu < curr.units.length && !nextTarget; fu++) {
+        var fls = curr.units[fu].lessons || [];
+        for (var fli = 0; fli < fls.length; fli++) {
+          if (!isUnitIntroItem_(fls[fli])) {
+            nextTarget = { uIdx: fu, lIdx: fli, title: cleanFriendlyTitle_(fls[fli].title, fls[fli].lessonCode) };
+            break;
+          }
+        }
+      }
+    }
     if (!nextTarget && curr.units && curr.units[0] && curr.units[0].lessons && curr.units[0].lessons[0]) {
       var fl = curr.units[0].lessons[0];
       nextTarget = { uIdx: 0, lIdx: 0, title: cleanFriendlyTitle_(fl.title, fl.lessonCode) };
@@ -26435,23 +26661,31 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     var shownAny = false;
     var guestActive = isGuestMode_();
     var guestFreeLimit = Number(window.GM_FREE_LESSONS_PER_SUBJECT) || 2;
-    var globalLessonIdx = 0;
+    var realLessonsBeforeGlobal = 0;
 
     (curr.units || []).forEach(function(u, uIdx) {
       var th = UNIT_THEMES[uIdx % UNIT_THEMES.length];
       var uDone = 0;
+      var uRealTotal = 0;
+      var realNumInUnit = 0;
       var nodesHtml = '';
 
       (u.lessons || []).forEach(function(l, lIdx) {
-        var myGlobalIdx = globalLessonIdx++;
-        var isGuestLocked = guestActive && myGlobalIdx >= guestFreeLimit;
+        var isIntro = isUnitIntroItem_(l);
+        var isGuestLocked = guestActive && realLessonsBeforeGlobal >= guestFreeLimit;
+        if (!isIntro) {
+          realLessonsBeforeGlobal++;
+          uRealTotal++;
+          realNumInUnit++;
+        }
+
         var k = makeKey_(subId, l.lessonCode);
-        var isDone = Boolean(prog.completed[k]);
-        var crown = crowns[k];
-        var isBook = Boolean(prog.bookmarked[k]);
+        var isDone = !isIntro && Boolean(prog.completed[k]);
+        var crown = !isIntro ? crowns[k] : null;
+        var isBook = !isIntro && Boolean(prog.bookmarked[k]);
         if (isDone) uDone++;
 
-        if (MAP_FILTER === 'PENDING' && isDone) return;
+        if (MAP_FILTER === 'PENDING' && (isDone || isIntro)) return;
         if (MAP_FILTER === 'BOOKMARKED' && !isBook) return;
 
         var friendlyTitle = cleanFriendlyTitle_(l.title, l.lessonCode);
@@ -26461,18 +26695,42 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         }
 
         shownAny = true;
-        var isNext = !isGuestLocked && Boolean(nextTarget && nextTarget.uIdx === uIdx && nextTarget.lIdx === lIdx);
-        var stateCls = isGuestLocked ? 'upcoming gm-locked-lesson' : (crown ? 'crowned' : (isDone ? 'done' : (isNext ? 'current' : 'upcoming')));
-        var staggerCls = (lIdx % 4 === 1) ? 'shift-r' : ((lIdx % 4 === 3) ? 'shift-l' : 'shift-c');
-        var icon = isGuestLocked ? '🔒' : (crown ? '👑' : (isDone ? '✓' : (isNext ? '▶' : String(lIdx + 1))));
+        var isNext = !isIntro && !isGuestLocked && Boolean(nextTarget && nextTarget.uIdx === uIdx && nextTarget.lIdx === lIdx);
+        var introExCls = (isIntro && l.introKind === 'EXERCISES') ? ' adv-intro-ex' : '';
+        var stateCls = isGuestLocked
+          ? ('upcoming gm-locked-lesson' + (isIntro ? ' adv-intro-station' + introExCls : ''))
+          : (isIntro
+            ? ('upcoming adv-intro-station' + introExCls)
+            : (crown ? 'crowned' : (isDone ? 'done' : (isNext ? 'current' : 'upcoming'))));
+        var staggerCls = isIntro ? 'shift-c' : ((lIdx % 4 === 1) ? 'shift-r' : ((lIdx % 4 === 3) ? 'shift-l' : 'shift-c'));
+        var icon = isGuestLocked
+          ? '🔒'
+          : (isIntro
+            ? (l.introKind === 'EXERCISES' ? '📋' : '🎯')
+            : (crown ? '👑' : (isDone ? '✓' : (isNext ? '▶' : String(realNumInUnit)))));
 
         var badges = '';
-        if (guestActive) {
-          badges += isGuestLocked ? '<span class="gm-lock-pill">🔒 للمشتركين</span>' : '<span class="gm-free-pill">مجاني 🎁</span>';
+        if (isIntro) {
+          badges += l.introKind === 'EXERCISES'
+            ? '<span class="adv-nb intro-ex">📋 تقويم الكتاب</span>'
+            : '<span class="adv-nb intro-obj">🎯 أهداف الوحدة</span>';
+          if (guestActive) {
+            badges += isGuestLocked
+              ? '<span class="gm-lock-pill">🔒 للمشتركين</span>'
+              : '<span class="gm-free-pill" style="background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;">' + (l.introKind === 'EXERCISES' ? '📋 تقويم' : '🎯 تمهيد') + '</span>';
+          }
+        } else {
+          if (guestActive) {
+            badges += isGuestLocked ? '<span class="gm-lock-pill">🔒 للمشتركين</span>' : '<span class="gm-free-pill">مجاني 🎁</span>';
+          }
+          if (crown && !isGuestLocked) badges += '<span class="adv-nb gold">👑 ' + crown.score + '%</span>';
+          if (l.videos && l.videos.length) badges += '<span class="adv-nb">🎬 فيديو</span>';
+          if (isBook && !isGuestLocked) badges += '<span class="adv-nb warn">🔖 مراجعة</span>';
         }
-        if (crown && !isGuestLocked) badges += '<span class="adv-nb gold">👑 ' + crown.score + '%</span>';
-        if (l.videos && l.videos.length) badges += '<span class="adv-nb">🎬 فيديو</span>';
-        if (isBook && !isGuestLocked) badges += '<span class="adv-nb warn">🔖 مراجعة</span>';
+
+        var subHint = isIntro
+          ? (l.introKind === 'EXERCISES' ? 'أسئلة تقويم ومناقشة الكتاب للقراءة' : 'اطّلع على أهداف الوحدة قبل بدء الدروس')
+          : (isDone ? 'تم إتمام المحطة' : 'اضغط لبدء رحلة الدرس (4 خطوات)');
 
         nodesHtml +=
           '<div class="adv-node-row ' + staggerCls + '">' +
@@ -26481,7 +26739,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
               '<span class="adv-medallion">' + icon + '</span>' +
               '<span class="adv-st-info">' +
                 '<strong class="adv-st-title">' + esc(friendlyTitle) + '</strong>' +
-                (badges ? '<span class="adv-st-badges">' + badges + '</span>' : '<span class="adv-st-sub">' + (isDone ? 'تم إتمام المحطة' : 'اضغط لبدء رحلة الدرس (4 خطوات)') + '</span>') +
+                (badges ? '<span class="adv-st-badges">' + badges + '</span>' : '<span class="adv-st-sub">' + subHint + '</span>') +
               '</span>' +
             '</button>' +
           '</div>';
@@ -26493,7 +26751,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         '<div class="adv-chapter">' +
           '<div class="adv-ch-head" style="background:' + th.bg + ';">' +
             '<div class="adv-ch-meta">' +
-              '<span class="adv-ch-num">الفصل ' + (uIdx + 1) + ' • ' + uDone + '/' + (u.lessons ? u.lessons.length : 0) + '</span>' +
+              '<span class="adv-ch-num">الفصل ' + (uIdx + 1) + ' • ' + uDone + '/' + uRealTotal + '</span>' +
               '<h3 class="adv-ch-title">' + esc(u.title) + '</h3>' +
             '</div>' +
             '<button type="button" class="adv-ch-exam" onclick="advRunUnitExam(' + uIdx + ')">📝 امتحان الفصل</button>' +
@@ -26776,6 +27034,63 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
     tagOriginalViewerChrome_(viewer);
 
+    var isUnitIntro = isUnitIntroItem_(l);
+    var topWrap = document.getElementById('adv-wiz-top');
+    if (!topWrap) {
+      topWrap = document.createElement('div');
+      topWrap.id = 'adv-wiz-top';
+      viewer.insertBefore(topWrap, viewer.firstChild);
+    }
+
+    if (isUnitIntro) {
+      viewer.classList.add('adv-wizard-active', 'adv-unit-intro-mode');
+      viewer.classList.remove('adv-step-1', 'adv-step-2', 'adv-step-3', 'adv-step-4', 'adv-step2-cloze-open', 'adv-step3-cloze-open', 'adv-show-reader-prefs');
+
+      var isEx = l.introKind === 'EXERCISES';
+      var introTitle = cleanFriendlyTitle_(l.title, l.lessonCode);
+      var currObj = window.STATE && STATE.currentCurriculum;
+      var unitTitleTxt = (currObj && currObj.units && currObj.units[CUR_U] && currObj.units[CUR_U].title) || '';
+
+      topWrap.innerHTML =
+        '<div class="adv-wiz-bar">' +
+          '<button type="button" class="adv-back-btn" onclick="advBackToMap()">← الخريطة</button>' +
+          '<div class="adv-wiz-prog">' +
+            '<div class="adv-wiz-title">' + esc(introTitle) + '</div>' +
+            (unitTitleTxt ? '<div style="font-size:11.5px;color:#64748b;margin-top:2px;">' + esc(unitTitleTxt) + '</div>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="adv-intro-banner ' + (isEx ? 'ex' : '') + '">' +
+          '<span class="adv-intro-banner-tag">' + (isEx ? '📋 تقويم وأسئلة الكتاب' : '🎯 أهداف الوحدة') + '</span>' +
+          '<p>' + (isEx
+            ? 'هذه صفحة قراءة لأسئلة التقويم والمناقشة الواردة في الكتاب المدرسي لمراجعة الوحدة.'
+            : 'تعرّف سريعاً على ما ستتعلّمه في هذه الوحدة قبل الانتقال لبدء الدرس الأول.') + '</p>' +
+        '</div>';
+
+      var oldFootIntro = document.getElementById('adv-wiz-foot');
+      if (oldFootIntro) oldFootIntro.remove();
+      var footIntro = document.createElement('div');
+      footIntro.id = 'adv-wiz-foot';
+      footIntro.className = 'adv-wiz-foot';
+
+      if (isEx) {
+        footIntro.innerHTML =
+          '<button type="button" class="adv-next-cta" style="width:100%;" onclick="advBackToMap()">← العودة لخريطة المادة</button>';
+      } else {
+        var nextReal = findNextRealLessonInUnit_(currObj, CUR_U, CUR_L);
+        if (nextReal) {
+          var goLabel = nextReal.isFirstRealInUnit ? '🚀 ابدأ الدرس الأول ←' : 'الانتقال للدرس التالي ←';
+          footIntro.innerHTML =
+            '<button type="button" class="adv-next-cta" style="width:100%;" onclick="advOpenStation(' + nextReal.uIdx + ',' + nextReal.lIdx + ')">' + goLabel + '</button>';
+        } else {
+          footIntro.innerHTML =
+            '<button type="button" class="adv-next-cta" style="width:100%;" onclick="advBackToMap()">← العودة لخريطة المادة</button>';
+        }
+      }
+      viewer.appendChild(footIntro);
+      return;
+    }
+
+    viewer.classList.remove('adv-unit-intro-mode');
     viewer.classList.add('adv-wizard-active');
     viewer.classList.remove('adv-step-1', 'adv-step-2', 'adv-step-3', 'adv-step-4', 'adv-step3-cloze-open');
     viewer.classList.add('adv-step-' + WIZ_STEP);
@@ -26784,13 +27099,6 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
     var key = makeKey_(subId, l.lessonCode);
     markJourneyStep_(key, WIZ_STEP);
-
-    var topWrap = document.getElementById('adv-wiz-top');
-    if (!topWrap) {
-      topWrap = document.createElement('div');
-      topWrap.id = 'adv-wiz-top';
-      viewer.insertBefore(topWrap, viewer.firstChild);
-    }
 
     var stepLabels = [
       { n: 1, lbl: '1. الشرح' },
@@ -26901,7 +27209,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
         ensureAdventureHosts_();
         if (MODE === 'WIZARD') {
           var l = window.STATE && STATE.currentLesson;
-          var hasVids = Boolean(l && l.videos && l.videos.length);
+          var hasVids = Boolean(l && !isUnitIntroItem_(l) && l.videos && l.videos.length);
           if (userClicked && hasVids && STATE.currentLessonTab !== 'videos' && typeof window.switchLessonTab === 'function') {
             window.switchLessonTab('videos');
           } else {
@@ -27018,7 +27326,14 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       if (viewer) {
         if (wizHost && viewer.parentNode !== wizHost) wizHost.appendChild(viewer);
         viewer.classList.remove('hidden');
-        viewer.classList.add('adv-wizard-active', 'adv-step-' + WIZ_STEP);
+        var curLVis = window.STATE && STATE.currentLesson;
+        if (isUnitIntroItem_(curLVis)) {
+          viewer.classList.add('adv-wizard-active', 'adv-unit-intro-mode');
+          viewer.classList.remove('adv-step-1', 'adv-step-2', 'adv-step-3', 'adv-step-4');
+        } else {
+          viewer.classList.remove('adv-unit-intro-mode');
+          viewer.classList.add('adv-wizard-active', 'adv-step-' + WIZ_STEP);
+        }
         viewer.style.display = '';
         viewer.style.visibility = '';
         viewer.style.opacity = '';
@@ -42083,6 +42398,14 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 
    
   function injectRecitationButtons_() {
+    var curL = window.STATE && STATE.currentLesson;
+    if (curL && curL.contentType === 'UNIT_INTRO') {
+      ['rec-wiz-btn', 'rec-wiz-card-btn', 'rec-living-btn'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.remove();
+      });
+      return;
+    }
     var top = document.getElementById('adv-wiz-top');
     if (top) {
       var row = top.querySelector('.adv-choice-row');
@@ -46598,7 +46921,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   window.GM_FREE_LESSONS_PER_SUBJECT = FREE_LESSONS_PER_SUBJECT;
   window.gmIsLessonLockedForGuest = function(uIdx, lIdx) {
     if (!isGuest_() || !window.STATE || !STATE.currentCurriculum) return false;
-    return getGlobalLessonIndex_(STATE.currentCurriculum, Number(uIdx) || 0, Number(lIdx) || 0) >= FREE_LESSONS_PER_SUBJECT;
+    return getGuestLessonAccess_(STATE.currentCurriculum, Number(uIdx) || 0, Number(lIdx) || 0).locked;
   };
 
   function escH_(s) {
@@ -46854,38 +47177,68 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   };
 
    
-  function getGlobalLessonIndex_(curr, uIdx, lIdx) {
-    if (!curr || !Array.isArray(curr.units)) return 0;
-    var count = 0;
+  function getGuestLessonAccess_(curr, uIdx, lIdx) {
+    if (!curr || !Array.isArray(curr.units)) {
+      return { realLessonsBefore: 0, isIntro: false, introKind: '', locked: false };
+    }
+    var realBefore = 0;
     for (var u = 0; u < curr.units.length; u++) {
       var lessons = curr.units[u].lessons || [];
-      if (u === uIdx) return count + lIdx;
-      count += lessons.length;
+      for (var l = 0; l < lessons.length; l++) {
+        var item = lessons[l];
+        var isIntro = Boolean(item && item.contentType === 'UNIT_INTRO');
+        if (u === uIdx && l === lIdx) {
+          return {
+            realLessonsBefore: realBefore,
+            isIntro: isIntro,
+            introKind: (item && item.introKind) || '',
+            locked: realBefore >= FREE_LESSONS_PER_SUBJECT
+          };
+        }
+        if (!isIntro) realBefore++;
+      }
     }
-    return count;
+    return { realLessonsBefore: realBefore, isIntro: false, introKind: '', locked: realBefore >= FREE_LESSONS_PER_SUBJECT };
+  }
+
+  function getGlobalLessonIndex_(curr, uIdx, lIdx) {
+    return getGuestLessonAccess_(curr, uIdx, lIdx).realLessonsBefore;
   }
 
   function decorateGuestCurriculumDOM_() {
     if (!isGuest_() || !window.STATE || !STATE.currentCurriculum) return;
     var curr = STATE.currentCurriculum;
     var units = curr.units || [];
-    var idxGlobal = 0;
+    var realBefore = 0;
 
     for (var u = 0; u < units.length; u++) {
       var lessons = units[u].lessons || [];
       for (var l = 0; l < lessons.length; l++) {
+        var item = lessons[l];
+        var isIntro = Boolean(item && item.contentType === 'UNIT_INTRO');
+        var isFree = realBefore < FREE_LESSONS_PER_SUBJECT;
         var el = document.getElementById('lesson-item-' + u + '-' + l);
         if (el) {
-          var isFree = idxGlobal < FREE_LESSONS_PER_SUBJECT;
           el.classList.toggle('gm-locked-lesson', !isFree);
           var oldTag = el.querySelector('.gm-lock-pill, .gm-free-pill');
           if (oldTag) oldTag.remove();
           var tag = document.createElement('span');
-          tag.className = isFree ? 'gm-free-pill' : 'gm-lock-pill';
-          tag.textContent = isFree ? 'مجاني 🎁' : '🔒 للمشتركين';
+          if (!isFree) {
+            tag.className = 'gm-lock-pill';
+            tag.textContent = '🔒 للمشتركين';
+          } else if (isIntro) {
+            tag.className = 'gm-free-pill';
+            tag.style.background = '#e0f2fe';
+            tag.style.color = '#0369a1';
+            tag.style.borderColor = '#7dd3fc';
+            tag.textContent = item.introKind === 'EXERCISES' ? '📋 تقويم' : '🎯 تمهيد';
+          } else {
+            tag.className = 'gm-free-pill';
+            tag.textContent = 'مجاني 🎁';
+          }
           el.appendChild(tag);
         }
-        idxGlobal++;
+        if (!isIntro) realBefore++;
       }
     }
   }
@@ -47201,8 +47554,8 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       var origSelectLesson = window.selectLesson;
       window.selectLesson = function(uIdx, lIdx, userClicked) {
         if (isGuest_() && window.STATE && STATE.currentCurriculum) {
-          var gIdx = getGlobalLessonIndex_(STATE.currentCurriculum, uIdx, lIdx);
-          if (gIdx >= FREE_LESSONS_PER_SUBJECT) {
+          var acc = getGuestLessonAccess_(STATE.currentCurriculum, uIdx, lIdx);
+          if (acc.locked) {
             var uObj = STATE.currentCurriculum.units && STATE.currentCurriculum.units[uIdx];
             var lObj = uObj && uObj.lessons && uObj.lessons[lIdx];
             var lTitle = (lObj && lObj.title) || 'هذا الدرس';
