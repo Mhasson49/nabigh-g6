@@ -6896,10 +6896,10 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="copyText(document.getElementById('pay-account-text').textContent)">📋 نسخ</button>
         </div>
 
-        <div style="font-size:12.5px;font-weight:800;color:#1e1b4b;margin:10px 0 6px;">③ ارفع صورة الإشعار وأكمل بيانات الدخول الفوري:</div>
+        <div style="font-size:12.5px;font-weight:800;color:#1e1b4b;margin:10px 0 6px;">③ ارفع صورة الإشعار (إلزامية) وأكمل بيانات الدخول:</div>
         <div class="input-group" style="margin-bottom:10px;">
-          <label>📸 صورة إشعار التحويل (يقرأها الذكاء الاصطناعي تلقائياً لتسريع التفعيل الفوري)</label>
-          <input type="file" id="pay-receipt-file" accept="image/*" class="input-ctrl" style="padding:8px;">
+          <label>📸 صورة إشعار التحويل البنكي (إلزامية *) — يقرأها الذكاء الاصطناعي تلقائياً</label>
+          <input type="file" id="pay-receipt-file" accept="image/*" required class="input-ctrl" style="padding:8px;">
           <div id="pay-ai-verify-box" class="hidden"></div>
         </div>
 
@@ -6914,8 +6914,8 @@
             </select>
           </div>
           <div class="input-group" style="margin-bottom:0;">
-            <label>رقم العملية / الإشعار (يُملأ تلقائياً من الصورة)</label>
-            <input type="text" id="pay-tx-ref" class="input-ctrl" placeholder="رقم المرجع في الإشعار" dir="ltr" style="text-align:right;">
+            <label>رقم العملية / المرجع (اختياري — أرقام فقط)</label>
+            <input type="text" id="pay-tx-ref" inputmode="numeric" class="input-ctrl" placeholder="أرقام فقط (6–20 رقماً) أو اتركه ليُملأ من الصورة" dir="ltr" style="text-align:right;">
           </div>
         </div>
 
@@ -8215,14 +8215,131 @@ window.NabighOffline = (function () {
   }
 
    
+  const HWM_LS_KEY = 'nabigh_hwm_ts_v1';
+  const HWM_IDB_KEY = 'hwm_ts_v1';
+  const SRV_AUTH_LS_PREFIX = 'nabigh_srv_auth_ts_v1_';
+  const SRV_AUTH_IDB_PREFIX = 'srv_auth_';
+  const CLOCK_SKEW_TOLERANCE_MS = 5 * 60 * 1000;
+  let hwmMemTs = 0;
+  const srvAuthMemMap = {};
+  let lastGuardAlertTs = 0;
+
   function isOnline() {
     return navigator.onLine !== false;
+  }
+
+  function readHwmLocal_() {
+    let val = hwmMemTs;
+    try {
+      const raw = Number(localStorage.getItem(HWM_LS_KEY) || 0);
+      if (isFinite(raw) && raw > val) val = raw;
+    } catch (e) {}
+    if (val > hwmMemTs) hwmMemTs = val;
+    return val;
+  }
+
+  function writeHwmDual_(ts) {
+    const n = Number(ts) || 0;
+    if (!isFinite(n) || n < 1700000000000) return hwmMemTs;
+    const prev = readHwmLocal_();
+    if (n <= prev) return prev;
+    hwmMemTs = n;
+    try { localStorage.setItem(HWM_LS_KEY, String(n)); } catch (e) {}
+    try { dbPut(STORES.META, { key: HWM_IDB_KEY, value: n, updatedAt: n }); } catch (e) {}
+    return n;
+  }
+
+  function readSrvAuthLocal_(email) {
+    const clean = String(email || '').trim().toLowerCase();
+    if (!clean) return 0;
+    let val = Number(srvAuthMemMap[clean] || 0);
+    try {
+      const raw = Number(localStorage.getItem(SRV_AUTH_LS_PREFIX + clean) || 0);
+      if (isFinite(raw) && raw > val) val = raw;
+    } catch (e) {}
+    if (val > 0) srvAuthMemMap[clean] = val;
+    return val;
+  }
+
+  function writeSrvAuthDual_(email, ts) {
+    const clean = String(email || '').trim().toLowerCase();
+    const n = Number(ts) || 0;
+    if (!clean || isGuestEmail_(clean) || !isFinite(n) || n < 1700000000000) return;
+    const prev = readSrvAuthLocal_(clean);
+    const next = Math.max(prev, n);
+    srvAuthMemMap[clean] = next;
+    try { localStorage.setItem(SRV_AUTH_LS_PREFIX + clean, String(next)); } catch (e) {}
+    try { dbPut(STORES.META, { key: SRV_AUTH_IDB_PREFIX + clean, value: next, updatedAt: next }); } catch (e) {}
+  }
+
+  function recordServerTime(serverNowMs, email, markAuth) {
+    const ts = Number(serverNowMs) || 0;
+    if (isFinite(ts) && ts >= 1700000000000) {
+      writeHwmDual_(ts);
+      if (markAuth && email) {
+        writeSrvAuthDual_(email, ts);
+        try {
+          const raw = localStorage.getItem('nabigh_cached_user');
+          if (raw) {
+            const u = JSON.parse(raw);
+            if (u && String(u.email || '').trim().toLowerCase() === String(email).trim().toLowerCase()) {
+              u.lastServerAuthAt = Math.max(Number(u.lastServerAuthAt) || 0, ts);
+              u.serverNowMs = ts;
+              localStorage.setItem('nabigh_cached_user', JSON.stringify(u));
+            }
+          }
+        } catch (e) {}
+        if (window.STATE && window.STATE.user && String(window.STATE.user.email || '').trim().toLowerCase() === String(email).trim().toLowerCase()) {
+          window.STATE.user.lastServerAuthAt = Math.max(Number(window.STATE.user.lastServerAuthAt) || 0, ts);
+          window.STATE.user.serverNowMs = ts;
+        }
+      }
+    }
+    return readHwmLocal_();
+  }
+
+  function resolveClientOfflineTtlHours_(u) {
+    if (!u || u.isAdmin) return null;
+    if (typeof u.offlineCheckinTtlHours === 'number' && isFinite(u.offlineCheckinTtlHours)) {
+      return u.offlineCheckinTtlHours;
+    }
+    const p = String(u.planType || '').trim().toUpperCase();
+    if (p === 'TEMP_PENDING' || p === 'REJECTED_TEMP') return 0;
+    if (p === 'WEEKLY' || p === 'SHORT' || p === 'TRIAL_SHORT') return 24;
+    return 168;
+  }
+
+  function resolveLastServerAuthMs_(u) {
+    if (!u) return 0;
+    const fromObj = Math.max(
+      Number(u.lastServerAuthAt) || 0,
+      Number(u.serverNowMs) || 0
+    );
+    const fromStore = readSrvAuthLocal_(u.email);
+    const bestVerified = Math.max(fromObj, fromStore);
+    if (bestVerified > 0) return bestVerified;
+    
+    const fallback = Math.max(Number(u.cachedAt) || 0, Number(u.savedAt) || 0);
+    return isFinite(fallback) ? fallback : 0;
   }
 
   function saveUserSession(user) {
     if (!user || !user.email) return;
     try {
-      localStorage.setItem('nabigh_cached_user', JSON.stringify(user));
+      const nowMs = Date.now();
+      const srvMs = Number(user.serverNowMs) || 0;
+      const copy = Object.assign({}, user);
+      copy.savedAt = Number(copy.savedAt) || nowMs;
+      if (srvMs >= 1700000000000) {
+        copy.lastServerAuthAt = Math.max(Number(copy.lastServerAuthAt) || 0, srvMs);
+        recordServerTime(srvMs, copy.email, true);
+      } else {
+        const storedAuth = readSrvAuthLocal_(copy.email);
+        if (storedAuth > 0) {
+          copy.lastServerAuthAt = Math.max(Number(copy.lastServerAuthAt) || 0, storedAuth);
+        }
+      }
+      localStorage.setItem('nabigh_cached_user', JSON.stringify(copy));
     } catch (e) {}
   }
 
@@ -8235,18 +8352,115 @@ window.NabighOffline = (function () {
     return isNaN(d.getTime()) ? 0 : d.getTime();
   }
 
-  function isSessionExpiredNow(u) {
-    if (!u || u.isAdmin) return false;
-    const nowMs = Date.now();
-    if (!u.isGuest) {
-      const examMs = getExamEndCutoffMs(u.examEndDate || u.examEndIso);
-      if (examMs > 0 && nowMs > examMs) return true;
-    }
-    if (u.expiry) {
-      const exp = new Date(u.expiry);
-      if (!isNaN(exp.getTime()) && exp.getTime() < nowMs) return true;
+  function isExemptUser_(u) {
+    if (!u || !u.email) return true;
+    if (u.isAdmin === true) return true;
+    if (u.isGuest === true) return true;
+    if (String(u.planType || '').trim().toUpperCase() === 'GUEST_TRIAL') return true;
+    if (isGuestEmail_(u.email)) return true;
+    if (typeof window !== 'undefined' && typeof window.isNabighGuestMode === 'function') {
+      try { if (window.isNabighGuestMode()) return true; } catch (e) {}
     }
     return false;
+  }
+
+  function isSessionExpiredNow(u, opts) {
+    if (isExemptUser_(u)) return false;
+    const nowMs = (opts && typeof opts.nowMs === 'number') ? opts.nowMs : Date.now();
+    const maxSeen = (opts && typeof opts.maxSeenTs === 'number') ? opts.maxSeenTs : readHwmLocal_();
+    const effectiveNow = Math.max(nowMs, maxSeen || 0);
+    const examMs = getExamEndCutoffMs(u.examEndDate || u.examEndIso);
+    if (examMs > 0 && effectiveNow > examMs) return true;
+    if (u.expiry) {
+      const exp = new Date(u.expiry);
+      if (!isNaN(exp.getTime()) && exp.getTime() < effectiveNow) return true;
+    }
+    return false;
+  }
+
+  function evaluateSessionAccess(u, opts) {
+    if (!u || !u.email) return { ok: true, exempt: true, reason: 'NO_USER' };
+    if (u.isAdmin === true) return { ok: true, exempt: true, reason: 'ADMIN' };
+    if (isExemptUser_(u)) return { ok: true, exempt: true, reason: 'GUEST' };
+
+    const isSimulated = Boolean(opts && (typeof opts.nowMs === 'number' || typeof opts.maxSeenTs === 'number'));
+    const nowMs = (opts && typeof opts.nowMs === 'number') ? opts.nowMs : Date.now();
+    const maxSeen = (opts && typeof opts.maxSeenTs === 'number') ? opts.maxSeenTs : readHwmLocal_();
+    const onlineNow = (opts && typeof opts.isOnline === 'boolean') ? opts.isOnline : isOnline();
+
+    
+    if (maxSeen > 0 && (nowMs + CLOCK_SKEW_TOLERANCE_MS) < maxSeen) {
+      return {
+        ok: false,
+        reason: 'CLOCK_TAMPERED',
+        keepOfflineData: true,
+        message: '⏰ تم اكتشاف تأخير في ساعة أو تاريخ الجهاز. يرجى ضبط الوقت تلقائياً والاتصال بالإنترنت لثوانٍ لتحديث حالة اشتراكك (دروسك المحمّلة محفوظة بأمان).'
+      };
+    }
+
+    
+    if (!isSimulated && nowMs > maxSeen) {
+      writeHwmDual_(nowMs);
+    }
+
+    const effectiveNow = Math.max(nowMs, maxSeen || 0);
+
+    
+    const examMs = getExamEndCutoffMs(u.examEndDate || u.examEndIso);
+    if (examMs > 0 && effectiveNow > examMs) {
+      const endIso = u.examEndDate || u.examEndIso || '';
+      return {
+        ok: false,
+        reason: 'EXAM_FINISHED',
+        expired: true,
+        message: endIso
+          ? '🎓 نبارك لك إتمام الامتحانات (' + endIso + ')! تم إغلاق الاشتراك تلقائياً بانتهاء موعد الامتحانات.'
+          : '🎓 انتهت فترة اشتراك هذا العام الدراسي تلقائياً بانتهاء الامتحانات.'
+      };
+    }
+
+    if (u.expiry) {
+      const exp = new Date(u.expiry);
+      if (!isNaN(exp.getTime()) && exp.getTime() < effectiveNow) {
+        return {
+          ok: false,
+          reason: 'EXPIRED',
+          expired: true,
+          message: '⏰ انتهت صلاحية اشتراكك. يرجى التجديد للمتابعة.'
+        };
+      }
+    }
+
+    
+    const planType = String(u.planType || '').trim().toUpperCase();
+    const ttlHours = resolveClientOfflineTtlHours_(u);
+    if (!onlineNow) {
+      if (planType === 'TEMP_PENDING' || planType === 'REJECTED_TEMP' || ttlHours === 0) {
+        return {
+          ok: false,
+          reason: 'TEMP_OFFLINE_BLOCKED',
+          keepOfflineData: true,
+          message: '🌐 وضع الفتح المؤقت (24 ساعة) يعمل بالإنترنت فقط حتى اعتماد اشتراكك من الإدارة. يرجى الاتصال بالإنترنت للمتابعة.'
+        };
+      }
+      if (typeof ttlHours === 'number' && ttlHours > 0) {
+        const lastAuth = (opts && typeof opts.lastServerAuthAt === 'number')
+          ? opts.lastServerAuthAt
+          : resolveLastServerAuthMs_(u);
+        const elapsedMs = lastAuth > 0 ? (effectiveNow - lastAuth) : Infinity;
+        if (elapsedMs > ttlHours * 3600000) {
+          const ttlLabel = ttlHours >= 168 ? '7 أيام' : (ttlHours + ' ساعة');
+          return {
+            ok: false,
+            reason: 'OFFLINE_CHECKIN_REQUIRED',
+            keepOfflineData: true,
+            message: '🔄 مرّت أكثر من ' + ttlLabel + ' دون اتصال بالخادم. يرجى الاتصال بالإنترنت لثوانٍ فقط لتحديث حالة اشتراكك (جميع دروسك المحمّلة محفوظة بأمان ولن تُحذف).'
+          };
+        }
+      }
+    }
+
+    return { ok: true, reason: 'OK', effectiveNow: effectiveNow, ttlHours: ttlHours };
   }
 
   function getCachedUserSession(email) {
@@ -8268,6 +8482,86 @@ window.NabighOffline = (function () {
   function clearUserSession() {
     try { localStorage.removeItem('nabigh_cached_user'); } catch (e) {}
   }
+
+  
+  window.assertActiveSessionOrLogout_ = function (opts) {
+    const o = opts || {};
+    const u = (o.user) || (window.STATE && window.STATE.user) || null;
+    if (!u || !u.email) return true;
+    if (isExemptUser_(u)) return true;
+
+    const res = evaluateSessionAccess(u);
+    if (res && res.ok) return true;
+
+    const nowTs = Date.now();
+    const shouldNotify = Boolean(o.forceNotify) || (nowTs - lastGuardAlertTs >= 4000);
+    if (shouldNotify) lastGuardAlertTs = nowTs;
+
+    const prevEmail = String(u.email || '').trim();
+    const savedSessionCopy = res && res.keepOfflineData ? Object.assign({}, u) : null;
+
+    try {
+      if (typeof window.logout === 'function') {
+        window.logout();
+      }
+    } catch (e) {}
+
+    
+    
+    if (res && res.keepOfflineData) {
+      try {
+        if (prevEmail) {
+          localStorage.setItem('nabigh_email', prevEmail);
+          const emInp = document.getElementById('auth-email');
+          if (emInp) emInp.value = prevEmail;
+        }
+        if (savedSessionCopy) {
+          localStorage.setItem('nabigh_cached_user', JSON.stringify(savedSessionCopy));
+        }
+      } catch (e) {}
+    }
+
+    if (shouldNotify) {
+      if (typeof window.setAuthMsg === 'function') {
+        window.setAuthMsg(res.message || 'يرجى الاتصال بالإنترنت لتحديث حالة اشتراكك.', false);
+      }
+      if (typeof window.showToast === 'function') {
+        window.showToast(res.message || '🔒 يرجى التحقق من حالة الاشتراك.');
+      }
+    }
+    return false;
+  };
+
+  
+  (function bootSyncHwmFromIdb_() {
+    readHwmLocal_();
+    dbGet(STORES.META, HWM_IDB_KEY).then(rec => {
+      const idbVal = Number(rec && (rec.value || rec.updatedAt)) || 0;
+      const curLocal = readHwmLocal_();
+      if (idbVal > curLocal) {
+        hwmMemTs = idbVal;
+        try { localStorage.setItem(HWM_LS_KEY, String(idbVal)); } catch (e) {}
+        if (typeof window.assertActiveSessionOrLogout_ === 'function') {
+          window.assertActiveSessionOrLogout_();
+        }
+      } else if (curLocal > idbVal && curLocal >= 1700000000000) {
+        dbPut(STORES.META, { key: HWM_IDB_KEY, value: curLocal, updatedAt: curLocal });
+      }
+    }).catch(() => {});
+
+    try {
+      const em = String(localStorage.getItem('nabigh_email') || '').trim().toLowerCase();
+      if (em && !isGuestEmail_(em)) {
+        dbGet(STORES.META, SRV_AUTH_IDB_PREFIX + em).then(rec => {
+          const idbAuth = Number(rec && (rec.value || rec.updatedAt)) || 0;
+          if (idbAuth > readSrvAuthLocal_(em)) {
+            srvAuthMemMap[em] = idbAuth;
+            try { localStorage.setItem(SRV_AUTH_LS_PREFIX + em, String(idbAuth)); } catch (e) {}
+          }
+        }).catch(() => {});
+      }
+    } catch (e) {}
+  })();
 
   async function saveDashboard(email, data) {
     if (!email || !data) return;
@@ -8319,12 +8613,33 @@ window.NabighOffline = (function () {
   }
 
    
+  function getDownloadAuthArgs_() {
+    const email = resolveActiveEmail();
+    let deviceId = '';
+    let sessionToken = '';
+    try {
+      deviceId = (typeof window.DEV_GUARD_MEM_ID === 'string' && window.DEV_GUARD_MEM_ID)
+        || localStorage.getItem('nabigh_hard_device_id_v1')
+        || (window.STATE && window.STATE.deviceId)
+        || '';
+      sessionToken = (typeof window.DEV_GUARD_MEM_TOKEN === 'string' && window.DEV_GUARD_MEM_TOKEN)
+        || localStorage.getItem('nabigh_hard_session_token_v1')
+        || '';
+    } catch (e) {}
+    return {
+      email: email,
+      deviceId: String(deviceId || '').trim(),
+      sessionToken: String(sessionToken || '').trim()
+    };
+  }
+
   function fetchSubjectBundleFromServer(subjectId) {
+    const auth = getDownloadAuthArgs_();
     return new Promise((resolve, reject) => {
       google.script.run
         .withSuccessHandler(res => resolve(res))
         .withFailureHandler(err => reject(err))
-        .getSubjectOfflineBundle(subjectId);
+        .getSubjectOfflineBundle(subjectId, auth.email, auth.deviceId, auth.sessionToken);
     });
   }
 
@@ -9163,11 +9478,12 @@ window.NabighOffline = (function () {
   }
 
   function fetchVideoChunkFromServer(driveFileId, chunkIndex, chunkSize) {
+    const auth = getDownloadAuthArgs_();
     return new Promise((resolve, reject) => {
       google.script.run
         .withSuccessHandler(res => resolve(res))
         .withFailureHandler(err => reject(err))
-        .getVideoChunk(driveFileId, chunkIndex, chunkSize);
+        .getVideoChunk(driveFileId, chunkIndex, chunkSize, auth.email, auth.deviceId, auth.sessionToken);
     });
   }
 
@@ -9246,6 +9562,8 @@ window.NabighOffline = (function () {
 
   return {
     isSessionExpiredNow,
+    evaluateSessionAccess,
+    recordServerTime,
     isOnline,
     saveUserSession,
     getCachedUserSession,
@@ -9532,11 +9850,30 @@ window.NabighOffline = (function () {
         showToast('🔒 انتهت صلاحية الجلسة المحلية.');
       };
 
-      if (cachedUser && !NabighOffline.isOnline()) {
-        if (isCachedSessionExpired_(cachedUser)) {
-          blockExpiredLocalLogin_(cachedUser, '');
-          return;
+      const evaluateOfflineLogin_ = (u, extraNote) => {
+        if (window.NabighOffline && typeof NabighOffline.evaluateSessionAccess === 'function') {
+          const ev = NabighOffline.evaluateSessionAccess(u, { isOnline: false });
+          if (ev && !ev.ok) {
+            if (ev.expired) {
+              blockExpiredLocalLogin_(u, extraNote);
+            } else {
+              const msg = extraNote ? (ev.message + ' ' + extraNote) : ev.message;
+              setAuthMsg(msg, false);
+              showToast(ev.message || '🔒 يلزم الاتصال بالإنترنت لتحديث حالة اشتراكك.');
+            }
+            return false;
+          }
+          return true;
         }
+        if (isCachedSessionExpired_(u)) {
+          blockExpiredLocalLogin_(u, extraNote);
+          return false;
+        }
+        return true;
+      };
+
+      if (cachedUser && !NabighOffline.isOnline()) {
+        if (!evaluateOfflineLogin_(cachedUser, '')) return;
         onLoginSuccess(cachedUser);
         showToast('📴 تم الدخول بالوضع المحلي المحفوظ.');
         return;
@@ -9548,6 +9885,10 @@ window.NabighOffline = (function () {
         .withSuccessHandler(res => {
           hideLoader();
           if (res && res.ok) {
+            const srvNow = res.serverNowMs || (res.user && res.user.serverNowMs);
+            if (srvNow && window.NabighOffline && typeof NabighOffline.recordServerTime === 'function') {
+              NabighOffline.recordServerTime(srvNow, (res.user && res.user.email) || email, true);
+            }
             onLoginSuccess(res.user);
           } else if (res && res.needsActivation) {
             try {
@@ -9564,10 +9905,7 @@ window.NabighOffline = (function () {
         .withFailureHandler(() => {
           hideLoader();
           if (cachedUser) {
-            if (isCachedSessionExpired_(cachedUser)) {
-              blockExpiredLocalLogin_(cachedUser, '(تعذر الاتصال بالخادم حالياً)');
-              return;
-            }
+            if (!evaluateOfflineLogin_(cachedUser, '(تعذر الاتصال بالخادم حالياً)')) return;
             onLoginSuccess(cachedUser);
             showToast('📴 تعذر الاتصال بالخادم — تم الدخول بالوضع المحلي.');
           }
@@ -9624,7 +9962,12 @@ window.NabighOffline = (function () {
     function onLoginSuccess(user) {
       STATE.user = user;
       localStorage.setItem('nabigh_email', user.email);
-      if (window.NabighOffline) NabighOffline.saveUserSession(user);
+      if (window.NabighOffline) {
+        if (user && user.serverNowMs && typeof NabighOffline.recordServerTime === 'function') {
+          NabighOffline.recordServerTime(user.serverNowMs, user.email, true);
+        }
+        NabighOffline.saveUserSession(user);
+      }
 
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-wrapper').classList.remove('hidden');
@@ -9764,7 +10107,10 @@ window.NabighOffline = (function () {
     }
      
     function navigate(view) {
-      if (STATE.user && !STATE.user.isAdmin && window.NabighOffline && typeof NabighOffline.isSessionExpiredNow === 'function' && NabighOffline.isSessionExpiredNow(STATE.user)) {
+      if (typeof assertActiveSessionOrLogout_ === 'function' && !assertActiveSessionOrLogout_()) {
+        return;
+      }
+      if (STATE.user && !STATE.user.isAdmin && !STATE.user.isGuest && window.NabighOffline && typeof NabighOffline.isSessionExpiredNow === 'function' && NabighOffline.isSessionExpiredNow(STATE.user)) {
         const endIso = STATE.user.examEndDate || '';
         logout();
         setAuthMsg(endIso
@@ -10222,6 +10568,7 @@ window.NabighOffline = (function () {
     }
 
     async function loadCurriculum(subjectId) {
+      if (typeof assertActiveSessionOrLogout_ === 'function' && !assertActiveSessionOrLogout_()) return;
       STATE.currentSubjectId = subjectId;
       const isOnlineNow = (typeof navigator === 'undefined' || navigator.onLine !== false) &&
         (!window.NabighOffline || typeof NabighOffline.isOnline !== 'function' || NabighOffline.isOnline());
@@ -10390,6 +10737,7 @@ window.NabighOffline = (function () {
       });
     }
     function selectLesson(uIdx, lIdx, userClicked) {
+      if (typeof assertActiveSessionOrLogout_ === 'function' && !assertActiveSessionOrLogout_()) return;
       const lesson = STATE.currentCurriculum.units[uIdx].lessons[lIdx];
       STATE.currentLesson = lesson;
       STATE.currentLessonTab = 'book';
@@ -10797,6 +11145,7 @@ window.NabighOffline = (function () {
     function renderDriveIframePlayer(res, idx, title) {
       const area = document.getElementById('video-player-area');
       const sizeStr = formatMB(res.sizeBytes);
+      const isTempUser = Boolean(STATE.user && !STATE.user.isAdmin && String(STATE.user.planType || '').toUpperCase() === 'TEMP_PENDING');
       area.innerHTML = `
         <div class="video-frame-wrap">
           <iframe src="${esc(res.url)}" allow="autoplay; fullscreen" allowfullscreen></iframe>
@@ -10804,8 +11153,8 @@ window.NabighOffline = (function () {
         <div class="video-actions-bar">
           <span style="font-size:12px;color:var(--muted);">🎬 ${esc(title || '')} ${sizeStr ? '(' + sizeStr + ')' : ''}</span>
           <div class="action-row">
-            ${res.canSaveOffline ? `<button id="btn-save-vid-off" class="btn btn-success btn-sm" onclick="downloadCurrentVideoOffline(${idx})">📥 حفظ بدون نت ${sizeStr ? '(' + sizeStr + ')' : ''}</button>` : ''}
-            ${res.downloadUrl ? `<button class="btn btn-outline btn-sm" onclick="downloadVideoMp4Direct()">⬇️ تنزيل MP4 للجهاز</button>` : ''}
+            ${(res.canSaveOffline && !isTempUser) ? `<button id="btn-save-vid-off" class="btn btn-success btn-sm" onclick="downloadCurrentVideoOffline(${idx})">📥 حفظ بدون نت ${sizeStr ? '(' + sizeStr + ')' : ''}</button>` : ''}
+            ${(res.downloadUrl && !isTempUser) ? `<button class="btn btn-outline btn-sm" onclick="downloadVideoMp4Direct()">⬇️ تنزيل MP4 للجهاز</button>` : ''}
           </div>
         </div>
         <div id="vid-dl-progress" class="video-dl-box hidden">
@@ -10821,6 +11170,7 @@ window.NabighOffline = (function () {
     }
 
     async function playLessonVideo(idx, skipAutoMobile) {
+      if (typeof assertActiveSessionOrLogout_ === 'function' && !assertActiveSessionOrLogout_()) return;
       const v = STATE.currentLesson && STATE.currentLesson.videos[idx];
       if (!v) return;
       const area = document.getElementById('video-player-area');
@@ -10853,9 +11203,10 @@ window.NabighOffline = (function () {
             };
 
             const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+            const isTempPending = Boolean(STATE.user && !STATE.user.isAdmin && String(STATE.user.planType || '').toUpperCase() === 'TEMP_PENDING');
 
             
-            if (isMobileDevice && !skipAutoMobile && res.canSaveOffline && window.NabighOffline) {
+            if (isMobileDevice && !skipAutoMobile && !isTempPending && res.canSaveOffline && window.NabighOffline) {
               const sizeStr = formatMB(res.sizeBytes);
               area.innerHTML = `
                 <div class="video-dl-box" id="vid-dl-progress" style="padding:16px;text-align:center;">
@@ -10891,6 +11242,10 @@ window.NabighOffline = (function () {
         .getPlayableVideoUrl(v.rawPath);
     }
     async function downloadCurrentVideoOffline(idx) {
+      if (typeof assertActiveSessionOrLogout_ === 'function' && !assertActiveSessionOrLogout_()) return;
+      if (STATE.user && !STATE.user.isAdmin && String(STATE.user.planType || '').toUpperCase() === 'TEMP_PENDING') {
+        return showToast('⏳ التحميل بدون نت يتاح فور اعتماد اشتراكك من الإدارة.');
+      }
       if (!CURRENT_VIDEO_CTX || !CURRENT_VIDEO_CTX.driveFileId || !window.NabighOffline) return;
       const btn = document.getElementById('btn-save-vid-off');
       const box = document.getElementById('vid-dl-progress');
@@ -11094,6 +11449,7 @@ window.NabighOffline = (function () {
     }
 
     function startSession(params) {
+      if (typeof assertActiveSessionOrLogout_ === 'function' && !assertActiveSessionOrLogout_()) return;
       params.email = STATE.user.email;
       
       if (params.forceOffline || (window.NabighOffline && !NabighOffline.isOnline())) {
@@ -12782,7 +13138,13 @@ window.NabighOffline = (function () {
     };
 
     async function renderOfflineCenter() {
+      if (typeof assertActiveSessionOrLogout_ === 'function' && !assertActiveSessionOrLogout_()) return;
       if (!window.NabighOffline) return;
+      const isTempPending = Boolean(STATE.user && !STATE.user.isAdmin && String(STATE.user.planType || '').toUpperCase() === 'TEMP_PENDING');
+      const bAll1 = document.getElementById('btn-dl-all');
+      const bAll2 = document.getElementById('btn-dl-all-videos');
+      if (bAll1) bAll1.classList.toggle('hidden', isTempPending);
+      if (bAll2) bAll2.classList.toggle('hidden', isTempPending);
       await refreshDownloadedMap();
       const qCount = await NabighOffline.getQueueCount();
       const savedVideos = await NabighOffline.listSavedVideos();
@@ -12815,6 +13177,16 @@ window.NabighOffline = (function () {
       `;
 
       const grid = document.getElementById('offline-subjects-grid');
+      if (isTempPending) {
+        grid.innerHTML = `
+          <div class="card" style="grid-column:1/-1;background:#fffbeb;border:1.5px solid #fcd34d;color:#92400e;text-align:center;padding:22px;">
+            <div style="font-size:34px;margin-bottom:8px;">⏳</div>
+            <div style="font-weight:800;font-size:15px;margin-bottom:6px;">التحميل بدون نت يتاح فور اعتماد اشتراكك من الإدارة</div>
+            <div style="font-size:13px;line-height:1.7;">أنت حالياً في وضع <strong>الفتح المؤقت (24 ساعة)</strong> ريثما تراجع الإدارة إشعار التحويل وتعتمد اشتراكك الكامل. يمكنك الآن تصفح المنهج والملخصات وحل الامتحانات عبر الإنترنت بحرية تامة!</div>
+          </div>
+        `;
+        return;
+      }
       if (subjects.length === 0) {
         grid.innerHTML = '<div style="color:var(--muted);">حمّل لوحة التحكم الرئيسية أولاً لعرض المواد.</div>';
         return;
@@ -12850,6 +13222,10 @@ window.NabighOffline = (function () {
     }
 
     async function downloadSingleSubjectUI(subjectId, name) {
+      if (typeof assertActiveSessionOrLogout_ === 'function' && !assertActiveSessionOrLogout_()) return;
+      if (STATE.user && !STATE.user.isAdmin && String(STATE.user.planType || '').toUpperCase() === 'TEMP_PENDING') {
+        return showToast('⏳ التحميل بدون نت يتاح فور اعتماد اشتراكك من الإدارة.');
+      }
       if (!NabighOffline.isOnline()) return showToast('📴 تحتاج لاتصال بالإنترنت لتحميل المادة.');
       showLoader(`جاري تحميل حزمة (${name}): المنهج + الملخصات + الأسئلة...`);
       try {
@@ -12871,6 +13247,7 @@ window.NabighOffline = (function () {
 
     function maybeShowFirstTimeOfflineModal() {
       if (!STATE.user || !window.NabighOffline || !NabighOffline.isOnline()) return;
+      if (!STATE.user.isAdmin && String(STATE.user.planType || '').toUpperCase() === 'TEMP_PENDING') return;
       const key = 'nabigh_onboard_seen_' + STATE.user.email.toLowerCase();
       if (localStorage.getItem(key)) return;
       const alreadySaved = Object.values(STATE.downloadedMap).some(x => !x.curriculumOnly);
@@ -13004,6 +13381,10 @@ window.NabighOffline = (function () {
     
 
     async function downloadEverythingUI(includeVideos) {
+      if (typeof assertActiveSessionOrLogout_ === 'function' && !assertActiveSessionOrLogout_()) return;
+      if (STATE.user && !STATE.user.isAdmin && String(STATE.user.planType || '').toUpperCase() === 'TEMP_PENDING') {
+        return showToast('⏳ التحميل بدون نت يتاح فور اعتماد اشتراكك من الإدارة.');
+      }
       if (BATCH_DL_ACTIVE) return showToast('⏳ هناك عملية تحميل جارية بالفعل.');
       if (!NabighOffline.isOnline()) return showToast('📴 اتصل بالإنترنت أولاً لبدء التحميل.');
 
@@ -13101,6 +13482,10 @@ window.NabighOffline = (function () {
     
 
     async function downloadSubjectVideosUI(subjectId, name) {
+      if (typeof assertActiveSessionOrLogout_ === 'function' && !assertActiveSessionOrLogout_()) return;
+      if (STATE.user && !STATE.user.isAdmin && String(STATE.user.planType || '').toUpperCase() === 'TEMP_PENDING') {
+        return showToast('⏳ التحميل بدون نت يتاح فور اعتماد اشتراكك من الإدارة.');
+      }
       if (BATCH_DL_ACTIVE) return showToast('⏳ هناك عملية تحميل جارية بالفعل.');
       if (!NabighOffline.isOnline()) return showToast('📴 اتصل بالإنترنت أولاً لتحميل الفيديوهات.');
 
@@ -14325,7 +14710,7 @@ function bindPayReceiptListener_() {
         PAY_RECEIPT_CACHE = { base64: '', mime: '', name: '', sizeKB: 0 };
         if (box) {
           box.classList.remove('hidden');
-          box.innerHTML = '<div style="font-size:12px;color:#b91c1c;font-weight:700;">⚠️ تعذر قراءة هذه الصورة من المتصفح. جرّب اختيار الصورة من (الملفات/المعرض) أو اكتفِ بكتابة رقم العملية أعلاه.</div>';
+          box.innerHTML = '<div style="font-size:12px;color:#b91c1c;font-weight:700;">⚠️ تعذر قراءة هذه الصورة من المتصفح. صورة الإشعار إجبارية — جرّب اختيار الصورة من (الملفات/المعرض) مرة أخرى.</div>';
         }
         return null;
       });
@@ -14498,7 +14883,11 @@ async function submitPaymentRequestUI() {
     return showToast('🚨 رقم العملية في هذا الإشعار مُستخدم مسبقاً. يرجى رفع إشعار تحويل جديد.');
   }
 
-  txRef = document.getElementById('pay-tx-ref').value.trim();
+  txRef = String((document.getElementById('pay-tx-ref') || {}).value || '')
+    .replace(/[٠-٩]/g, function(ch) { return String(ch.charCodeAt(0) - 1632); })
+    .replace(/[۰-۹]/g, function(ch) { return String(ch.charCodeAt(0) - 1776); })
+    .replace(/[\s\-_#]+/g, '')
+    .trim();
 
   var receiptBase64 = PAY_RECEIPT_CACHE.base64 || '';
   var receiptMime = PAY_RECEIPT_CACHE.mime || 'image/jpeg';
@@ -14509,15 +14898,41 @@ async function submitPaymentRequestUI() {
       if (directOut && directOut.base64) {
         receiptBase64 = directOut.base64;
         receiptMime = directOut.mime || 'image/jpeg';
+        PAY_RECEIPT_CACHE = {
+          base64: receiptBase64,
+          mime: receiptMime,
+          name: file.name || 'receipt.jpg',
+          sizeKB: directOut.sizeKB || 0
+        };
+      } else {
+        PAY_RECEIPT_CACHE = { base64: '', mime: '', name: '', sizeKB: 0 };
+        receiptBase64 = '';
       }
-    } catch (e) {}
+    } catch (e) {
+      PAY_RECEIPT_CACHE = { base64: '', mime: '', name: '', sizeKB: 0 };
+      receiptBase64 = '';
+    }
   }
 
-  if (!txRef && !receiptBase64) {
+  var cleanReceiptB64 = String(receiptBase64 || '')
+    .replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/i, '')
+    .replace(/\s+/g, '')
+    .trim();
+
+  if (!cleanReceiptB64 || cleanReceiptB64.length < 1000) {
+    PAY_RECEIPT_CACHE = { base64: '', mime: '', name: '', sizeKB: 0 };
     if (file) {
-      return showToast('⚠️ تعذر قراءة الصورة المختارة من هاتفك؛ أعد اختيارها أو أدخل رقم العملية في إشعار بنكك.');
+      return showToast('⚠️ تعذر قراءة صورة الإشعار المختارة من هاتفك. صورة الإشعار إجبارية — يرجى اختيارها مجدداً من المعرض أو الملفات.');
     }
-    return showToast('أدخل رقم العملية البنكية أو ارفع صورة الإشعار.');
+    if (fileInp) fileInp.focus();
+    return showToast('📸 إرفاق صورة إشعار التحويل البنكي إجباري قبل إرسال الطلب.');
+  }
+  receiptBase64 = cleanReceiptB64;
+
+  if (txRef && !/^\d{6,20}$/.test(txRef)) {
+    var refEl = document.getElementById('pay-tx-ref');
+    if (refEl) refEl.focus();
+    return showToast('⚠️ رقم العملية (المرجع) يجب أن يتكون من أرقام فقط (6 إلى 20 رقماً) بدون حروف أو بريد إلكتروني، أو اتركه فارغاً ليقرأه النظام من الصورة.');
   }
 
   var btn = document.getElementById('btn-submit-pay');
@@ -16981,6 +17396,10 @@ function openDeviceResetWhatsApp() {
 function triggerImmediateSessionGuardCheck_(minGapMs) {
   if (!window.STATE || !STATE.user || STATE.user.isAdmin || STATE.user.isGuest) return;
   
+  if (typeof window.assertActiveSessionOrLogout_ === 'function' && !window.assertActiveSessionOrLogout_()) {
+    return;
+  }
+  
   if (DEV_GUARD_VERIFYING) return;
   var cleanEmail = String(STATE.user.email || '').trim().toLowerCase();
   if (!cleanEmail || DEV_GUARD_VERIFIED_EMAIL !== cleanEmail) return;
@@ -17014,11 +17433,20 @@ function triggerImmediateSessionGuardCheck_(minGapMs) {
 function startDeviceHeartbeat_(email, devId, token) {
   stopDeviceHeartbeat_();
   DEV_GUARD_HEARTBEAT = setInterval(function() {
-    if (!document.hidden) runHardSessionHeartbeatCheck_(email, devId, token);
-  }, 150000);
+    if (document.hidden) return;
+    if (typeof window.assertActiveSessionOrLogout_ === 'function' && !window.assertActiveSessionOrLogout_()) {
+      return;
+    }
+    if (Date.now() - DEV_GUARD_LAST_CHECK_TS >= 145000) {
+      runHardSessionHeartbeatCheck_(email, devId, token);
+    }
+  }, 60000);
 }
 
 function runHardSessionHeartbeatCheck_(email, devId, token) {
+  if (typeof window.assertActiveSessionOrLogout_ === 'function' && !window.assertActiveSessionOrLogout_()) {
+    return;
+  }
   if (DEV_GUARD_CHECKING || DEV_GUARD_VERIFYING) return;
   if (!window.STATE || !STATE.user || STATE.user.isAdmin || STATE.user.isGuest) return;
   if (window.NabighOffline && !NabighOffline.isOnline()) return;
@@ -17031,6 +17459,19 @@ function runHardSessionHeartbeatCheck_(email, devId, token) {
       DEV_GUARD_CHECKING = false;
       if (res && res.ok === false) {
         purgeUnauthorizedClientSession_(res.message, res.reason === 'DEVICE_RESET_OR_MISMATCH');
+      } else if (res && res.ok) {
+        var cleanEm = String(email || '').trim().toLowerCase();
+        if (window.STATE && STATE.user && String(STATE.user.email || '').trim().toLowerCase() === cleanEm) {
+          if (res.planType) STATE.user.planType = res.planType;
+          if (res.offlineCheckinTtlHours !== undefined) STATE.user.offlineCheckinTtlHours = res.offlineCheckinTtlHours;
+          if (res.serverNowMs) STATE.user.serverNowMs = res.serverNowMs;
+          if (window.NabighOffline && typeof NabighOffline.saveUserSession === 'function') {
+            NabighOffline.saveUserSession(STATE.user);
+          }
+        }
+        if (res.serverNowMs && window.NabighOffline && typeof NabighOffline.recordServerTime === 'function') {
+          NabighOffline.recordServerTime(res.serverNowMs, cleanEm, true);
+        }
       }
     })
     .withFailureHandler(function() {
@@ -17066,6 +17507,9 @@ async function verifyHardDeviceBeforeEnter(user, onApprovedFn) {
 
   if (window.NabighOffline && !NabighOffline.isOnline()) {
     DEV_GUARD_VERIFYING = false;
+    if (typeof window.assertActiveSessionOrLogout_ === 'function' && !window.assertActiveSessionOrLogout_({ user: user, forceNotify: true })) {
+      return;
+    }
     var cachedBoundEmail = '';
     try { cachedBoundEmail = localStorage.getItem(DEV_GUARD_BOUND_EMAIL_KEY) || ''; } catch (e) {}
     if (cachedBoundEmail === cleanEmail) {
@@ -17076,6 +17520,9 @@ async function verifyHardDeviceBeforeEnter(user, onApprovedFn) {
         appShell.classList.remove('hidden');
       }
       applyStudentWatermark_(cleanEmail);
+      var offTok = '';
+      try { offTok = DEV_GUARD_MEM_TOKEN || localStorage.getItem(DEV_GUARD_TOKEN_KEY) || ''; } catch (e) {}
+      startDeviceHeartbeat_(cleanEmail, devId, offTok);
       if (typeof onApprovedFn === 'function') onApprovedFn();
     } else {
       purgeUnauthorizedClientSession_('🔒 يلزم الاتصال بالإنترنت لأول مرة لتأكيد ربط هذا الحساب بجهازك.', false);
@@ -17104,6 +17551,18 @@ async function verifyHardDeviceBeforeEnter(user, onApprovedFn) {
           if (res.sessionToken) localStorage.setItem(DEV_GUARD_TOKEN_KEY, res.sessionToken);
         } catch (e) {}
 
+        if (window.STATE && STATE.user && String(STATE.user.email || '').trim().toLowerCase() === cleanEmail) {
+          if (res.planType) STATE.user.planType = res.planType;
+          if (res.offlineCheckinTtlHours !== undefined) STATE.user.offlineCheckinTtlHours = res.offlineCheckinTtlHours;
+          if (res.serverNowMs) STATE.user.serverNowMs = res.serverNowMs;
+          if (window.NabighOffline && typeof NabighOffline.saveUserSession === 'function') {
+            NabighOffline.saveUserSession(STATE.user);
+          }
+        }
+        if (res.serverNowMs && window.NabighOffline && typeof NabighOffline.recordServerTime === 'function') {
+          NabighOffline.recordServerTime(res.serverNowMs, cleanEmail, true);
+        }
+
         if (appShell) {
           appShell.style.display = '';
           appShell.classList.remove('hidden');
@@ -17125,6 +17584,9 @@ async function verifyHardDeviceBeforeEnter(user, onApprovedFn) {
     .withFailureHandler(function(err) {
       DEV_GUARD_VERIFYING = false;
       if (typeof hideLoader === 'function') hideLoader();
+      if (typeof window.assertActiveSessionOrLogout_ === 'function' && !window.assertActiveSessionOrLogout_({ user: user, forceNotify: true })) {
+        return;
+      }
       var cachedBoundEmail = '';
       try { cachedBoundEmail = localStorage.getItem(DEV_GUARD_BOUND_EMAIL_KEY) || ''; } catch (e) {}
       if (cachedBoundEmail === cleanEmail) {
@@ -17135,6 +17597,9 @@ async function verifyHardDeviceBeforeEnter(user, onApprovedFn) {
           appShell.classList.remove('hidden');
         }
         applyStudentWatermark_(cleanEmail);
+        var failTok = '';
+        try { failTok = DEV_GUARD_MEM_TOKEN || localStorage.getItem(DEV_GUARD_TOKEN_KEY) || ''; } catch (e) {}
+        startDeviceHeartbeat_(cleanEmail, devId, failTok);
         if (typeof onApprovedFn === 'function') onApprovedFn();
       } else {
         purgeUnauthorizedClientSession_('تعذر التحقق من قفل الجهاز الآن: ' + err.message, false);
@@ -23572,6 +24037,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   };
 
   window.gbOpenPodcastModal = function(forceRegenerate) {
+    if (typeof window.assertActiveSessionOrLogout_ === 'function' && !window.assertActiveSessionOrLogout_()) return;
     var l = window.STATE && STATE.currentLesson;
     var subId = window.STATE && STATE.currentSubjectId;
     if (!l || !subId) return;
@@ -24998,6 +25464,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   };
 
   window.ibOpenFlashcardsModal = function(forceRegen) {
+    if (typeof window.assertActiveSessionOrLogout_ === 'function' && !window.assertActiveSessionOrLogout_()) return;
     var l = window.STATE && STATE.currentLesson;
     var subId = window.STATE && STATE.currentSubjectId;
     if (!l || !subId) return;
@@ -25410,6 +25877,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   };
 
   window.vbOpenVisualMapModal = function(forceRegen) {
+    if (typeof window.assertActiveSessionOrLogout_ === 'function' && !window.assertActiveSessionOrLogout_()) return;
     var l = window.STATE && STATE.currentLesson, subId = window.STATE && STATE.currentSubjectId;
     if (!l || !subId) return;
     var modal = ensureVisualMapModalDOM_(), body = document.getElementById('vb-vmap-body'), subEl = document.getElementById('vb-vmap-sub');
@@ -26514,6 +26982,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   };
 
   window.advOpenStation = function(uIdx, lIdx) {
+    if (typeof window.assertActiveSessionOrLogout_ === 'function' && !window.assertActiveSessionOrLogout_()) return;
     var curr = window.STATE && STATE.currentCurriculum;
     if (isLessonLockedForGuest_(curr, uIdx, lIdx)) {
       var uObj = curr && curr.units && curr.units[uIdx];
@@ -42293,6 +42762,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   };
 
   window.recOpenForCurrentLesson = function(forceRegen) {
+    if (typeof window.assertActiveSessionOrLogout_ === 'function' && !window.assertActiveSessionOrLogout_()) return;
     if (isGuest_()) {
       if (typeof window.gmShowUpgradeGate === 'function') {
         window.gmShowUpgradeGate('🎙️ مُحفّظ السور والأبيات الصوتي', 'التسميع الصوتي الذكي كلمة بكلمة ميزة حصرية للمشتركين.', '🎙️');
