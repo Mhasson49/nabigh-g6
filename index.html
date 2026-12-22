@@ -14576,8 +14576,9 @@ function renderAiReceiptStatusBox_(state, text) {
     return;
   }
   el.classList.remove('hidden');
-  var cls = state === 'MATCHED' ? 'auth-msg ok'
-    : (state === 'LOADING' || state === 'UNCLEAR' ? 'helper-box' : 'auth-msg err');
+  var st = String(state || '').toUpperCase();
+  var cls = st === 'MATCHED' ? 'auth-msg ok'
+    : (st === 'LOADING' || st === 'UNCLEAR' || st === 'MANUAL_REVIEW' ? 'helper-box' : 'auth-msg err');
   el.className = cls;
   el.style.marginTop = '8px';
   el.style.fontSize = '12px';
@@ -14589,38 +14590,46 @@ function runSmartReceiptInspection_(base64Data, mimeType) {
   if (window.NabighOffline && !NabighOffline.isOnline()) return null;
   var planType = String((document.getElementById('pay-plan') || {}).value || 'MONTHLY');
   var reqSeq = ++PAY_AI_SEQ;
+  var manualNotice = 'ℹ️ تم استلام صورة الإشعار — بانتظار المراجعة اليدوية من الإدارة.';
   PAY_AI_VERIFY = { status: 'CHECKING', summary: '', txRef: '', amountSdg: 0, bankName: '' };
   renderAiReceiptStatusBox_('LOADING', '🔍 جاري الفحص الذكي لإشعار التحويل واستخراج رقم العملية تلقائياً...');
 
   PAY_AI_PROMISE = new Promise(function(resolve) {
     var settled = false;
+    var timer = null;
     var finish = function(obj) {
       if (settled) return;
       settled = true;
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
       resolve(obj);
     };
 
-    var timer = setTimeout(function() {
-      if (reqSeq !== PAY_AI_SEQ) return finish(null);
+    timer = setTimeout(function() {
+      if (settled || reqSeq !== PAY_AI_SEQ) return finish(null);
+      PAY_AI_SEQ++; 
       if (PAY_AI_VERIFY.status === 'CHECKING') {
-        PAY_AI_VERIFY = { status: 'UNCLEAR', summary: '', txRef: '', amountSdg: 0, bankName: '' };
-        renderAiReceiptStatusBox_('UNCLEAR', 'ℹ️ استغرق الفحص الآلي وقتاً أطول من المعتاد — يمكنك إرسال الطلب وستراجعه الإدارة يدوياً.');
+        PAY_AI_VERIFY = { status: 'MANUAL_REVIEW', summary: manualNotice, txRef: '', amountSdg: 0, bankName: '' };
+        renderAiReceiptStatusBox_('MANUAL_REVIEW', manualNotice);
       }
       finish(PAY_AI_VERIFY);
-    }, 25000);
+    }, 8000);
 
     google.script.run
       .withSuccessHandler(function(res) {
-        clearTimeout(timer);
-        if (reqSeq !== PAY_AI_SEQ) return finish(null);
+        if (settled || reqSeq !== PAY_AI_SEQ) return finish(null);
         if (!res || !res.ok) {
-          PAY_AI_VERIFY = { status: 'UNCLEAR', summary: '', txRef: '', amountSdg: 0, bankName: '' };
-          renderAiReceiptStatusBox_('UNCLEAR', 'ℹ️ يمكنك كتابة رقم العملية يدوياً وإرسال الطلب بشكل طبيعي.');
+          PAY_AI_VERIFY = { status: 'MANUAL_REVIEW', summary: manualNotice, txRef: '', amountSdg: 0, bankName: '' };
+          renderAiReceiptStatusBox_('MANUAL_REVIEW', manualNotice);
           return finish(PAY_AI_VERIFY);
         }
+        var rawVerdict = String(res.verdict || 'UNCLEAR').toUpperCase();
+        var isManual = Boolean(res.manualFallback) || rawVerdict === 'MANUAL_REVIEW';
         PAY_AI_VERIFY = {
-          status: String(res.verdict || 'UNCLEAR'),
-          summary: String(res.summary || ''),
+          status: isManual ? 'MANUAL_REVIEW' : rawVerdict,
+          summary: String(res.summary || (isManual ? manualNotice : '')),
           txRef: String(res.txRef || ''),
           amountSdg: Number(res.amountSdg) || 0,
           bankName: String(res.bankName || '')
@@ -14636,14 +14645,13 @@ function runSmartReceiptInspection_(base64Data, mimeType) {
           else if (bn.indexOf('فوري') > -1 || bn.indexOf('فيصل') > -1) methodSel.value = 'فوري';
           else if (bn.indexOf('أوكاش') > -1 || bn.indexOf('اوكاش') > -1) methodSel.value = 'أوكاش';
         }
-        renderAiReceiptStatusBox_(PAY_AI_VERIFY.status, PAY_AI_VERIFY.summary);
+        renderAiReceiptStatusBox_(PAY_AI_VERIFY.status, PAY_AI_VERIFY.summary || manualNotice);
         finish(PAY_AI_VERIFY);
       })
       .withFailureHandler(function() {
-        clearTimeout(timer);
-        if (reqSeq !== PAY_AI_SEQ) return finish(null);
-        PAY_AI_VERIFY = { status: 'UNCLEAR', summary: '', txRef: '', amountSdg: 0, bankName: '' };
-        renderAiReceiptStatusBox_('UNCLEAR', 'ℹ️ تعذر الفحص الآلي الآن — اكتب رقم العملية يدوياً وأرسل الطلب.');
+        if (settled || reqSeq !== PAY_AI_SEQ) return finish(null);
+        PAY_AI_VERIFY = { status: 'MANUAL_REVIEW', summary: manualNotice, txRef: '', amountSdg: 0, bankName: '' };
+        renderAiReceiptStatusBox_('MANUAL_REVIEW', manualNotice);
         finish(PAY_AI_VERIFY);
       })
       .inspectPaymentReceiptAI({
@@ -14872,12 +14880,30 @@ async function submitPaymentRequestUI() {
 
   if (PAY_AI_VERIFY.status === 'CHECKING' && PAY_AI_PROMISE) {
     showLoader('🔍 جاري إكمال الفحص الذكي لإشعار التحويل...');
-    try { await PAY_AI_PROMISE; } catch (e) {}
-    hideLoader();
+    var raceTimer = null;
+    try {
+      await Promise.race([
+        PAY_AI_PROMISE,
+        new Promise(function(resolve) {
+          raceTimer = setTimeout(function() { resolve('TIMEOUT'); }, 8000);
+        })
+      ]);
+    } catch (e) {
+    } finally {
+      if (raceTimer) {
+        clearTimeout(raceTimer);
+        raceTimer = null;
+      }
+      hideLoader();
+    }
   }
 
+  
   if (PAY_AI_VERIFY.status === 'CHECKING') {
-    return showToast('⏳ ما زال الفحص الذكي لصورة الإشعار جارياً، انتظر لحظة ثم أعد الضغط على إرسال.');
+    var fallbackManualMsg = 'ℹ️ تم استلام صورة الإشعار — بانتظار المراجعة اليدوية من الإدارة.';
+    PAY_AI_SEQ++;
+    PAY_AI_VERIFY = { status: 'MANUAL_REVIEW', summary: fallbackManualMsg, txRef: '', amountSdg: 0, bankName: '' };
+    renderAiReceiptStatusBox_('MANUAL_REVIEW', fallbackManualMsg);
   }
   if (PAY_AI_VERIFY.status === 'DUPLICATE') {
     return showToast('🚨 رقم العملية في هذا الإشعار مُستخدم مسبقاً. يرجى رفع إشعار تحويل جديد.');
