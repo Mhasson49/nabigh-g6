@@ -49333,5 +49333,2521 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
     }
   }, 4500);
 })();
-</script></body>
+</script><style>
+   
+  .nab-ib-entry-wrap {
+    margin: 0 0 12px 0;
+    direction: rtl;
+  }
+  .nab-ib-entry-btn {
+    width: 100%;
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 16px;
+    padding: 13px 15px;
+    background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%);
+    color: #ffffff;
+    cursor: pointer;
+    text-align: right;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 8px 22px rgba(29, 78, 216, 0.22);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  }
+  .nab-ib-entry-btn.is-lab {
+    background: linear-gradient(135deg, #0f766e 0%, #3730a3 58%, #4338ca 100%);
+    border-color: rgba(167, 139, 250, 0.55);
+    box-shadow: 0 8px 24px rgba(67, 56, 202, 0.26);
+  }
+  .nab-ib-entry-btn:hover {
+    filter: brightness(1.04);
+    box-shadow: 0 10px 26px rgba(29, 78, 216, 0.3);
+  }
+  .nab-ib-entry-btn:active {
+    transform: scale(0.985);
+  }
+  .nab-ib-entry-main {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+  .nab-ib-entry-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.45;
+    color: #ffffff;
+  }
+  .nab-ib-entry-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .nab-ib-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+  }
+  .nab-ib-pill.lab {
+    background: rgba(250, 204, 21, 0.24);
+    color: #fef08a;
+    border-color: rgba(250, 204, 21, 0.45);
+  }
+  .nab-ib-pill.offline-ok {
+    background: rgba(34, 197, 94, 0.26);
+    color: #dcfce7;
+    border-color: rgba(74, 222, 128, 0.5);
+  }
+  .nab-ib-entry-cta {
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 8px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+   
+  #nab-ib-modal.nab-ib-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9996;
+    background: rgba(15, 23, 42, 0.76);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    direction: rtl;
+    box-sizing: border-box;
+  }
+  #nab-ib-modal.nab-ib-overlay.hidden {
+    display: none !important;
+  }
+  #nab-ib-modal * {
+    box-sizing: border-box;
+  }
+  #nab-ib-modal .nab-ib-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 94vh;
+    background: #f8fafc;
+    color: #0f172a;
+    border-radius: 22px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+  }
+  @media (max-width: 600px) {
+    #nab-ib-modal.nab-ib-overlay {
+      padding: 0;
+    }
+    #nab-ib-modal .nab-ib-sheet {
+      max-width: 100%;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-height: 100%;
+      border-radius: 0;
+      border: none;
+    }
+    .nab-ib-entry-btn {
+      padding: 12px 13px;
+      gap: 9px;
+    }
+    .nab-ib-entry-title {
+      font-size: 13.5px;
+    }
+    .nab-ib-entry-cta {
+      padding: 7px 9px;
+      font-size: 11.5px;
+    }
+  }
+
+   
+  #nab-ib-modal .nab-ib-head {
+    background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%);
+    color: #ffffff;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px 14px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #nab-ib-modal .nab-ib-head.is-lab {
+    background: linear-gradient(135deg, #0f766e 0%, #3730a3 100%);
+  }
+  #nab-ib-modal .nab-ib-head-info {
+    min-width: 0;
+    flex: 1;
+  }
+  #nab-ib-modal .nab-ib-head-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.94;
+    margin-bottom: 4px;
+  }
+  #nab-ib-modal .nab-ib-head-tag {
+    background: rgba(255, 255, 255, 0.18);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  #nab-ib-modal .nab-ib-head-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: #ffffff;
+  }
+  #nab-ib-modal .nab-ib-close-btn {
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(15, 23, 42, 0.28);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 1.2;
+  }
+  #nab-ib-modal .nab-ib-close-btn:active {
+    transform: scale(0.95);
+  }
+
+   
+  #nab-ib-modal .nab-ib-main {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    background: #f8fafc;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+   
+  #nab-ib-modal .hook-banner {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-bottom: 1.5px solid #fcd34d;
+    padding: 10px 14px;
+    color: #78350f;
+    font-size: 12.8px;
+    line-height: 1.6;
+  }
+  #nab-ib-modal .hook-banner b {
+    color: #b45309;
+    display: inline-block;
+    margin-left: 4px;
+  }
+
+   
+  #nab-ib-modal .recite-warn {
+    background: #ecfdf5;
+    border-bottom: 1.5px solid #6ee7b7;
+    color: #065f46;
+    padding: 9px 14px;
+    font-size: 12.2px;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+
+   
+  #nab-ib-modal .nab-ib-parts-bar {
+    display: flex;
+    gap: 7px;
+    padding: 8px 12px;
+    background: #eef2ff;
+    border-bottom: 1px solid #c7d2fe;
+  }
+  #nab-ib-modal .nab-ib-part-btn {
+    flex: 1;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 12.2px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  #nab-ib-modal .nab-ib-part-btn.active {
+    background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%);
+    color: #ffffff;
+    border-color: #1d4ed8;
+    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.24);
+  }
+  #nab-ib-modal .nab-ib-part-dur {
+    font-size: 10.8px;
+    opacity: 0.85;
+    font-weight: 700;
+  }
+
+   
+  #nab-ib-modal .nab-ib-audio-bar {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: #eff6ff;
+    border-bottom: 1px solid #dbeafe;
+    padding: 10px 12px 9px 12px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+  }
+  #nab-ib-modal .nab-ib-audio-bar audio {
+    width: 100%;
+    height: 38px;
+    display: block;
+  }
+  #nab-ib-modal .nab-ib-audio-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 7px;
+    font-size: 11.8px;
+    color: #334155;
+  }
+  #nab-ib-modal .nab-ib-clock {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    color: #1e3a8a;
+    background: #dbeafe;
+    padding: 3px 8px;
+    border-radius: 7px;
+  }
+  #nab-ib-modal .nab-ib-speed-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  #nab-ib-modal .nab-ib-speed-btns button {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 11.2px;
+    cursor: pointer;
+    font-weight: 800;
+    font-family: inherit;
+    direction: ltr;
+  }
+  #nab-ib-modal .nab-ib-speed-btns button.active {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #1d4ed8;
+  }
+  #nab-ib-modal .nab-ib-save-btn {
+    border: 1px solid #0284c7;
+    background: #ffffff;
+    color: #0369a1;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  #nab-ib-modal .nab-ib-save-btn.saved {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #166534;
+  }
+  #nab-ib-modal .nab-ib-save-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+  #nab-ib-modal .nab-ib-audio-err {
+    margin-top: 7px;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 11.8px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+   
+  #nab-ib-modal .nab-ib-scene-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+  }
+  #nab-ib-modal .nab-ib-scene-tab {
+    flex-shrink: 0;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  #nab-ib-modal .nab-ib-scene-tab.active {
+    background: #4338ca;
+    color: #ffffff;
+    border-color: #4338ca;
+    box-shadow: 0 3px 8px rgba(67, 56, 202, 0.25);
+  }
+
+   
+  #nab-ib-modal .nab-ib-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  #nab-ib-modal .scene-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    padding: 12px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  #nab-ib-modal .scene-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  #nab-ib-modal .scene-badge {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #3730a3;
+    font-size: 11.2px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  #nab-ib-modal .scene-svg-tag {
+    display: inline-block;
+    background: #f3e8ff;
+    color: #6b21a8;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  #nab-ib-modal .scene-title {
+    margin: 0 0 9px 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.45;
+  }
+  #nab-ib-modal .highlight-note {
+    margin-top: 10px;
+    background: #fef9c3;
+    border-right: 4px solid #eab308;
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 12.4px;
+    color: #713f12;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+
+   
+  #nab-ib-modal .step-scrubber {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 8px;
+    margin-bottom: 10px;
+  }
+  #nab-ib-modal .step-scrubber .lbl {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 800;
+    margin-left: 4px;
+  }
+  #nab-ib-modal .step-pill {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    border-radius: 7px;
+    padding: 3px 9px;
+    font-size: 11.2px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  #nab-ib-modal .step-pill.active {
+    background: #0f766e;
+    color: #ffffff;
+    border-color: #0f766e;
+  }
+
+  #nab-ib-modal .rev-item {
+    transition: opacity 0.35s ease, transform 0.35s ease, box-shadow 0.3s ease;
+  }
+  #nab-ib-modal .rev-upcoming {
+    opacity: 0.22;
+    transform: translateY(4px);
+    filter: grayscale(0.5);
+  }
+  #nab-ib-modal .rev-shown {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  #nab-ib-modal .rev-current {
+    opacity: 1;
+    transform: translateY(0);
+    box-shadow: 0 0 0 2px #0ea5e9, 0 4px 12px rgba(14, 165, 233, 0.2);
+  }
+
+   
+  #nab-ib-modal .svg-lab-wrap {
+    background: linear-gradient(180deg, #f8fafc, #eff6ff);
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 9px;
+  }
+  #nab-ib-modal .svg-lab-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+  #nab-ib-modal .svg-caption {
+    font-size: 11.5px;
+    color: #475569;
+    text-align: center;
+    margin-top: 6px;
+    font-weight: 700;
+  }
+  #nab-ib-modal .svg-layer {
+    transition: opacity 0.45s ease, filter 0.35s ease;
+  }
+  #nab-ib-modal .svg-dim {
+    opacity: 0.14;
+  }
+  #nab-ib-modal .svg-on {
+    opacity: 1;
+  }
+  #nab-ib-modal .svg-glow {
+    opacity: 1;
+    filter: drop-shadow(0 0 5px rgba(14, 165, 233, 0.78));
+  }
+  @keyframes nabIbDashFlow {
+    to { stroke-dashoffset: -28; }
+  }
+  #nab-ib-modal .flow-anim {
+    stroke-dasharray: 8 6;
+    animation: nabIbDashFlow 1.2s linear infinite;
+  }
+
+   
+  #nab-ib-modal .v-chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #nab-ib-modal .v-chip {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 9px;
+    text-align: center;
+  }
+  #nab-ib-modal .v-chip .ic { font-size: 19px; }
+  #nab-ib-modal .v-chip .lb { font-size: 12.8px; font-weight: 800; color: #0f172a; margin-top: 3px; }
+  #nab-ib-modal .v-chip .sb { font-size: 11.2px; color: #64748b; margin-top: 2px; }
+
+  #nab-ib-modal .v-rule-formula {
+    background: #eef2ff;
+    border: 2px solid #6366f1;
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-weight: 800;
+    color: #1e1b4b;
+    text-align: center;
+    font-size: 13.4px;
+    line-height: 1.55;
+  }
+  #nab-ib-modal .v-rule-myth {
+    background: #fff7ed;
+    border: 1px solid #fb923c;
+    color: #9a3412;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 12.2px;
+    font-weight: 700;
+    margin-top: 8px;
+    line-height: 1.55;
+  }
+  #nab-ib-modal .v-list {
+    margin: 9px 0 0 0;
+    padding: 0 20px 0 0;
+    font-size: 12.8px;
+    line-height: 1.75;
+    color: #1e293b;
+  }
+
+  #nab-ib-modal .v-set {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+  }
+  #nab-ib-modal .v-set-name {
+    font-weight: 800;
+    font-size: 12.8px;
+    color: #1d4ed8;
+    margin-bottom: 6px;
+  }
+  #nab-ib-modal .v-el-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #nab-ib-modal .v-el {
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12.2px;
+    font-weight: 800;
+  }
+
+  #nab-ib-modal .v-comp {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 380px) {
+    #nab-ib-modal .v-comp {
+      grid-template-columns: 1fr;
+    }
+  }
+  #nab-ib-modal .v-comp-col {
+    border-radius: 11px;
+    padding: 9px;
+    font-size: 12px;
+  }
+  #nab-ib-modal .v-comp-col.left {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #14532d;
+  }
+  #nab-ib-modal .v-comp-col.right {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #7f1d1d;
+  }
+  #nab-ib-modal .v-comp-col h4 {
+    margin: 0 0 6px 0;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  #nab-ib-modal .v-comp-col ul {
+    margin: 0;
+    padding: 0 15px 0 0;
+    line-height: 1.65;
+  }
+
+  #nab-ib-modal .v-quad {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  #nab-ib-modal .v-qcell {
+    border-radius: 11px;
+    padding: 10px 8px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 12.8px;
+  }
+  #nab-ib-modal .tone-red {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+  #nab-ib-modal .tone-blue {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #93c5fd;
+  }
+  #nab-ib-modal .tone-purple {
+    background: #f3e8ff;
+    color: #6b21a8;
+    border: 1px solid #d8b4fe;
+  }
+  #nab-ib-modal .tone-green {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+  #nab-ib-modal .tone-amber {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+
+  #nab-ib-modal .v-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #nab-ib-modal .v-rowcard {
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    font-size: 12.6px;
+    line-height: 1.55;
+    color: #0f172a;
+  }
+  #nab-ib-modal .v-rowcard b { color: #0f172a; }
+  #nab-ib-modal .v-en-line {
+    direction: ltr;
+    text-align: left;
+    font-weight: 800;
+    color: #1d4ed8;
+    font-size: 13.4px;
+  }
+  #nab-ib-modal .v-ar-sub {
+    color: #475569;
+    font-size: 12px;
+    margin-top: 3px;
+  }
+
+   
+  #nab-ib-modal .nab-ib-nav-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #nab-ib-modal .nab-ib-nav-btn {
+    flex: 1;
+    border: none;
+    border-radius: 11px;
+    padding: 9px 12px;
+    font-size: 12.6px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+  }
+  #nab-ib-modal .nab-ib-nav-btn.prev {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  #nab-ib-modal .nab-ib-nav-btn.next {
+    background: #4338ca;
+    color: #ffffff;
+  }
+  #nab-ib-modal .nab-ib-nav-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+   
+  #nab-ib-modal .quiz-box {
+    background: #f0f9ff;
+    border: 1.5px solid #bae6fd;
+    border-radius: 15px;
+    padding: 12px;
+  }
+  #nab-ib-modal .quiz-box h4 {
+    margin: 0 0 7px 0;
+    font-size: 13px;
+    font-weight: 800;
+    color: #0369a1;
+  }
+  #nab-ib-modal .quiz-q {
+    font-size: 13.4px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #0f172a;
+    line-height: 1.55;
+  }
+  #nab-ib-modal .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: right;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 6px;
+    font-size: 12.8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 1.45;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  #nab-ib-modal .quiz-opt.correct {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #14532d;
+    font-weight: 800;
+  }
+  #nab-ib-modal .quiz-opt.wrong {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #7f1d1d;
+  }
+  #nab-ib-modal .quiz-reason {
+    font-size: 12.2px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    margin-top: 6px;
+    background: #ffffff;
+    border: 1px solid #7dd3fc;
+    color: #0c4a6e;
+    line-height: 1.6;
+  }
+
+   
+  #nab-ib-modal .nab-ib-state-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 24px 16px;
+    text-align: center;
+    color: #475569;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.7;
+  }
+</style>
+
+<script>
+
+
+const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@main/";
+
+(function initNabighInteractiveBoard_() {
+  var MANIFEST_LS_KEY = "nabigh_audio_manifest_v1";
+  var MANIFEST_TTL_MS = 60 * 60 * 1000; 
+  var OFFLINE_CACHE_NAME = "nabigh-audio-offline-v1";
+  var BOARD_LS_PREFIX = "nabigh_iboard_json_v1_";
+  var FETCH_TIMEOUT_MS = 9000;
+
+  var SUBJECT_LABELS = {
+    ISL_G6: "التربية الإسلامية",
+    ARB_G6: "اللغة العربية",
+    HIS_G6: "التاريخ",
+    MAT_G6: "الرياضيات",
+    SCI_G6: "العلوم",
+    GEO_G6: "الجغرافيا",
+    ICT_G6: "تكنولوجيا المعلومات",
+    ENG_G6: "اللغة الإنجليزية"
+  };
+
+  var TEMPLATE_LABELS = {
+    math_board: "📐 سبورة رياضيات متزامنة",
+    science_lab: "🔬 مختبر علوم تفاعلي",
+    english_capsule: "🎧 كبسولة استماع إنجليزي",
+    surah_meaning: "🕌 معاني ومقاصد سورة",
+    islamic_council: "🕌 مجلس إيماني",
+    arabic_podcast: "🎙️ بودكاست عربي أدبي",
+    history_story: "📜 بودكاست تاريخي قصصي",
+    geo_journey: "🌍 رحلة جغرافية",
+    ict_capsule: "💻 كبسولة تكنولوجيا"
+  };
+
+  
+  var manifestData = null;
+  var manifestFetchedAt = 0;
+  var manifestPromise = null;
+  var bgRefreshedThisSession = false;
+  var boardMemCache = {};
+
+  
+  var isModalOpen = false;
+  var openToken = 0;
+  var activeBaseCode = "";
+  var activeParts = [];
+  var activePartIdx = 0;
+  var activeEntry = null;
+  var activeBoard = null;
+  var activeSceneIdx = 0;
+  var activeStep = 1; 
+  var autoProgressive = true;
+  var quizSelectedIdx = null;
+  var currentRate = 1;
+  var activeAudioBlobUrl = "";
+  var isCurrentSavedOffline = false;
+  var isSavingOffline = false;
+  var prevBodyOverflow = "";
+
+   
+  function esc_(s) {
+    if (s === undefined || s === null) return "";
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function toast_(msg) {
+    try {
+      if (typeof window.showToast === "function") {
+        window.showToast(msg);
+      }
+    } catch (e) {}
+  }
+
+  function isOnline_() {
+    try {
+      return typeof navigator === "undefined" || navigator.onLine !== false;
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function formatSec_(sec) {
+    var s = Math.max(0, Math.floor(Number(sec || 0)));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function formatDurationBadge_(sec) {
+    var s = Math.max(0, Math.round(Number(sec || 0)));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r + " د";
+  }
+
+  function formatSizeBadge_(sizeKB) {
+    var kb = Number(sizeKB || 0);
+    if (!kb || isNaN(kb) || kb <= 0) return "";
+    var mb = kb / 1024;
+    if (mb < 0.1) return Math.round(kb) + " KB";
+    return mb.toFixed(1) + " MB";
+  }
+
+  function resolveCdnUrl_(relPath) {
+    var p = String(relPath || "").trim().replace(/^\/+/, "");
+    if (!p) return "";
+    if (/^https?:\/\//i.test(p)) return p;
+    return NABIGH_AUDIO_CDN + p;
+  }
+
+  function fetchWithTimeout_(url, timeoutMs) {
+    var ms = timeoutMs || FETCH_TIMEOUT_MS;
+    if (typeof AbortController === "function") {
+      var ctrl = new AbortController();
+      var tid = setTimeout(function() {
+        try { ctrl.abort(); } catch (e) {}
+      }, ms);
+      return fetch(url, { signal: ctrl.signal }).then(
+        function(res) { clearTimeout(tid); return res; },
+        function(err) { clearTimeout(tid); throw err; }
+      );
+    }
+    return new Promise(function(resolve, reject) {
+      var done = false;
+      var tid2 = setTimeout(function() {
+        if (!done) { done = true; reject(new Error("timeout")); }
+      }, ms);
+      fetch(url).then(
+        function(res) { if (!done) { done = true; clearTimeout(tid2); resolve(res); } },
+        function(err) { if (!done) { done = true; clearTimeout(tid2); reject(err); } }
+      );
+    });
+  }
+
+   
+  function readStoredManifest_() {
+    try {
+      var raw = localStorage.getItem(MANIFEST_LS_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.manifest && parsed.manifest.lessons && typeof parsed.manifest.lessons === "object") {
+        return {
+          fetchedAt: Number(parsed.fetchedAt || 0),
+          manifest: parsed.manifest
+        };
+      }
+      
+      if (parsed && parsed.lessons && typeof parsed.lessons === "object") {
+        return { fetchedAt: 0, manifest: parsed };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function writeStoredManifest_(data) {
+    try {
+      var now = Date.now();
+      localStorage.setItem(MANIFEST_LS_KEY, JSON.stringify({
+        fetchedAt: now,
+        manifest: data
+      }));
+      manifestFetchedAt = now;
+    } catch (e) {}
+  }
+
+  function hydrateManifestSync_() {
+    if (manifestData && manifestData.lessons) return manifestData;
+    var stored = readStoredManifest_();
+    if (stored && stored.manifest) {
+      manifestData = stored.manifest;
+      manifestFetchedAt = stored.fetchedAt || 0;
+      return manifestData;
+    }
+    return null;
+  }
+
+  function fetchManifestNetwork_(silentBg) {
+    if (manifestPromise) return manifestPromise;
+    if (!isOnline_()) {
+      return Promise.resolve(hydrateManifestSync_());
+    }
+    var url = NABIGH_AUDIO_CDN + "audio_manifest.json";
+    manifestPromise = fetchWithTimeout_(url, FETCH_TIMEOUT_MS)
+      .then(function(res) {
+        if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
+        return res.json();
+      })
+      .then(function(data) {
+        manifestPromise = null;
+        if (data && data.lessons && typeof data.lessons === "object") {
+          manifestData = data;
+          writeStoredManifest_(data);
+          bgRefreshedThisSession = true;
+          mountEntryButtonForCurrentLesson_();
+          return data;
+        }
+        return hydrateManifestSync_();
+      })
+      .catch(function() {
+        manifestPromise = null;
+        return hydrateManifestSync_();
+      });
+    return manifestPromise;
+  }
+
+  function loadManifest_(forceRefresh) {
+    var cached = hydrateManifestSync_();
+    var age = Date.now() - (manifestFetchedAt || 0);
+    var isFresh = Boolean(cached && manifestFetchedAt > 0 && age < MANIFEST_TTL_MS);
+
+    if (!isOnline_()) {
+      return Promise.resolve(cached);
+    }
+    if (!forceRefresh && isFresh) {
+      
+      if (!bgRefreshedThisSession) {
+        bgRefreshedThisSession = true;
+        setTimeout(function() { fetchManifestNetwork_(true); }, 1200);
+      }
+      return Promise.resolve(cached);
+    }
+    return fetchManifestNetwork_(Boolean(cached));
+  }
+
+  function getLessonParts_(lessonCode) {
+    var code = String(lessonCode || "").trim();
+    if (!code) return [];
+    var m = hydrateManifestSync_();
+    if (!m || !m.lessons || typeof m.lessons !== "object") return [];
+    var lessons = m.lessons;
+
+    
+    if (Object.prototype.hasOwnProperty.call(lessons, code)) {
+      if (/_P[12]$/.test(code)) {
+        var base = code.replace(/_P[12]$/, "");
+        var siblingParts = [];
+        if (Object.prototype.hasOwnProperty.call(lessons, base + "_P1")) siblingParts.push(lessons[base + "_P1"]);
+        if (Object.prototype.hasOwnProperty.call(lessons, base + "_P2")) siblingParts.push(lessons[base + "_P2"]);
+        if (siblingParts.length > 0) return siblingParts;
+      }
+      return [lessons[code]];
+    }
+
+    
+    var found = [];
+    if (Object.prototype.hasOwnProperty.call(lessons, code + "_P1")) found.push(lessons[code + "_P1"]);
+    if (Object.prototype.hasOwnProperty.call(lessons, code + "_P2")) found.push(lessons[code + "_P2"]);
+    return found;
+  }
+
+  function getLessonEntry_(lessonCode) {
+    var code = String(lessonCode || "").trim();
+    if (!code) return null;
+    var m = hydrateManifestSync_();
+    if (!m || !m.lessons || typeof m.lessons !== "object") return null;
+    if (Object.prototype.hasOwnProperty.call(m.lessons, code)) {
+      return m.lessons[code];
+    }
+    var parts = getLessonParts_(code);
+    return parts.length > 0 ? parts[0] : null;
+  }
+
+  function hasInteractiveLesson(lessonCode) {
+    return getLessonParts_(lessonCode).length > 0;
+  }
+
+   
+  function hasCacheApi_() {
+    try {
+      return typeof window !== "undefined" && typeof window.caches !== "undefined" && window.caches && typeof window.caches.open === "function";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function readCachedResponse_(url) {
+    if (!url || !hasCacheApi_()) return Promise.resolve(null);
+    return window.caches.open(OFFLINE_CACHE_NAME)
+      .then(function(cache) { return cache.match(url); })
+      .then(function(res) { return res || null; })
+      .catch(function() { return null; });
+  }
+
+  function isLessonCachedOffline_(entry) {
+    if (!entry || !hasCacheApi_()) return Promise.resolve(false);
+    var audioUrl = resolveCdnUrl_(entry.audio);
+    var boardUrl = resolveCdnUrl_(entry.board);
+    if (!audioUrl || !boardUrl) return Promise.resolve(false);
+    return window.caches.open(OFFLINE_CACHE_NAME)
+      .then(function(cache) {
+        return Promise.all([cache.match(audioUrl), cache.match(boardUrl)]);
+      })
+      .then(function(pair) {
+        return Boolean(pair && pair[0] && pair[1]);
+      })
+      .catch(function() { return false; });
+  }
+
+  function readBoardFromLsFallback_(lessonCode) {
+    try {
+      var raw = localStorage.getItem(BOARD_LS_PREFIX + lessonCode);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeBoardToLsFallback_(lessonCode, boardObj) {
+    try {
+      localStorage.setItem(BOARD_LS_PREFIX + lessonCode, JSON.stringify(boardObj));
+    } catch (e) {}
+  }
+
+  function loadBoardData_(entry) {
+    var code = String((entry && entry.lessonCode) || "").trim();
+    var boardUrl = resolveCdnUrl_(entry && entry.board);
+    if (!boardUrl) return Promise.reject(new Error("مسار ملف السبورة غير متوفر"));
+
+    
+    return readCachedResponse_(boardUrl).then(function(cachedRes) {
+      if (cachedRes) {
+        return cachedRes.json().then(function(jsonObj) {
+          if (jsonObj) {
+            boardMemCache[code] = jsonObj;
+            return jsonObj;
+          }
+          throw new Error("ملف السبورة المخزن غير صالح");
+        }).catch(function() { return null; });
+      }
+      return null;
+    }).then(function(fromCache) {
+      if (fromCache) return fromCache;
+      if (boardMemCache[code]) return boardMemCache[code];
+
+      
+      if (isOnline_()) {
+        return fetchWithTimeout_(boardUrl, FETCH_TIMEOUT_MS)
+          .then(function(res) {
+            if (!res || !res.ok) throw new Error("تعذر تحميل السبورة (" + (res ? res.status : 0) + ")");
+            return res.json();
+          })
+          .then(function(jsonObj) {
+            boardMemCache[code] = jsonObj;
+            writeBoardToLsFallback_(code, jsonObj);
+            return jsonObj;
+          })
+          .catch(function(err) {
+            var lsB = readBoardFromLsFallback_(code);
+            if (lsB) return lsB;
+            throw err;
+          });
+      }
+
+      
+      var offlineB = readBoardFromLsFallback_(code);
+      if (offlineB) return offlineB;
+      throw new Error("أنت غير متصل بالإنترنت ولم يتم حفظ هذا الدرس أوفلاين بعد.");
+    });
+  }
+
+  function resolveAudioSource_(entry) {
+    var audioUrl = resolveCdnUrl_(entry && entry.audio);
+    if (!audioUrl) return Promise.resolve({ src: "", fromCache: false });
+    return readCachedResponse_(audioUrl).then(function(cachedRes) {
+      if (!cachedRes) return { src: audioUrl, fromCache: false };
+      return cachedRes.blob().then(function(blob) {
+        var safeBlob = (blob && blob.type) ? blob : new Blob([blob], { type: "audio/mpeg" });
+        var objUrl = URL.createObjectURL(safeBlob);
+        return { src: objUrl, fromCache: true, isBlob: true };
+      }).catch(function() {
+        return { src: audioUrl, fromCache: false };
+      });
+    });
+  }
+
+  function saveCurrentLessonOffline_() {
+    if (!activeEntry || isSavingOffline) return;
+    if (isCurrentSavedOffline) {
+      toast_("✅ هذا الدرس محفوظ بالفعل للاستماع بدون إنترنت.");
+      return;
+    }
+    if (!hasCacheApi_()) {
+      
+      if (activeBoard && activeEntry.lessonCode) {
+        writeBoardToLsFallback_(activeEntry.lessonCode, activeBoard);
+      }
+      toast_("ℹ️ متصفح الجهاز الحالي لا يدعم تخزين الصوتيات في Cache API، يمكنك الاستماع مباشرة عند توفر الإنترنت.");
+      return;
+    }
+    if (!isOnline_()) {
+      toast_("📴 يلزم اتصال بالإنترنت لحفظ الدرس للاستماع أوفلاين لأول مرة.");
+      return;
+    }
+
+    var entryRef = activeEntry;
+    var audioUrl = resolveCdnUrl_(entryRef.audio);
+    var boardUrl = resolveCdnUrl_(entryRef.board);
+    if (!audioUrl || !boardUrl) return;
+
+    isSavingOffline = true;
+    updateSaveBtnUI_();
+
+    Promise.all([
+      fetchWithTimeout_(audioUrl, 25000),
+      fetchWithTimeout_(boardUrl, 12000)
+    ]).then(function(responses) {
+      var audRes = responses[0];
+      var brdRes = responses[1];
+      if (!audRes || audRes.status !== 200) throw new Error("تعذّر تنزيل ملف الصوت (" + (audRes ? audRes.status : 0) + ")");
+      if (!brdRes || brdRes.status !== 200) throw new Error("تعذّر تنزيل ملف السبورة (" + (brdRes ? brdRes.status : 0) + ")");
+      return window.caches.open(OFFLINE_CACHE_NAME).then(function(cache) {
+        return Promise.all([
+          cache.put(audioUrl, audRes.clone()),
+          cache.put(boardUrl, brdRes.clone())
+        ]);
+      });
+    }).then(function() {
+      isSavingOffline = false;
+      if (activeEntry && activeEntry.lessonCode === entryRef.lessonCode) {
+        isCurrentSavedOffline = true;
+        updateSaveBtnUI_();
+      }
+      updateEntryOfflinePill_(activeBaseCode || entryRef.lessonCode, true);
+      toast_("✅ تم حفظ الصوت والسبورة للاستماع بدون إنترنت!");
+    }).catch(function(err) {
+      isSavingOffline = false;
+      updateSaveBtnUI_();
+      toast_("⚠️ تعذّر الحفظ أوفلاين: " + ((err && err.message) || "حاول مجدداً عند تحسّن الشبكة"));
+    });
+  }
+
+   
+  function getSceneStepCount_(sc) {
+    if (!sc || !sc.visual) return 1;
+    var v = sc.visual;
+    if (v.type === "svg_diagram") return Math.max(1, (Array.isArray(v.steps) && v.steps.length) ? v.steps.length : 4);
+    if (v.type === "chips_grid" || v.type === "checklist" || v.type === "component_cards" || v.type === "vessel_cards" || v.type === "vocab_cards" || v.type === "qa_pairs") {
+      return Math.max(1, Array.isArray(v.items) ? v.items.length : 1);
+    }
+    if (v.type === "process_steps" || v.type === "equation_steps") {
+      return Math.max(1, Array.isArray(v.steps) ? v.steps.length : 1);
+    }
+    if (v.type === "timeline_cards") return Math.max(1, Array.isArray(v.events) ? v.events.length : 1);
+    if (v.type === "chant_lines") return Math.max(1, Array.isArray(v.lines) ? v.lines.length : 1);
+    if (v.type === "set_cards") return Math.max(1, Array.isArray(v.sets) ? v.sets.length : 1);
+    if (v.type === "quad_grid") return 4;
+    if (v.type === "comparison") return 2;
+    return 1;
+  }
+
+  function stepClass_(itemIndex1Based) {
+    if (activeStep >= 99) return "rev-item rev-shown";
+    if (itemIndex1Based < activeStep) return "rev-item rev-shown";
+    if (itemIndex1Based === activeStep) return "rev-item rev-current";
+    return "rev-item rev-upcoming";
+  }
+
+  function svgLayerClass_(stepIndex1Based) {
+    if (activeStep >= 99) return "svg-layer svg-on";
+    if (stepIndex1Based < activeStep) return "svg-layer svg-on";
+    if (stepIndex1Based === activeStep) return "svg-layer svg-glow";
+    return "svg-layer svg-dim";
+  }
+
+   
+  function renderScienceSVG(diagramId) {
+    var L = function(n) { return svgLayerClass_(n); };
+    var flow = function(n) { return activeStep >= n ? "flow-anim" : ""; };
+
+    if (diagramId === "blood_flow") {
+      return '' +
+      '<svg viewBox="0 0 360 225" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="360" height="225" rx="10" fill="#f8fafc"/>' +
+        '<g class="' + L(2) + '">' +
+          '<ellipse cx="145" cy="38" rx="34" ry="22" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>' +
+          '<ellipse cx="215" cy="38" rx="34" ry="22" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>' +
+          '<text x="180" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">الرئتان (تنقية O₂)</text>' +
+        '</g>' +
+        '<g class="' + L(2) + '">' +
+          '<path d="M 142 94 C 102 82, 102 48, 114 40" fill="none" stroke="#2563eb" stroke-width="3.2" class="' + flow(2) + '"/>' +
+          '<polygon points="116,35 108,42 117,45" fill="#2563eb"/>' +
+          '<text x="64" y="62" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">شريان رئوي</text>' +
+          '<text x="64" y="74" text-anchor="middle" font-size="8.5" fill="#3b82f6">(CO₂)</text>' +
+          '<path d="M 246 40 C 260 48, 258 82, 218 94" fill="none" stroke="#dc2626" stroke-width="3.2" class="' + flow(2) + '"/>' +
+          '<polygon points="214,95 223,90 222,99" fill="#dc2626"/>' +
+          '<text x="296" y="62" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">وريد رئوي ⭐</text>' +
+          '<text x="296" y="74" text-anchor="middle" font-size="8.5" fill="#dc2626">(أكسجين O₂)</text>' +
+        '</g>' +
+        '<g class="' + L(1) + '">' +
+          '<rect x="132" y="82" width="96" height="66" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="2.5"/>' +
+          '<line x1="180" y1="82" x2="180" y2="148" stroke="#e11d48" stroke-width="1.6"/>' +
+          '<line x1="132" y1="115" x2="228" y2="115" stroke="#e11d48" stroke-width="1.6"/>' +
+          '<rect x="135" y="85" width="43" height="28" rx="6" fill="#dbeafe"/>' +
+          '<rect x="182" y="85" width="43" height="28" rx="6" fill="#fee2e2"/>' +
+          '<rect x="135" y="117" width="43" height="28" rx="6" fill="#bfdbfe"/>' +
+          '<rect x="182" y="117" width="43" height="28" rx="6" fill="#fecaca"/>' +
+          '<text x="156" y="102" text-anchor="middle" font-size="9" font-weight="800" fill="#1e3a8a">أذين أيمن</text>' +
+          '<text x="203" y="102" text-anchor="middle" font-size="9" font-weight="800" fill="#991b1b">أذين أيسر</text>' +
+          '<text x="156" y="135" text-anchor="middle" font-size="9" font-weight="800" fill="#1e3a8a">بطين أيمن</text>' +
+          '<text x="203" y="135" text-anchor="middle" font-size="9" font-weight="800" fill="#991b1b">بطين أيسر</text>' +
+        '</g>' +
+        '<g class="' + L(3) + '">' +
+          '<path d="M 226 132 C 282 142, 282 184, 240 192" fill="none" stroke="#dc2626" stroke-width="3.2" class="' + flow(3) + '"/>' +
+          '<polygon points="236,193 245,188 245,197" fill="#dc2626"/>' +
+          '<text x="304" y="164" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">الشرايين</text>' +
+          '<text x="304" y="176" text-anchor="middle" font-size="8.5" fill="#dc2626">(الأورطي • O₂)</text>' +
+          '<path d="M 120 192 C 78 184, 78 142, 132 132" fill="none" stroke="#2563eb" stroke-width="3.2" class="' + flow(3) + '"/>' +
+          '<polygon points="135,131 126,128 127,137" fill="#2563eb"/>' +
+          '<text x="58" y="164" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">الأوردة</text>' +
+          '<text x="58" y="176" text-anchor="middle" font-size="8.5" fill="#3b82f6">(عودة CO₂)</text>' +
+        '</g>' +
+        '<g class="' + L(4) + '">' +
+          '<rect x="115" y="174" width="130" height="38" rx="12" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>' +
+          '<text x="180" y="191" text-anchor="middle" font-size="11" font-weight="800" fill="#581c87">أجزاء الجسم والشعيرات</text>' +
+          '<text x="180" y="205" text-anchor="middle" font-size="9" fill="#6b21a8">تبادل الغازات (O₂ ⇄ CO₂)</text>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    if (diagramId === "refraction_spoon") {
+      return '' +
+      '<svg viewBox="0 0 360 215" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="360" height="215" rx="10" fill="#f8fafc"/>' +
+        '<text x="315" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">وسط: الهواء</text>' +
+        '<text x="315" y="142" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">وسط: الماء</text>' +
+        '<rect x="112" y="42" width="136" height="152" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2.5"/>' +
+        '<rect x="114" y="108" width="132" height="84" rx="6" fill="#bae6fd" fill-opacity="0.72"/>' +
+        '<g class="' + L(2) + '">' +
+          '<line x1="92" y1="108" x2="268" y2="108" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="6 4"/>' +
+          '<text x="64" y="112" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0369a1">السطح الفاصل</text>' +
+        '</g>' +
+        '<g class="' + L(1) + '">' +
+          '<line x1="212" y1="22" x2="178" y2="108" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/>' +
+          '<line x1="212" y1="22" x2="178" y2="108" stroke="#b45309" stroke-width="1.5"/>' +
+          '<text x="155" y="28" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400e">فوق الماء (مستقيم)</text>' +
+        '</g>' +
+        '<g class="' + L(3) + '">' +
+          '<path d="M 150 176 L 178 108 L 106 54" fill="none" stroke="#ef4444" stroke-width="2.8" class="' + flow(3) + '"/>' +
+          '<polygon points="103,52 112,53 107,61" fill="#ef4444"/>' +
+          '<circle cx="88" cy="46" r="11" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>' +
+          '<circle cx="88" cy="46" r="4" fill="#0f172a"/>' +
+          '<text x="88" y="70" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">العين (تراه مكسوراً)</text>' +
+        '</g>' +
+        '<g class="' + L(4) + '">' +
+          '<line x1="178" y1="108" x2="148" y2="184" stroke="#94a3b8" stroke-width="4" stroke-dasharray="4 4"/>' +
+          '<line x1="168" y1="108" x2="132" y2="174" stroke="#d97706" stroke-width="8" stroke-linecap="round"/>' +
+          '<text x="185" y="182" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e3a8a">يظهر مزاحاً بسبب الانكسار</text>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    if (diagramId === "eclipse_geometry") {
+      return '' +
+      '<svg viewBox="0 0 360 225" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="360" height="225" rx="10" fill="#0f172a"/>' +
+        '<circle cx="30" cy="24" r="1.2" fill="#e2e8f0"/><circle cx="120" cy="18" r="1.4" fill="#cbd5e1"/>' +
+        '<circle cx="290" cy="26" r="1.2" fill="#e2e8f0"/><circle cx="335" cy="195" r="1.5" fill="#cbd5e1"/>' +
+        '<g class="' + L(1) + '">' +
+          '<text x="180" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#fde047">اصطفاف الشمس والأرض والقمر على خط مستقيم</text>' +
+        '</g>' +
+        '<g class="' + L(2) + '">' +
+          '<text x="342" y="46" text-anchor="end" font-size="10.5" font-weight="800" fill="#fbbf24">☀️ كسوف الشمس (القمر في الوسط)</text>' +
+          '<circle cx="52" cy="76" r="24" fill="#f59e0b" stroke="#fde047" stroke-width="3"/>' +
+          '<text x="52" y="80" text-anchor="middle" font-size="9.5" font-weight="800" fill="#451a03">الشمس</text>' +
+          '<polygon points="184,67 284,74 284,79 184,85" fill="#475569" fill-opacity="0.82"/>' +
+          '<line x1="76" y1="58" x2="184" y2="67" stroke="#fde047" stroke-width="1.4" class="' + flow(2) + '"/>' +
+          '<line x1="76" y1="94" x2="184" y2="85" stroke="#fde047" stroke-width="1.4" class="' + flow(2) + '"/>' +
+          '<circle cx="184" cy="76" r="9" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/>' +
+          '<text x="184" y="100" text-anchor="middle" font-size="9" font-weight="800" fill="#e2e8f0">القمر (محاق)</text>' +
+          '<circle cx="295" cy="76" r="17" fill="#2563eb" stroke="#60a5fa" stroke-width="2"/>' +
+          '<circle cx="281" cy="76" r="4" fill="#020617"/>' +
+          '<text x="295" y="106" text-anchor="middle" font-size="9" font-weight="800" fill="#93c5fd">الأرض (ظل صغير)</text>' +
+        '</g>' +
+        '<line x1="20" y1="118" x2="340" y2="118" stroke="#334155" stroke-dasharray="4 4"/>' +
+        '<g class="' + L(3) + '">' +
+          '<text x="342" y="136" text-anchor="end" font-size="10.5" font-weight="800" fill="#93c5fd">🌑 خسوف القمر (الأرض في الوسط)</text>' +
+          '<circle cx="52" cy="168" r="24" fill="#f59e0b" stroke="#fde047" stroke-width="3"/>' +
+          '<text x="52" y="172" text-anchor="middle" font-size="9.5" font-weight="800" fill="#451a03">الشمس</text>' +
+          '<polygon points="185,151 318,159 318,177 185,185" fill="#334155" fill-opacity="0.88"/>' +
+          '<line x1="76" y1="150" x2="185" y2="151" stroke="#fde047" stroke-width="1.4" class="' + flow(3) + '"/>' +
+          '<line x1="76" y1="186" x2="185" y2="185" stroke="#fde047" stroke-width="1.4" class="' + flow(3) + '"/>' +
+          '<circle cx="185" cy="168" r="17" fill="#2563eb" stroke="#60a5fa" stroke-width="2"/>' +
+          '<text x="185" y="172" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">الأرض</text>' +
+          '<circle cx="296" cy="168" r="9" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>' +
+          '<text x="296" y="192" text-anchor="middle" font-size="9" font-weight="800" fill="#cbd5e1">القمر (معتم)</text>' +
+        '</g>' +
+        '<g class="' + L(4) + '">' +
+          '<rect x="26" y="200" width="308" height="20" rx="6" fill="#7f1d1d"/>' +
+          '<text x="180" y="214" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fecaca">⚠️ لا تنظر مباشرةً للشمس وقت الكسوف — النظارة الشمسية لا تحمي العين!</text>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    if (diagramId === "germination") {
+      return '' +
+      '<svg viewBox="0 0 360 195" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="360" height="195" rx="10" fill="#f0f9ff"/>' +
+        '<rect x="0" y="118" width="360" height="77" fill="#a16207" fill-opacity="0.28"/>' +
+        '<line x1="0" y1="118" x2="360" y2="118" stroke="#854d0e" stroke-width="2"/>' +
+        '<g class="' + L(1) + '">' +
+          '<ellipse cx="305" cy="142" rx="14" ry="10" fill="#b45309"/>' +
+          '<text x="305" y="178" text-anchor="middle" font-size="10" font-weight="800" fill="#713f12">1. بذرة + ماء</text>' +
+        '</g>' +
+        '<g class="' + L(2) + '">' +
+          '<ellipse cx="222" cy="140" rx="14" ry="10" fill="#b45309"/>' +
+          '<path d="M 222 150 Q 218 166 225 174" fill="none" stroke="#fef08a" stroke-width="3.5" stroke-linecap="round"/>' +
+          '<text x="222" y="186" text-anchor="middle" font-size="10" font-weight="800" fill="#713f12">2. خروج الجذير</text>' +
+        '</g>' +
+        '<g class="' + L(3) + '">' +
+          '<ellipse cx="138" cy="136" rx="13" ry="9" fill="#a16207"/>' +
+          '<path d="M 138 145 L 136 172 M 138 156 L 128 168 M 138 158 L 148 168" fill="none" stroke="#fde047" stroke-width="2.5"/>' +
+          '<path d="M 138 128 Q 138 100 144 88" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>' +
+          '<text x="138" y="186" text-anchor="middle" font-size="10" font-weight="800" fill="#166534">3. صعود السويقة</text>' +
+        '</g>' +
+        '<g class="' + L(4) + '">' +
+          '<path d="M 55 120 L 55 172 M 55 145 L 40 165 M 55 145 L 70 165" fill="none" stroke="#ca8a04" stroke-width="2.5"/>' +
+          '<line x1="55" y1="120" x2="55" y2="54" stroke="#15803d" stroke-width="4.5"/>' +
+          '<ellipse cx="38" cy="70" rx="18" ry="9" transform="rotate(-25 38 70)" fill="#22c55e"/>' +
+          '<ellipse cx="72" cy="64" rx="18" ry="9" transform="rotate(25 72 64)" fill="#22c55e"/>' +
+          '<text x="55" y="186" text-anchor="middle" font-size="10" font-weight="800" fill="#14532d">4. أوراق خضراء</text>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    if (diagramId === "tea_dissolving") {
+      return '' +
+      '<svg viewBox="0 0 360 195" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="360" height="195" rx="10" fill="#fffbeb"/>' +
+        '<g class="' + L(1) + '">' +
+          '<rect x="45" y="55" width="105" height="95" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>' +
+          '<rect x="48" y="80" width="99" height="67" rx="6" fill="#d97706" fill-opacity="0.72"/>' +
+          '<path d="M 75 45 Q 80 32 75 22 M 98 45 Q 103 32 98 22 M 120 45 Q 125 32 120 22" fill="none" stroke="#ea580c" stroke-width="2.2"/>' +
+          '<text x="97" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9a3412">شاي ساخن (ذوبان سريع ⚡)</text>' +
+        '</g>' +
+        '<g class="' + L(2) + '">' +
+          '<circle cx="80" cy="112" r="3" fill="#fff"/><circle cx="98" cy="100" r="3" fill="#fff"/>' +
+          '<circle cx="116" cy="118" r="3" fill="#fff"/><circle cx="95" cy="128" r="3" fill="#fff"/>' +
+          '<text x="97" y="96" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">جزيئات منتشرة</text>' +
+        '</g>' +
+        '<g class="' + L(3) + '">' +
+          '<rect x="210" y="55" width="105" height="95" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>' +
+          '<rect x="213" y="80" width="99" height="67" rx="6" fill="#93c5fd" fill-opacity="0.75"/>' +
+          '<rect x="248" y="128" width="24" height="16" rx="3" fill="#fff" stroke="#64748b"/>' +
+          '<text x="262" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e40af">ماء بارد (ذوبان بطيء 🐢)</text>' +
+        '</g>' +
+        '<g class="' + L(4) + '">' +
+          '<rect x="24" y="178" width="312" height="15" rx="5" fill="#dcfce7"/>' +
+          '<text x="180" y="189" text-anchor="middle" font-size="9.5" font-weight="800" fill="#166534">عوامل تسرّع الذوبان: 🔥 التسخين + 🥄 التقليب + 🧂 الطحن (زيادة السطح)</text>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    if (diagramId === "physical_vs_chemical") {
+      return '' +
+      '<svg viewBox="0 0 360 195" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="360" height="195" rx="10" fill="#f8fafc"/>' +
+        '<g class="' + L(1) + '">' +
+          '<rect x="190" y="14" width="154" height="166" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>' +
+          '<text x="267" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">❄️ تغيّر فيزيائي</text>' +
+          '<rect x="235" y="52" width="32" height="32" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>' +
+          '<text x="267" y="106" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">انصهار الثلج / قص الورق</text>' +
+        '</g>' +
+        '<g class="' + L(2) + '">' +
+          '<rect x="202" y="120" width="130" height="46" rx="8" fill="#dbeafe"/>' +
+          '<text x="267" y="139" text-anchor="middle" font-size="10" font-weight="800" fill="#1e40af">✅ يتغيّر الشكل فقط</text>' +
+          '<text x="267" y="156" text-anchor="middle" font-size="10" font-weight="800" fill="#1e40af">🔄 يمكن إرجاعه لأصله</text>' +
+        '</g>' +
+        '<g class="' + L(3) + '">' +
+          '<rect x="16" y="14" width="154" height="166" rx="12" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>' +
+          '<text x="93" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#b91c1c">🔥 تغيّر كيميائي</text>' +
+          '<polygon points="93,48 110,82 76,82" fill="#f97316"/>' +
+          '<text x="93" y="106" text-anchor="middle" font-size="10.5" font-weight="800" fill="#7f1d1d">احتراق الورق / صدأ الحديد</text>' +
+        '</g>' +
+        '<g class="' + L(4) + '">' +
+          '<rect x="28" y="120" width="130" height="46" rx="8" fill="#fee2e2"/>' +
+          '<text x="93" y="139" text-anchor="middle" font-size="10" font-weight="800" fill="#991b1b">🧪 تنتج مادة جديدة</text>' +
+          '<text x="93" y="156" text-anchor="middle" font-size="10" font-weight="800" fill="#991b1b">❌ لا يعود لأصله بسهولة</text>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    if (diagramId === "prism_spectrum") {
+      return '' +
+      '<svg viewBox="0 0 360 185" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="360" height="185" rx="10" fill="#0f172a"/>' +
+        '<g class="' + L(1) + '">' +
+          '<line x1="20" y1="108" x2="148" y2="92" stroke="#ffffff" stroke-width="5" class="' + flow(1) + '"/>' +
+          '<text x="72" y="82" text-anchor="middle" font-size="10.5" font-weight="800" fill="#f8fafc">ضوء أبيض</text>' +
+        '</g>' +
+        '<g class="' + L(2) + '">' +
+          '<polygon points="180,30 120,145 240,145" fill="#bae6fd" fill-opacity="0.28" stroke="#38bdf8" stroke-width="2.5"/>' +
+          '<text x="180" y="164" text-anchor="middle" font-size="10.5" font-weight="800" fill="#7dd3fc">المنشور الزجاجي الثلاثي</text>' +
+        '</g>' +
+        '<g class="' + L(3) + '">' +
+          '<line x1="205" y1="78" x2="340" y2="42" stroke="#ef4444" stroke-width="3.5"/>' +
+          '<line x1="208" y1="84" x2="340" y2="56" stroke="#f97316" stroke-width="3.5"/>' +
+          '<line x1="211" y1="90" x2="340" y2="70" stroke="#eab308" stroke-width="3.5"/>' +
+          '<line x1="214" y1="96" x2="340" y2="84" stroke="#22c55e" stroke-width="3.5"/>' +
+          '<line x1="217" y1="102" x2="340" y2="98" stroke="#3b82f6" stroke-width="3.5"/>' +
+          '<line x1="220" y1="108" x2="340" y2="112" stroke="#4f46e5" stroke-width="3.5"/>' +
+          '<line x1="223" y1="114" x2="340" y2="126" stroke="#a855f7" stroke-width="3.5"/>' +
+        '</g>' +
+        '<g class="' + L(4) + '">' +
+          '<text x="290" y="152" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fde047">ألوان الطيف السبعة (قوس قزح)</text>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    if (diagramId === "light_mixing") {
+      return '' +
+      '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="360" height="190" rx="10" fill="#0f172a"/>' +
+        '<g class="' + L(1) + '"><circle cx="180" cy="68" r="46" fill="#ef4444" fill-opacity="0.72"/><text x="180" y="45" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">أحمر</text></g>' +
+        '<g class="' + L(2) + '"><circle cx="145" cy="122" r="46" fill="#22c55e" fill-opacity="0.72"/><text x="122" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">أخضر</text></g>' +
+        '<g class="' + L(3) + '"><circle cx="215" cy="122" r="46" fill="#3b82f6" fill-opacity="0.72"/><text x="238" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">أزرق</text></g>' +
+        '<g class="' + L(4) + '">' +
+          '<circle cx="180" cy="102" r="19" fill="#ffffff"/>' +
+          '<text x="180" y="106" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">أبيض</text>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    if (diagramId === "food_chain") {
+      return '' +
+      '<svg viewBox="0 0 360 175" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="360" height="175" rx="10" fill="#f0fdf4"/>' +
+        '<g class="' + L(1) + '">' +
+          '<circle cx="315" cy="52" r="22" fill="#facc15" stroke="#eab308" stroke-width="2"/>' +
+          '<text x="315" y="56" text-anchor="middle" font-size="10" font-weight="800" fill="#713f12">☀️ الشمس</text>' +
+          '<rect x="276" y="102" width="72" height="44" rx="10" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>' +
+          '<text x="312" y="122" text-anchor="middle" font-size="10.5" font-weight="800" fill="#14532d">🌿 منتج</text>' +
+          '<text x="312" y="137" text-anchor="middle" font-size="9" fill="#166534">(نبات أخضر)</text>' +
+        '</g>' +
+        '<g class="' + L(2) + '">' +
+          '<line x1="274" y1="124" x2="246" y2="124" stroke="#16a34a" stroke-width="3" class="' + flow(2) + '"/>' +
+          '<rect x="172" y="102" width="72" height="44" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>' +
+          '<text x="208" y="122" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e">🐐 مستهلك 1</text>' +
+          '<text x="208" y="137" text-anchor="middle" font-size="9" fill="#b45309">(آكل عشب)</text>' +
+        '</g>' +
+        '<g class="' + L(3) + '">' +
+          '<line x1="170" y1="124" x2="142" y2="124" stroke="#d97706" stroke-width="3" class="' + flow(3) + '"/>' +
+          '<rect x="68" y="102" width="72" height="44" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>' +
+          '<text x="104" y="122" text-anchor="middle" font-size="10" font-weight="800" fill="#991b1b">🦁 مستهلك 2</text>' +
+          '<text x="104" y="137" text-anchor="middle" font-size="9" fill="#b91c1c">(آكل لحوم)</text>' +
+        '</g>' +
+        '<g class="' + L(4) + '">' +
+          '<rect x="40" y="26" width="180" height="36" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>' +
+          '<text x="130" y="48" text-anchor="middle" font-size="10.5" font-weight="800" fill="#4c1d95">🍄 المحللات (تعيد العناصر للتربة)</text>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    if (diagramId === "excretion_system") {
+      return '' +
+      '<svg viewBox="0 0 360 195" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="360" height="195" rx="10" fill="#fefce8"/>' +
+        '<g class="' + L(1) + '">' +
+          '<ellipse cx="135" cy="64" rx="22" ry="30" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>' +
+          '<ellipse cx="225" cy="64" rx="22" ry="30" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>' +
+          '<text x="180" y="25" text-anchor="middle" font-size="11.5" font-weight="800" fill="#991b1b">الكليتان (تصفية الدم)</text>' +
+        '</g>' +
+        '<g class="' + L(2) + '">' +
+          '<path d="M 145 92 Q 160 120 172 138" fill="none" stroke="#eab308" stroke-width="4" class="' + flow(2) + '"/>' +
+          '<path d="M 215 92 Q 200 120 188 138" fill="none" stroke="#eab308" stroke-width="4" class="' + flow(2) + '"/>' +
+          '<text x="270" y="118" text-anchor="middle" font-size="10" font-weight="800" fill="#854d0e">الحالبان</text>' +
+        '</g>' +
+        '<g class="' + L(3) + '">' +
+          '<ellipse cx="180" cy="152" rx="28" ry="20" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>' +
+          '<text x="180" y="156" text-anchor="middle" font-size="10.5" font-weight="800" fill="#713f12">المثانة</text>' +
+        '</g>' +
+        '<g class="' + L(4) + '">' +
+          '<rect x="20" y="116" width="95" height="58" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>' +
+          '<text x="67" y="139" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">💧 الجلد والعرق</text>' +
+          '<text x="67" y="156" text-anchor="middle" font-size="9" fill="#1d4ed8">إخراج + تبريد الجسم</text>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    if (diagramId === "flower_parts") {
+      return '' +
+      '<svg viewBox="0 0 360 195" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="360" height="195" rx="10" fill="#fdf2f8"/>' +
+        '<line x1="180" y1="125" x2="180" y2="186" stroke="#15803d" stroke-width="6"/>' +
+        '<g class="' + L(1) + '">' +
+          '<ellipse cx="152" cy="126" rx="22" ry="9" transform="rotate(20 152 126)" fill="#22c55e"/>' +
+          '<ellipse cx="208" cy="126" rx="22" ry="9" transform="rotate(-20 208 126)" fill="#22c55e"/>' +
+          '<text x="285" y="135" text-anchor="middle" font-size="10.5" font-weight="800" fill="#166534">الكأس (سبلات خضراء)</text>' +
+        '</g>' +
+        '<g class="' + L(2) + '">' +
+          '<ellipse cx="136" cy="82" rx="34" ry="24" fill="#f472b6" fill-opacity="0.8"/>' +
+          '<ellipse cx="224" cy="82" rx="34" ry="24" fill="#f472b6" fill-opacity="0.8"/>' +
+          '<ellipse cx="180" cy="48" rx="30" ry="24" fill="#ec4899" fill-opacity="0.8"/>' +
+          '<text x="72" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9d174d">التويج (بتلات ملونة)</text>' +
+        '</g>' +
+        '<g class="' + L(3) + '">' +
+          '<line x1="154" y1="108" x2="148" y2="66" stroke="#ca8a04" stroke-width="3"/>' +
+          '<circle cx="148" cy="63" r="6" fill="#facc15"/>' +
+          '<line x1="206" y1="108" x2="212" y2="66" stroke="#ca8a04" stroke-width="3"/>' +
+          '<circle cx="212" cy="63" r="6" fill="#facc15"/>' +
+          '<text x="292" y="66" text-anchor="middle" font-size="10" font-weight="800" fill="#854d0e">الطلع (حبوب اللقاح)</text>' +
+        '</g>' +
+        '<g class="' + L(4) + '">' +
+          '<ellipse cx="180" cy="100" rx="14" ry="20" fill="#dcfce7" stroke="#15803d" stroke-width="2.2"/>' +
+          '<line x1="180" y1="80" x2="180" y2="52" stroke="#15803d" stroke-width="4"/>' +
+          '<circle cx="180" cy="48" r="7" fill="#16a34a"/>' +
+          '<text x="180" y="20" text-anchor="middle" font-size="10.5" font-weight="800" fill="#14532d">المتاع (الميسم والمبيض ← الثمرة)</text>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    if (diagramId === "moon_phases") {
+      return '' +
+      '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="360" height="190" rx="10" fill="#0f172a"/>' +
+        '<circle cx="180" cy="95" r="22" fill="#2563eb" stroke="#60a5fa" stroke-width="2"/>' +
+        '<text x="180" y="99" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">الأرض</text>' +
+        '<circle cx="180" cy="95" r="68" fill="none" stroke="#334155" stroke-dasharray="4 4"/>' +
+        '<g class="' + L(1) + '"><circle cx="248" cy="95" r="12" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/><text x="295" y="99" text-anchor="middle" font-size="10" font-weight="800" fill="#cbd5e1">محاق</text></g>' +
+        '<g class="' + L(2) + '"><circle cx="180" cy="27" r="12" fill="#e2e8f0"/><path d="M 180 15 A 12 12 0 0 0 180 39 Z" fill="#1e293b"/><text x="224" y="25" text-anchor="middle" font-size="10" font-weight="800" fill="#fde047">تربيع أول</text></g>' +
+        '<g class="' + L(3) + '"><circle cx="112" cy="95" r="13" fill="#fef08a" stroke="#fde047" stroke-width="2"/><text x="64" y="99" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fef08a">🌕 بدر كامل</text></g>' +
+        '<g class="' + L(4) + '"><circle cx="180" cy="163" r="12" fill="#e2e8f0"/><path d="M 180 151 A 12 12 0 0 1 180 175 Z" fill="#1e293b"/><text x="228" y="172" text-anchor="middle" font-size="10" font-weight="800" fill="#93c5fd">تربيع أخير</text></g>' +
+      '</svg>';
+    }
+
+    
+    return '' +
+    '<svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect width="360" height="190" rx="10" fill="#f0fdf4"/>' +
+      '<circle cx="180" cy="95" r="56" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="6 5" class="flow-anim"/>' +
+      '<g class="' + L(1) + '"><rect x="142" y="14" width="76" height="34" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="180" y="35" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">1. البيضة 🥚</text></g>' +
+      '<g class="' + L(2) + '"><rect x="252" y="78" width="90" height="34" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="297" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#14532d">2. اليرقة 🐛</text></g>' +
+      '<g class="' + L(3) + '"><rect x="142" y="142" width="76" height="34" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/><text x="180" y="163" text-anchor="middle" font-size="11" font-weight="800" fill="#4c1d95">3. العذراء 🫛</text></g>' +
+      '<g class="' + L(4) + '"><rect x="18" y="78" width="94" height="34" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="65" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#1e3a8a">4. كائن كامل 🦋</text></g>' +
+    '</svg>';
+  }
+
+   
+  function renderVisual_(v) {
+    if (!v || typeof v !== "object") return "";
+    var t = v.type || "";
+
+    if (t === "svg_diagram") {
+      var steps = Array.isArray(v.steps) ? v.steps : [];
+      return '' +
+        '<div class="svg-lab-wrap">' +
+          renderScienceSVG(v.diagramId || "blood_flow") +
+          (v.caption ? '<div class="svg-caption">' + esc_(v.caption) + '</div>' : '') +
+        '</div>' +
+        '<div class="v-stack">' +
+          steps.map(function(st, idx) {
+            return '' +
+              '<div class="v-rowcard ' + stepClass_(idx + 1) + '" style="cursor:pointer;" onclick="NabighInteractiveBoard.setManualStep(' + (idx + 1) + ')">' +
+                '<b>' + esc_(st.step || (idx + 1)) + '. ' + esc_(st.label || "") + '</b>' +
+                (st.detail ? '<div style="color:#475569;margin-top:2px;">' + esc_(st.detail) + '</div>' : '') +
+              '</div>';
+          }).join("") +
+        '</div>';
+    }
+
+    if (t === "chips_grid" && Array.isArray(v.items)) {
+      return '<div class="v-chips">' + v.items.map(function(it, i) {
+        return '' +
+          '<div class="v-chip ' + stepClass_(i + 1) + '">' +
+            '<div class="ic">' + esc_(it.icon || "⭐") + '</div>' +
+            '<div class="lb">' + esc_(it.label || it.name || "") + '</div>' +
+            (it.sub ? '<div class="sb">' + esc_(it.sub) + '</div>' : '') +
+          '</div>';
+      }).join("") + '</div>';
+    }
+
+    if (t === "rule_box") {
+      return '' +
+        (v.formula ? '<div class="v-rule-formula">' + esc_(v.formula) + '</div>' : '') +
+        (v.mythBust ? '<div class="v-rule-myth">' + esc_(v.mythBust) + '</div>' : '') +
+        (Array.isArray(v.steps) ? '<ul class="v-list">' + v.steps.map(function(s) { return '<li>' + esc_(s) + '</li>'; }).join("") + '</ul>' : '');
+    }
+
+    if (t === "set_cards" && Array.isArray(v.sets)) {
+      return v.sets.map(function(st, i) {
+        var els = Array.isArray(st.elements) ? st.elements : [];
+        return '' +
+          '<div class="v-set ' + stepClass_(i + 1) + '">' +
+            '<div class="v-set-name">' + esc_(st.name || "") + '</div>' +
+            '<div class="v-el-wrap">' + els.map(function(e) { return '<span class="v-el">' + esc_(e) + '</span>'; }).join("") + '</div>' +
+          '</div>';
+      }).join("") +
+      (v.elementRule ? '<div style="font-size:12.2px;color:#334155;margin-top:4px;font-weight:700;">' + esc_(v.elementRule) + '</div>' : '');
+    }
+
+    if (t === "equation_steps") {
+      var eqSteps = Array.isArray(v.steps) ? v.steps : [];
+      return '' +
+        (v.problem ? '<div class="v-rule-formula" style="margin-bottom:8px;">' + esc_(v.problem) + '</div>' : '') +
+        '<div class="v-stack">' +
+          eqSteps.map(function(st, i) {
+            return '<div class="v-rowcard ' + stepClass_(i + 1) + '"><b>' + (i + 1) + ')</b> ' + esc_(st) + '</div>';
+          }).join("") +
+        '</div>' +
+        (v.answer ? '<div class="v-rule-formula" style="margin-top:8px;background:#dcfce7;border-color:#22c55e;color:#14532d;">الناتج: ' + esc_(v.answer) + '</div>' : '');
+    }
+
+    if (t === "comparison") {
+      var leftItems = Array.isArray(v.leftItems) ? v.leftItems : [];
+      var rightItems = Array.isArray(v.rightItems) ? v.rightItems : [];
+      return '' +
+        '<div class="v-comp">' +
+          '<div class="v-comp-col left ' + stepClass_(1) + '">' +
+            '<h4>' + esc_(v.leftTitle || "المقارنة 1") + '</h4>' +
+            '<ul>' + leftItems.map(function(x) { return '<li>' + esc_(x) + '</li>'; }).join("") + '</ul>' +
+          '</div>' +
+          '<div class="v-comp-col right ' + stepClass_(2) + '">' +
+            '<h4>' + esc_(v.rightTitle || "المقارنة 2") + '</h4>' +
+            '<ul>' + rightItems.map(function(x) { return '<li>' + esc_(x) + '</li>'; }).join("") + '</ul>' +
+          '</div>' +
+        '</div>';
+    }
+
+    if (t === "checklist" && Array.isArray(v.items)) {
+      return '<div class="v-stack">' + v.items.map(function(it, i) {
+        var txt = (typeof it === "string") ? it : JSON.stringify(it);
+        return '<div class="v-rowcard ' + stepClass_(i + 1) + '">✅ ' + esc_(txt) + '</div>';
+      }).join("") + '</div>';
+    }
+
+    if (t === "process_steps" && Array.isArray(v.steps)) {
+      return '<div class="v-stack">' + v.steps.map(function(s, i) {
+        return '' +
+          '<div class="v-rowcard ' + stepClass_(i + 1) + '">' +
+            '<b>' + esc_(s.step || (i + 1)) + '. ' + esc_(s.title || "") + '</b>' +
+            (s.desc ? '<div style="color:#475569;margin-top:2px;">' + esc_(s.desc) + '</div>' : '') +
+          '</div>';
+      }).join("") + '</div>';
+    }
+
+    if (t === "timeline_cards" && Array.isArray(v.events)) {
+      return '<div class="v-stack">' + v.events.map(function(ev, i) {
+        return '' +
+          '<div class="v-rowcard ' + stepClass_(i + 1) + '" style="border-right:4px solid #6366f1;">' +
+            '<span style="font-size:11.2px;font-weight:800;color:#4338ca;">📅 ' + esc_(ev.date || "") + '</span>' +
+            '<div><b>' + esc_(ev.title || "") + '</b></div>' +
+            (ev.detail ? '<div style="color:#475569;margin-top:2px;">' + esc_(ev.detail) + '</div>' : '') +
+          '</div>';
+      }).join("") + '</div>';
+    }
+
+    if (t === "vocab_cards" && Array.isArray(v.items)) {
+      return '<div class="v-stack">' + v.items.map(function(it, i) {
+        return '' +
+          '<div class="v-rowcard ' + stepClass_(i + 1) + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+              '<span class="v-en-line">' + esc_(it.en || it.word || it.term || "") + '</span>' +
+              (it.phonetic ? '<span style="font-size:11.2px;color:#64748b;">(' + esc_(it.phonetic) + ')</span>' : '') +
+            '</div>' +
+            '<div class="v-ar-sub">' + esc_(it.ar || it.meaning || "") + '</div>' +
+          '</div>';
+      }).join("") + '</div>';
+    }
+
+    if (t === "chant_lines" && Array.isArray(v.lines)) {
+      return '<div class="v-stack">' + v.lines.map(function(ln, i) {
+        return '' +
+          '<div class="v-rowcard ' + stepClass_(i + 1) + '">' +
+            '<div class="v-en-line">' + esc_(ln.en || "") + '</div>' +
+            '<div class="v-ar-sub">' + esc_(ln.ar || "") + '</div>' +
+          '</div>';
+      }).join("") + '</div>';
+    }
+
+    if (t === "qa_pairs" && Array.isArray(v.items)) {
+      return '<div class="v-stack">' + v.items.map(function(qa, i) {
+        return '' +
+          '<div class="v-rowcard ' + stepClass_(i + 1) + '">' +
+            '<div class="v-en-line">❓ ' + esc_(qa.q || "") + '</div>' +
+            '<div class="v-en-line" style="color:#15803d;margin-top:3px;">💬 ' + esc_(qa.a || "") + '</div>' +
+            (qa.note ? '<div class="v-ar-sub">📌 ' + esc_(qa.note) + '</div>' : '') +
+          '</div>';
+      }).join("") + '</div>';
+    }
+
+    if (t === "quad_grid") {
+      var cells = [].concat(Array.isArray(v.topRow) ? v.topRow : [], Array.isArray(v.bottomRow) ? v.bottomRow : []);
+      return '' +
+        (v.subtitle ? '<div style="font-size:12.2px;color:#475569;margin-bottom:7px;font-weight:600;">' + esc_(v.subtitle) + '</div>' : '') +
+        '<div class="v-quad">' + cells.map(function(c, i) {
+          return '' +
+            '<div class="v-qcell tone-' + esc_(c.tone || "blue") + ' ' + stepClass_(i + 1) + '">' +
+              '<div>' + esc_(c.label || "") + '</div>' +
+              (c.pos ? '<div style="font-size:10.8px;opacity:0.86;margin-top:2px;">' + esc_(c.pos) + '</div>' : '') +
+            '</div>';
+        }).join("") + '</div>';
+    }
+
+    if (t === "vessel_cards" && Array.isArray(v.items)) {
+      return '<div class="v-stack">' + v.items.map(function(it, i) {
+        return '' +
+          '<div class="v-rowcard tone-' + esc_(it.tone || "blue") + ' ' + stepClass_(i + 1) + '">' +
+            '<b>' + esc_(it.name || "") + '</b>' + (it.direction ? ' — ' + esc_(it.direction) : '') +
+            (it.example ? '<div style="font-size:11.8px;margin-top:3px;opacity:0.9;">' + esc_(it.example) + '</div>' : '') +
+          '</div>';
+      }).join("") + '</div>';
+    }
+
+    if (t === "component_cards" && Array.isArray(v.items)) {
+      return '' +
+        (v.baseLiquid ? '<div style="font-size:12px;color:#475569;margin-bottom:7px;font-weight:700;">🧪 ' + esc_(v.baseLiquid) + '</div>' : '') +
+        '<div class="v-stack">' + v.items.map(function(it, i) {
+          return '<div class="v-rowcard ' + stepClass_(i + 1) + '"><b>' + esc_(it.icon || "•") + ' ' + esc_(it.name || "") + ':</b> ' + esc_(it.role || "") + '</div>';
+        }).join("") + '</div>';
+    }
+
+    return '<pre style="direction:ltr;font-size:11px;background:#f1f5f9;padding:8px;border-radius:8px;overflow:auto;">' + esc_(JSON.stringify(v, null, 2)) + '</pre>';
+  }
+
+   
+  function ensureModalDom_() {
+    var modal = document.getElementById("nab-ib-modal");
+    if (modal) return modal;
+
+    modal = document.createElement("div");
+    modal.id = "nab-ib-modal";
+    modal.className = "nab-ib-overlay hidden";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "السبورة التفاعلية ومختبر العلوم الصوتي");
+
+    modal.innerHTML = '' +
+      '<div class="nab-ib-sheet" onclick="event.stopPropagation()">' +
+        '<div class="nab-ib-head" id="nab-ib-head">' +
+          '<div class="nab-ib-head-info">' +
+            '<div class="nab-ib-head-meta" id="nab-ib-head-meta"></div>' +
+            '<h3 class="nab-ib-head-title" id="nab-ib-head-title">السبورة التفاعلية</h3>' +
+          '</div>' +
+          '<button type="button" class="nab-ib-close-btn" data-close-modal="1" onclick="NabighInteractiveBoard.close()">✕ إغلاق</button>' +
+        '</div>' +
+        '<div class="nab-ib-main" id="nab-ib-main">' +
+          '<div id="nab-ib-hook-slot"></div>' +
+          '<div id="nab-ib-recite-slot"></div>' +
+          '<div id="nab-ib-parts-slot"></div>' +
+          '<div class="nab-ib-audio-bar" id="nab-ib-audio-bar">' +
+            '<audio id="nab-ib-audio" controls playsinline preload="metadata"></audio>' +
+            '<div class="nab-ib-audio-tools">' +
+              '<span class="nab-ib-clock" id="nab-ib-clock">0:00 / 0:00</span>' +
+              '<div class="nab-ib-speed-btns" id="nab-ib-speed-btns">' +
+                '<button type="button" data-rate="0.85" onclick="NabighInteractiveBoard.setSpeed(0.85)">0.85x</button>' +
+                '<button type="button" data-rate="1" class="active" onclick="NabighInteractiveBoard.setSpeed(1)">1x</button>' +
+                '<button type="button" data-rate="1.15" onclick="NabighInteractiveBoard.setSpeed(1.15)">1.15x</button>' +
+              '</div>' +
+              '<button type="button" class="nab-ib-save-btn" id="nab-ib-save-btn" onclick="NabighInteractiveBoard.saveOffline()">📥 حفظ للاستماع بدون إنترنت</button>' +
+            '</div>' +
+            '<div id="nab-ib-audio-err"></div>' +
+          '</div>' +
+          '<div class="nab-ib-scene-tabs" id="nab-ib-scene-tabs"></div>' +
+          '<div class="nab-ib-body" id="nab-ib-body"></div>' +
+        '</div>' +
+      '</div>';
+
+    modal.addEventListener("click", function(ev) {
+      if (ev.target === modal) closeModal_();
+    });
+
+    document.body.appendChild(modal);
+
+    var audioEl = document.getElementById("nab-ib-audio");
+    if (audioEl) {
+      audioEl.addEventListener("timeupdate", onAudioTimeUpdate_);
+      audioEl.addEventListener("loadedmetadata", onAudioMetadata_);
+      audioEl.addEventListener("play", function() {
+        autoProgressive = true;
+        try { audioEl.playbackRate = currentRate; } catch (e) {}
+        onAudioTimeUpdate_();
+      });
+      audioEl.addEventListener("ended", function() {
+        var scenes = (activeBoard && Array.isArray(activeBoard.scenes)) ? activeBoard.scenes : [];
+        if (scenes.length > 0) {
+          activeSceneIdx = scenes.length - 1;
+          activeStep = 99;
+          renderSceneTabsAndBody_();
+        }
+      });
+      audioEl.addEventListener("error", function() {
+        if (!isModalOpen || !activeEntry) return;
+        var errBox = document.getElementById("nab-ib-audio-err");
+        if (errBox) {
+          errBox.innerHTML = '<div class="nab-ib-audio-err">⚠️ تعذّر تحميل الصوت حالياً — ' +
+            (isOnline_() ? 'تأكد من استقرار الاتصال وحاول إعادة التشغيل.' : 'أنت غير متصل بالإنترنت ولم يُحفظ هذا الدرس أوفلاين بعد.') +
+            '</div>';
+        }
+      });
+    }
+
+    document.addEventListener("keydown", function(ev) {
+      if (isModalOpen && ev && ev.key === "Escape") {
+        closeModal_();
+      }
+    });
+
+    return modal;
+  }
+
+  function revokeActiveBlobUrl_() {
+    if (activeAudioBlobUrl) {
+      try { URL.revokeObjectURL(activeAudioBlobUrl); } catch (e) {}
+      activeAudioBlobUrl = "";
+    }
+  }
+
+  function stopAndResetAudio_() {
+    var audioEl = document.getElementById("nab-ib-audio");
+    if (audioEl) {
+      try { audioEl.pause(); } catch (e) {}
+      try { audioEl.removeAttribute("src"); } catch (e) {}
+      try { audioEl.load(); } catch (e) {}
+    }
+    revokeActiveBlobUrl_();
+  }
+
+  function pauseBackgroundLessonMedia_() {
+    try {
+      var viewer = document.getElementById("curr-lesson-viewer");
+      if (viewer) {
+        var els = viewer.querySelectorAll("audio, video");
+        for (var i = 0; i < els.length; i++) {
+          try { els[i].pause(); } catch (e) {}
+        }
+      }
+      if (typeof window.sr2StopAudio === "function") window.sr2StopAudio();
+    } catch (e) {}
+  }
+
+  function updateSaveBtnUI_() {
+    var btn = document.getElementById("nab-ib-save-btn");
+    if (!btn) return;
+    if (isSavingOffline) {
+      btn.disabled = true;
+      btn.className = "nab-ib-save-btn";
+      btn.textContent = "⏳ جارٍ الحفظ...";
+    } else if (isCurrentSavedOffline) {
+      btn.disabled = false;
+      btn.className = "nab-ib-save-btn saved";
+      btn.textContent = "✅ محفوظ أوفلاين";
+    } else {
+      btn.disabled = false;
+      btn.className = "nab-ib-save-btn";
+      btn.textContent = "📥 حفظ للاستماع بدون إنترنت";
+    }
+  }
+
+  function updateSpeedBtnsUI_() {
+    var wrap = document.getElementById("nab-ib-speed-btns");
+    if (!wrap) return;
+    var btns = wrap.querySelectorAll("button[data-rate]");
+    for (var i = 0; i < btns.length; i++) {
+      var r = Number(btns[i].getAttribute("data-rate"));
+      btns[i].classList.toggle("active", Math.abs(r - currentRate) < 0.01);
+    }
+  }
+
+  function setSpeed_(rate) {
+    currentRate = Number(rate) || 1;
+    var audioEl = document.getElementById("nab-ib-audio");
+    if (audioEl) {
+      try { audioEl.playbackRate = currentRate; } catch (e) {}
+    }
+    updateSpeedBtnsUI_();
+  }
+
+  function onAudioMetadata_() {
+    var audioEl = document.getElementById("nab-ib-audio");
+    var clk = document.getElementById("nab-ib-clock");
+    if (!audioEl || !clk) return;
+    var dur = (audioEl.duration && isFinite(audioEl.duration))
+      ? audioEl.duration
+      : ((activeBoard && activeBoard.durationSec) || (activeEntry && activeEntry.durationSec) || 0);
+    clk.textContent = formatSec_(audioEl.currentTime || 0) + " / " + formatSec_(dur);
+  }
+
+  function onAudioTimeUpdate_() {
+    var audioEl = document.getElementById("nab-ib-audio");
+    if (!audioEl || !activeBoard || !isModalOpen) return;
+
+    var cur = Number(audioEl.currentTime || 0);
+    var dur = (audioEl.duration && isFinite(audioEl.duration))
+      ? audioEl.duration
+      : (activeBoard.durationSec || (activeEntry && activeEntry.durationSec) || 0);
+    var clk = document.getElementById("nab-ib-clock");
+    if (clk) clk.textContent = formatSec_(cur) + " / " + formatSec_(dur);
+
+    var scenes = Array.isArray(activeBoard.scenes) ? activeBoard.scenes : [];
+    for (var i = 0; i < scenes.length; i++) {
+      var st = Number(scenes[i].startSec !== undefined && scenes[i].startSec !== null ? scenes[i].startSec : -1);
+      var en = Number(scenes[i].endSec !== undefined && scenes[i].endSec !== null ? scenes[i].endSec : -1);
+      var isLast = (i === scenes.length - 1);
+      var inRange = (st >= 0 && en > st && cur >= st && (cur < en || (isLast && cur >= st)));
+      if (inRange) {
+        var needRender = false;
+        if (activeSceneIdx !== i) {
+          activeSceneIdx = i;
+          needRender = true;
+        }
+        if (autoProgressive) {
+          var totalSteps = getSceneStepCount_(scenes[i]);
+          var frac = Math.max(0, Math.min(0.999, (cur - st) / Math.max(1, en - st)));
+          var computedStep = Math.min(totalSteps, Math.floor(frac * totalSteps) + 1);
+          if (activeStep !== computedStep) {
+            activeStep = computedStep;
+            needRender = true;
+          }
+        }
+        if (needRender) renderSceneTabsAndBody_();
+        break;
+      }
+    }
+  }
+
+  function jumpToScene_(idx) {
+    if (!activeBoard) return;
+    var scenes = Array.isArray(activeBoard.scenes) ? activeBoard.scenes : [];
+    if (idx < 0 || idx >= scenes.length) return;
+    activeSceneIdx = idx;
+    activeStep = 1;
+    autoProgressive = true;
+    renderSceneTabsAndBody_();
+
+    var audioEl = document.getElementById("nab-ib-audio");
+    var sc = scenes[idx];
+    if (audioEl && sc && sc.startSec !== undefined && sc.startSec !== null && !isNaN(Number(sc.startSec))) {
+      try {
+        audioEl.currentTime = Number(sc.startSec);
+      } catch (e) {}
+    }
+  }
+
+  function setManualStep_(stepNum) {
+    autoProgressive = false;
+    activeStep = Number(stepNum) || 1;
+    renderSceneTabsAndBody_();
+  }
+
+  function pickQuiz_(idx) {
+    quizSelectedIdx = Number(idx);
+    renderSceneTabsAndBody_();
+  }
+
+  function renderModalHeaderAndBanners_() {
+    var head = document.getElementById("nab-ib-head");
+    var metaEl = document.getElementById("nab-ib-head-meta");
+    var titleEl = document.getElementById("nab-ib-head-title");
+    var hookSlot = document.getElementById("nab-ib-hook-slot");
+    var reciteSlot = document.getElementById("nab-ib-recite-slot");
+
+    var subjId = (activeBoard && activeBoard.subjectId) || (activeEntry && activeEntry.subjectId) || "";
+    var subjName = SUBJECT_LABELS[subjId] || (window.STATE && STATE.currentCurriculum && STATE.currentCurriculum.subjectName) || subjId;
+    var tmpl = (activeBoard && activeBoard.template) || (activeEntry && activeEntry.template) || "";
+    var tmplLabel = TEMPLATE_LABELS[tmpl] || "";
+    var isLab = (tmpl === "science_lab");
+
+    if (head) head.classList.toggle("is-lab", isLab);
+    if (metaEl) {
+      metaEl.innerHTML =
+        (subjName ? '<span class="nab-ib-head-tag">' + esc_(subjName) + '</span>' : '') +
+        (tmplLabel ? '<span class="nab-ib-head-tag">' + esc_(tmplLabel) + '</span>' : '');
+    }
+    if (titleEl) {
+      titleEl.textContent = (activeBoard && activeBoard.title) || (activeEntry && activeEntry.title) || "";
+    }
+
+    var hookTxt = String((activeBoard && activeBoard.sudaneseHook) || (activeEntry && activeEntry.sudaneseHook) || "").trim();
+    if (hookSlot) {
+      hookSlot.innerHTML = hookTxt
+        ? '<div class="hook-banner"><b>🔍 سؤال من حياتنا في السودان:</b> ' + esc_(hookTxt) + '</div>'
+        : '';
+    }
+
+    var needsRecite = Boolean(
+      (activeBoard && activeBoard.needsAuthenticRecitation === true) ||
+      (activeEntry && activeEntry.needsAuthenticRecitation === true)
+    );
+    if (reciteSlot) {
+      reciteSlot.innerHTML = needsRecite
+        ? '<div class="recite-warn">🕌 تنبيه: هذا التسجيل الصوتي مخصص لشرح المعاني والمقاصد فقط، وليس تلاوة قرآنية.</div>'
+        : '';
+    }
+  }
+
+  function renderSceneTabsAndBody_() {
+    var tabsEl = document.getElementById("nab-ib-scene-tabs");
+    var bodyEl = document.getElementById("nab-ib-body");
+    if (!tabsEl || !bodyEl || !activeBoard) return;
+
+    var scenes = Array.isArray(activeBoard.scenes) ? activeBoard.scenes : [];
+    tabsEl.innerHTML = scenes.map(function(s, idx) {
+      var sid = s.id || ("s" + (idx + 1));
+      var timeTag = (s.startSec !== undefined && s.startSec !== null) ? (" (" + formatSec_(s.startSec) + ")") : "";
+      return '<button type="button" class="nab-ib-scene-tab ' + (idx === activeSceneIdx ? "active" : "") + '" onclick="NabighInteractiveBoard.jumpToScene(' + idx + ')">' +
+        esc_(sid) + esc_(timeTag) +
+      '</button>';
+    }).join("");
+
+    var html = "";
+    var sc = scenes[activeSceneIdx];
+    if (sc) {
+      var totalSteps = getSceneStepCount_(sc);
+      var scrubberHtml = "";
+      if (totalSteps > 1) {
+        var pills = "";
+        for (var k = 1; k <= totalSteps; k++) {
+          pills += '<button type="button" class="step-pill ' + (activeStep === k ? "active" : "") + '" onclick="NabighInteractiveBoard.setManualStep(' + k + ')">' + k + '</button>';
+        }
+        pills += '<button type="button" class="step-pill ' + (activeStep >= 99 ? "active" : "") + '" onclick="NabighInteractiveBoard.setManualStep(99)">عرض الكل</button>';
+        scrubberHtml = '<div class="step-scrubber"><span class="lbl">🎬 التدرّج:</span>' + pills + '</div>';
+      }
+
+      var isSvg = Boolean(sc.visual && sc.visual.type === "svg_diagram");
+      html += '' +
+        '<div class="scene-card">' +
+          '<div class="scene-top-row">' +
+            '<span class="scene-badge">' + esc_(sc.badge || ("المشهد " + (activeSceneIdx + 1))) + '</span>' +
+            (isSvg ? '<span class="scene-svg-tag">🔬 رسم تفاعلي</span>' : '') +
+          '</div>' +
+          '<h4 class="scene-title">' + esc_(sc.title || "") + '</h4>' +
+          scrubberHtml +
+          renderVisual_(sc.visual || {}) +
+          (sc.highlightNote ? '<div class="highlight-note">💡 ' + esc_(sc.highlightNote) + '</div>' : '') +
+        '</div>';
+    } else {
+      html += '<div class="scene-card">لا توجد مشاهد سبورة مسجّلة لهذا الدرس.</div>';
+    }
+
+    if (scenes.length > 1) {
+      html += '' +
+        '<div class="nab-ib-nav-row">' +
+          '<button type="button" class="nab-ib-nav-btn prev" ' + (activeSceneIdx <= 0 ? 'disabled' : '') + ' onclick="NabighInteractiveBoard.jumpToScene(' + (activeSceneIdx - 1) + ')">◀ المشهد السابق</button>' +
+          '<button type="button" class="nab-ib-nav-btn next" ' + (activeSceneIdx >= scenes.length - 1 ? 'disabled' : '') + ' onclick="NabighInteractiveBoard.jumpToScene(' + (activeSceneIdx + 1) + ')">المشهد التالي ▶</button>' +
+        '</div>';
+    }
+
+    var q = activeBoard.selfCheck;
+    if (q && q.q && Array.isArray(q.options) && q.options.length > 0) {
+      var optsHtml = q.options.map(function(opt, idx) {
+        var cls = "";
+        if (quizSelectedIdx !== null) {
+          if (idx === Number(q.correctIdx)) cls = "correct";
+          else if (idx === quizSelectedIdx) cls = "wrong";
+        }
+        return '<button type="button" class="quiz-opt ' + cls + '" onclick="NabighInteractiveBoard.pickQuiz(' + idx + ')">' + (idx + 1) + ') ' + esc_(opt) + '</button>';
+      }).join("");
+
+      var reasonHtml = (quizSelectedIdx !== null && q.reason)
+        ? '<div class="quiz-reason"><b>💡 التعليل:</b> ' + esc_(q.reason) + '</div>'
+        : '';
+
+      html += '' +
+        '<div class="quiz-box">' +
+          '<h4>⚡ سؤال تثبيت سريع</h4>' +
+          '<div class="quiz-q">' + esc_(q.q) + '</div>' +
+          optsHtml +
+          reasonHtml +
+        '</div>';
+    }
+
+    bodyEl.innerHTML = html;
+  }
+
+  function renderPartsBar_() {
+    var slot = document.getElementById("nab-ib-parts-slot");
+    if (!slot) return;
+    if (!Array.isArray(activeParts) || activeParts.length <= 1) {
+      slot.innerHTML = "";
+      return;
+    }
+    var labels = ["الجزء الأول", "الجزء الثاني"];
+    var html = activeParts.map(function(partEntry, idx) {
+      var lbl = labels[idx] || ("الجزء " + (idx + 1));
+      var dur = partEntry && partEntry.durationSec ? (" (" + formatDurationBadge_(partEntry.durationSec) + ")") : "";
+      var isAct = (idx === activePartIdx);
+      return '<button type="button" class="nab-ib-part-btn ' + (isAct ? "active" : "") + '" onclick="NabighInteractiveBoard.switchPart(' + idx + ')">' +
+        '<span>🎧 ' + esc_(lbl) + '</span>' +
+        (dur ? '<span class="nab-ib-part-dur">' + esc_(dur) + '</span>' : '') +
+      '</button>';
+    }).join("");
+    slot.innerHTML = '<div class="nab-ib-parts-bar">' + html + '</div>';
+  }
+
+  function loadActivePart_(partIdx) {
+    if (!Array.isArray(activeParts) || partIdx < 0 || partIdx >= activeParts.length) return;
+    var entry = activeParts[partIdx];
+    if (!entry) return;
+
+    stopAndResetAudio_();
+    openToken += 1;
+    var myToken = openToken;
+
+    activePartIdx = partIdx;
+    activeEntry = entry;
+    activeBoard = null;
+    activeSceneIdx = 0;
+    activeStep = 1;
+    autoProgressive = true;
+    quizSelectedIdx = null;
+    isCurrentSavedOffline = false;
+    isSavingOffline = false;
+
+    renderModalHeaderAndBanners_();
+    renderPartsBar_();
+    updateSpeedBtnsUI_();
+    updateSaveBtnUI_();
+
+    var errBox = document.getElementById("nab-ib-audio-err");
+    if (errBox) errBox.innerHTML = "";
+    var clk = document.getElementById("nab-ib-clock");
+    if (clk) clk.textContent = "0:00 / " + formatSec_(entry.durationSec || 0);
+    var tabsEl = document.getElementById("nab-ib-scene-tabs");
+    if (tabsEl) tabsEl.innerHTML = "";
+    var bodyEl = document.getElementById("nab-ib-body");
+    if (bodyEl) {
+      bodyEl.innerHTML = '<div class="nab-ib-state-box">⏳ جارٍ تجهيز السبورة التفاعلية والصوت...</div>';
+    }
+    var mainEl = document.getElementById("nab-ib-main");
+    if (mainEl) mainEl.scrollTop = 0;
+
+    
+    isLessonCachedOffline_(entry).then(function(cachedFlag) {
+      if (myToken !== openToken || !isModalOpen) return;
+      isCurrentSavedOffline = Boolean(cachedFlag);
+      updateSaveBtnUI_();
+    });
+
+    resolveAudioSource_(entry).then(function(aud) {
+      if (myToken !== openToken || !isModalOpen) {
+        if (aud && aud.isBlob && aud.src) {
+          try { URL.revokeObjectURL(aud.src); } catch (e) {}
+        }
+        return;
+      }
+      if (aud && aud.isBlob) activeAudioBlobUrl = aud.src;
+      var audioEl = document.getElementById("nab-ib-audio");
+      if (audioEl && aud && aud.src) {
+        audioEl.src = aud.src;
+        try { audioEl.playbackRate = currentRate; } catch (e) {}
+      }
+    });
+
+    loadBoardData_(entry).then(function(boardObj) {
+      if (myToken !== openToken || !isModalOpen) return;
+      activeBoard = boardObj;
+      renderModalHeaderAndBanners_();
+      renderSceneTabsAndBody_();
+      onAudioMetadata_();
+    }).catch(function(err) {
+      if (myToken !== openToken || !isModalOpen) return;
+      var bodyNow = document.getElementById("nab-ib-body");
+      if (bodyNow) {
+        bodyNow.innerHTML = '' +
+          '<div class="nab-ib-state-box">' +
+            '⚠️ تعذّر تحميل بيانات السبورة التفاعلية.<br>' +
+            '<span style="font-size:12px;color:#64748b;">' + esc_((err && err.message) || "تأكد من الاتصال بالإنترنت ثم حاول مجدداً.") + '</span>' +
+          '</div>';
+      }
+    });
+  }
+
+  function switchPart_(partIdx) {
+    var idx = Number(partIdx);
+    if (!isModalOpen || isNaN(idx) || idx === activePartIdx) return;
+    if (!Array.isArray(activeParts) || idx < 0 || idx >= activeParts.length) return;
+    loadActivePart_(idx);
+  }
+
+  function openInteractiveBoard_(lessonCode) {
+    var code = String(lessonCode || (window.STATE && STATE.currentLesson && STATE.currentLesson.lessonCode) || "").trim();
+    var parts = getLessonParts_(code);
+    if (!parts.length) {
+      toast_("هذا الدرس لا يملك سبورة تفاعلية جاهزة بعد.");
+      return;
+    }
+
+    pauseBackgroundLessonMedia_();
+
+    var modal = ensureModalDom_();
+    var initialIdx = 0;
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i] && parts[i].lessonCode === code) {
+        initialIdx = i;
+        break;
+      }
+    }
+
+    activeBaseCode = code;
+    activeParts = parts;
+    currentRate = 1;
+    isModalOpen = true;
+
+    prevBodyOverflow = document.body.style.overflow || "";
+    document.body.style.overflow = "hidden";
+    modal.classList.remove("hidden");
+
+    loadActivePart_(initialIdx);
+  }
+
+  function closeModal_() {
+    if (!isModalOpen) return;
+    isModalOpen = false;
+    openToken += 1;
+    stopAndResetAudio_();
+    activeBaseCode = "";
+    activeParts = [];
+    activePartIdx = 0;
+    activeEntry = null;
+    activeBoard = null;
+    var modal = document.getElementById("nab-ib-modal");
+    if (modal) modal.classList.add("hidden");
+    document.body.style.overflow = prevBodyOverflow;
+  }
+
+   
+  function updateEntryOfflinePill_(lessonCode, isSaved) {
+    var wrap = document.getElementById("nab-ib-entry-wrap");
+    if (!wrap) return;
+    var wrapCode = String(wrap.getAttribute("data-lesson-code") || "");
+    var targetCode = String(lessonCode || "");
+    var baseTarget = targetCode.replace(/_P[12]$/, "");
+    if (wrapCode !== targetCode && wrapCode !== baseTarget) return;
+    var slot = wrap.querySelector("[data-offline-pill]");
+    if (!slot) return;
+    slot.innerHTML = isSaved ? '<span class="nab-ib-pill offline-ok">✅ محفوظ أوفلاين</span>' : '';
+  }
+
+  function buildEntryCardHtml_(displayCode, parts) {
+    var first = parts[0];
+    var isLab = (first.template === "science_lab");
+    var totalDur = parts.reduce(function(acc, p) { return acc + Number((p && p.durationSec) || 0); }, 0);
+    var totalKB = parts.reduce(function(acc, p) { return acc + Number((p && p.sizeKB) || 0); }, 0);
+    var durTxt = formatDurationBadge_(totalDur);
+    var sizeTxt = formatSizeBadge_(totalKB);
+    var metaBadge = durTxt + (sizeTxt ? (" • " + sizeTxt) : "");
+    var codeEsc = esc_(displayCode);
+
+    return '' +
+      '<button type="button" class="nab-ib-entry-btn ' + (isLab ? "is-lab" : "") + '" onclick="NabighInteractiveBoard.open(\'' + codeEsc + '\')">' +
+        '<div class="nab-ib-entry-main">' +
+          '<div class="nab-ib-entry-title">🎧 استمع وشاهد السبورة التفاعلية (بودكاست نابغ)</div>' +
+          '<div class="nab-ib-entry-badges">' +
+            '<span class="nab-ib-pill">⏱️ ' + esc_(metaBadge) + '</span>' +
+            (parts.length > 1 ? '<span class="nab-ib-pill">📑 جزآن</span>' : '') +
+            (isLab ? '<span class="nab-ib-pill lab">🔬 مختبر تفاعلي</span>' : '') +
+            '<span data-offline-pill="1"></span>' +
+          '</div>' +
+        '</div>' +
+        '<span class="nab-ib-entry-cta">▶ ابدأ</span>' +
+      '</button>';
+  }
+
+  function mountEntryButtonForCurrentLesson_() {
+    var viewer = document.getElementById("curr-lesson-viewer");
+    if (!viewer) return;
+
+    var existing = document.getElementById("nab-ib-entry-wrap");
+    var lesson = window.STATE && STATE.currentLesson;
+    var code = lesson ? String(lesson.lessonCode || "").trim() : "";
+
+    
+    if (!lesson || lesson.contentType === "UNIT_INTRO" || !code || !hasInteractiveLesson(code)) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    var parts = getLessonParts_(code);
+    if (!parts.length) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    if (existing) existing.remove();
+
+    var wrap = document.createElement("div");
+    wrap.id = "nab-ib-entry-wrap";
+    wrap.className = "nab-ib-entry-wrap";
+    wrap.setAttribute("data-lesson-code", code);
+    wrap.innerHTML = buildEntryCardHtml_(code, parts);
+
+    
+    var wizTop = document.getElementById("adv-wiz-top");
+    if (wizTop && viewer.contains(wizTop) && viewer.classList.contains("adv-wizard-active")) {
+      var wizBar = wizTop.querySelector(".adv-wiz-bar");
+      if (wizBar && wizBar.nextSibling) {
+        wizTop.insertBefore(wrap, wizBar.nextSibling);
+      } else {
+        wizTop.insertBefore(wrap, wizTop.firstChild);
+      }
+    } else {
+      viewer.insertBefore(wrap, viewer.firstChild);
+    }
+
+    
+    Promise.all(parts.map(isLessonCachedOffline_)).then(function(flags) {
+      var anySaved = flags.some(Boolean);
+      if (anySaved) updateEntryOfflinePill_(code, true);
+    });
+  }
+
+   
+  function installLifecycleHooks_() {
+    if (typeof window.renderLessonViewer === "function" && !window.renderLessonViewer._nabIbHooked) {
+      var origRender = window.renderLessonViewer;
+      window.renderLessonViewer = function() {
+        var r = origRender.apply(this, arguments);
+        
+        loadManifest_(false);
+        mountEntryButtonForCurrentLesson_();
+        return r;
+      };
+      window.renderLessonViewer._nabIbHooked = true;
+    }
+
+    ["advRefreshWizard", "advWizGoStep", "advWizToggleBookCloze"].forEach(function(wizFn) {
+      if (typeof window[wizFn] === "function" && !window[wizFn]._nabIbHooked) {
+        var origWiz = window[wizFn];
+        window[wizFn] = function() {
+          var r = origWiz.apply(this, arguments);
+          mountEntryButtonForCurrentLesson_();
+          return r;
+        };
+        window[wizFn]._nabIbHooked = true;
+      }
+    });
+
+    ["advBackToMap", "navigate", "logout"].forEach(function(fnName) {
+      if (typeof window[fnName] === "function" && !window[fnName]._nabIbCloseHooked) {
+        var origFn = window[fnName];
+        window[fnName] = function() {
+          if (isModalOpen) closeModal_();
+          return origFn.apply(this, arguments);
+        };
+        window[fnName]._nabIbCloseHooked = true;
+      }
+    });
+  }
+
+  
+  window.hasInteractiveLesson = hasInteractiveLesson;
+  window.NabighInteractiveBoard = {
+    CDN_BASE: NABIGH_AUDIO_CDN,
+    loadManifest: loadManifest_,
+    hasInteractiveLesson: hasInteractiveLesson,
+    getLessonEntry: getLessonEntry_,
+    getLessonParts: getLessonParts_,
+    open: openInteractiveBoard_,
+    switchPart: switchPart_,
+    close: closeModal_,
+    refreshEntry: mountEntryButtonForCurrentLesson_,
+    setSpeed: setSpeed_,
+    jumpToScene: jumpToScene_,
+    setManualStep: setManualStep_,
+    pickQuiz: pickQuiz_,
+    saveOffline: saveCurrentLessonOffline_,
+    renderScienceSVG: renderScienceSVG
+  };
+
+  
+  function boot_() {
+    installLifecycleHooks_();
+    
+    setTimeout(function() {
+      loadManifest_(false).then(function() {
+        mountEntryButtonForCurrentLesson_();
+      });
+    }, 350);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot_);
+  } else {
+    boot_();
+  }
+})();
+</script>
+</body>
 </html>
