@@ -50174,7 +50174,7 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
 
 (function initNabighInteractiveBoard_() {
   var MANIFEST_LS_KEY = "nabigh_audio_manifest_v1";
-  var MANIFEST_TTL_MS = 60 * 60 * 1000; 
+  var MANIFEST_TTL_MS = 5 * 60 * 1000; 
   var OFFLINE_CACHE_NAME = "nabigh-audio-offline-v1";
   var BOARD_LS_PREFIX = "nabigh_iboard_json_v1_";
   var FETCH_TIMEOUT_MS = 9000;
@@ -50207,6 +50207,7 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
   var manifestFetchedAt = 0;
   var manifestPromise = null;
   var bgRefreshedThisSession = false;
+  var lastBgFetchAt = 0;
   var boardMemCache = {};
 
   
@@ -50283,14 +50284,19 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
     return NABIGH_AUDIO_CDN + p;
   }
 
-  function fetchWithTimeout_(url, timeoutMs) {
+  function fetchWithTimeout_(url, timeoutMs, fetchOpts) {
     var ms = timeoutMs || FETCH_TIMEOUT_MS;
+    var baseOpts = {};
+    if (fetchOpts && typeof fetchOpts === "object") {
+      Object.keys(fetchOpts).forEach(function(k) { baseOpts[k] = fetchOpts[k]; });
+    }
     if (typeof AbortController === "function") {
       var ctrl = new AbortController();
       var tid = setTimeout(function() {
         try { ctrl.abort(); } catch (e) {}
       }, ms);
-      return fetch(url, { signal: ctrl.signal }).then(
+      baseOpts.signal = ctrl.signal;
+      return fetch(url, baseOpts).then(
         function(res) { clearTimeout(tid); return res; },
         function(err) { clearTimeout(tid); throw err; }
       );
@@ -50300,7 +50306,7 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
       var tid2 = setTimeout(function() {
         if (!done) { done = true; reject(new Error("timeout")); }
       }, ms);
-      fetch(url).then(
+      fetch(url, baseOpts).then(
         function(res) { if (!done) { done = true; clearTimeout(tid2); resolve(res); } },
         function(err) { if (!done) { done = true; clearTimeout(tid2); reject(err); } }
       );
@@ -50308,6 +50314,15 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
   }
 
    
+  function manifestFingerprint_(data) {
+    if (!data || !data.lessons || typeof data.lessons !== "object") return "";
+    try {
+      var keys = Object.keys(data.lessons).sort();
+      return String(keys.length) + "|" + String(data.updatedAt || "") + "|" + JSON.stringify(data.lessons);
+    } catch (e) {
+      return String(Object.keys(data.lessons).length);
+    }
+  }
   function readStoredManifest_() {
     try {
       var raw = localStorage.getItem(MANIFEST_LS_KEY);
@@ -50354,8 +50369,12 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
     if (!isOnline_()) {
       return Promise.resolve(hydrateManifestSync_());
     }
-    var url = NABIGH_AUDIO_CDN + "audio_manifest.json";
-    manifestPromise = fetchWithTimeout_(url, FETCH_TIMEOUT_MS)
+    lastBgFetchAt = Date.now();
+    var prevData = hydrateManifestSync_();
+    var prevFp = manifestFingerprint_(prevData);
+    var prevCount = (prevData && prevData.lessons) ? Object.keys(prevData.lessons).length : 0;
+    var url = NABIGH_AUDIO_CDN + "audio_manifest.json?v=" + Math.floor(Date.now() / 60000);
+    manifestPromise = fetchWithTimeout_(url, FETCH_TIMEOUT_MS, { cache: "no-store" })
       .then(function(res) {
         if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
         return res.json();
@@ -50363,10 +50382,15 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
       .then(function(data) {
         manifestPromise = null;
         if (data && data.lessons && typeof data.lessons === "object") {
+          var nextFp = manifestFingerprint_(data);
+          var nextCount = Object.keys(data.lessons).length;
+          var changed = (!prevData || nextCount !== prevCount || nextFp !== prevFp);
           manifestData = data;
           writeStoredManifest_(data);
           bgRefreshedThisSession = true;
-          mountEntryButtonForCurrentLesson_();
+          if (changed) {
+            mountEntryButtonForCurrentLesson_();
+          }
           return data;
         }
         return hydrateManifestSync_();
@@ -50380,21 +50404,23 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
 
   function loadManifest_(forceRefresh) {
     var cached = hydrateManifestSync_();
-    var age = Date.now() - (manifestFetchedAt || 0);
-    var isFresh = Boolean(cached && manifestFetchedAt > 0 && age < MANIFEST_TTL_MS);
 
     if (!isOnline_()) {
       return Promise.resolve(cached);
     }
-    if (!forceRefresh && isFresh) {
-      
-      if (!bgRefreshedThisSession) {
-        bgRefreshedThisSession = true;
-        setTimeout(function() { fetchManifestNetwork_(true); }, 1200);
-      }
-      return Promise.resolve(cached);
+    if (forceRefresh || !cached) {
+      return fetchManifestNetwork_(false);
     }
-    return fetchManifestNetwork_(Boolean(cached));
+
+    
+    var now = Date.now();
+    var needBgRefresh = (!bgRefreshedThisSession && lastBgFetchAt === 0) ||
+      ((now - (lastBgFetchAt || manifestFetchedAt || 0)) >= MANIFEST_TTL_MS);
+
+    if (needBgRefresh) {
+      fetchManifestNetwork_(true);
+    }
+    return Promise.resolve(cached);
   }
 
   function getLessonParts_(lessonCode) {
