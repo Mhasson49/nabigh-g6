@@ -83,6 +83,15 @@
   </script>
   <meta charset="UTF-8">
   <title>منصة نابغ التعليمية — الصف السادس الأساسي</title>
+  <script>
+    (function(){
+      try{
+        var c = localStorage.getItem('nabigh_theme_v1') || 'light';
+        if (c === 'auto') c = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', c);
+      }catch(e){}
+    })();
+  </script>
   <style>
   @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
 
@@ -51875,5 +51884,886 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
   }
 })();
 </script>
+<style>
+ 
+
+ 
+html.nab-thm-lock, body.nab-thm-lock {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+ 
+.nab-auth-theme-btn {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 9960;
+  border: 1.5px solid rgba(129, 140, 248, 0.45);
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.nab-auth-theme-btn:active { transform: scale(0.96); }
+.nab-auth-theme-btn.hidden { display: none !important; }
+
+ 
+.nab-thm-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 10015;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  direction: rtl;
+  font-family: 'Cairo', sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.nab-thm-ov.hidden { display: none !important; }
+.nab-thm-card {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 28px);
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 22px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: nabThmPop 0.2s ease-out;
+}
+@keyframes nabThmPop {
+  0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.nab-thm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #1e1b4b, #4338ca);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+.nab-thm-head h3 { margin: 0; font-size: 16px; font-weight: 900; }
+.nab-thm-head small { display: block; font-size: 11.5px; color: #e0e7ff; margin-top: 2px; }
+.nab-thm-x {
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.nab-thm-x:hover { background: #ef4444; }
+.nab-thm-body {
+  padding: 14px 16px 18px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
+}
+.nab-thm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.nab-thm-opt {
+  position: relative;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 16px;
+  padding: 12px;
+  text-align: right;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.nab-thm-opt:hover { border-color: #6366f1; }
+.nab-thm-opt:active { transform: scale(0.98); }
+.nab-thm-opt.active {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+.nab-thm-preview {
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  display: flex;
+  overflow: hidden;
+  padding: 5px;
+  gap: 5px;
+  align-items: center;
+}
+.nab-thm-bar { width: 22%; height: 100%; border-radius: 6px; }
+.nab-thm-dots { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.nab-thm-line { height: 7px; border-radius: 99px; }
+.nab-thm-name { font-size: 13.5px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+.nab-thm-desc { font-size: 11px; color: #64748b; line-height: 1.5; }
+.nab-thm-check {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.nab-thm-quick-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 460px) {
+  .nab-thm-grid { grid-template-columns: 1fr; }
+}
+
+ 
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --nab-bg: #0b1120;
+  --nab-surface: #111827;
+  --nab-surface-2: #1e293b;
+  --nab-surface-3: #263348;
+  --nab-sidebar: #090f1d;
+  --nab-text: #f1f5f9;
+  --nab-text-strong: #ffffff;
+  --nab-muted: #94a3b8;
+  --nab-border: #334155;
+  --nab-accent: #818cf8;
+  --nab-input-bg: #0f172a;
+  --primary: #818cf8;
+  --muted: #94a3b8;
+  --border: #334155;
+}
+
+html[data-theme="midnight"] {
+  color-scheme: dark;
+  --nab-bg: #030712;
+  --nab-surface: #0a1224;
+  --nab-surface-2: #111f38;
+  --nab-surface-3: #172a4a;
+  --nab-sidebar: #02050d;
+  --nab-text: #e2f1ff;
+  --nab-text-strong: #ffffff;
+  --nab-muted: #7dd3fc;
+  --nab-border: #1e3a5f;
+  --nab-accent: #38bdf8;
+  --nab-input-bg: #060d1c;
+  --primary: #38bdf8;
+  --muted: #93c5fd;
+  --border: #1e3a5f;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="midnight"],
+html[data-theme="midnight"] body {
+  background: var(--nab-bg) !important;
+  color: var(--nab-text) !important;
+}
+
+html[data-theme="dark"] .app-shell,
+html[data-theme="dark"] .main-content,
+html[data-theme="dark"] .auth-wrap,
+html[data-theme="midnight"] .app-shell,
+html[data-theme="midnight"] .main-content,
+html[data-theme="midnight"] .auth-wrap {
+  background: var(--nab-bg) !important;
+  color: var(--nab-text) !important;
+}
+
+html[data-theme="dark"] .sidebar,
+html[data-theme="midnight"] .sidebar {
+  background: var(--nab-sidebar) !important;
+  border-left: 1px solid var(--nab-border) !important;
+}
+
+html[data-theme="dark"] .mobile-bar,
+html[data-theme="midnight"] .mobile-bar {
+  background: var(--nab-sidebar) !important;
+  color: var(--nab-text-strong) !important;
+  border-bottom: 1px solid var(--nab-border) !important;
+}
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .kpi-card,
+html[data-theme="dark"] .subject-card,
+html[data-theme="dark"] .dl-card,
+html[data-theme="dark"] .unit-box,
+html[data-theme="dark"] .modal-sheet-card,
+html[data-theme="dark"] .onboard-card,
+html[data-theme="dark"] .loader-box,
+html[data-theme="dark"] .nab-thm-card,
+html[data-theme="dark"] .sm-success-card,
+html[data-theme="dark"] .sm-alert-banner,
+html[data-theme="dark"] .sm-ticket-card,
+html[data-theme="dark"] .pay-req-card,
+html[data-theme="dark"] .gm-gate-card,
+html[data-theme="dark"] .gm-plan-card,
+html[data-theme="midnight"] .card,
+html[data-theme="midnight"] .auth-card,
+html[data-theme="midnight"] .kpi-card,
+html[data-theme="midnight"] .subject-card,
+html[data-theme="midnight"] .dl-card,
+html[data-theme="midnight"] .unit-box,
+html[data-theme="midnight"] .modal-sheet-card,
+html[data-theme="midnight"] .onboard-card,
+html[data-theme="midnight"] .loader-box,
+html[data-theme="midnight"] .nab-thm-card,
+html[data-theme="midnight"] .sm-success-card,
+html[data-theme="midnight"] .sm-alert-banner,
+html[data-theme="midnight"] .sm-ticket-card,
+html[data-theme="midnight"] .pay-req-card,
+html[data-theme="midnight"] .gm-gate-card,
+html[data-theme="midnight"] .gm-plan-card {
+  background: var(--nab-surface) !important;
+  color: var(--nab-text) !important;
+  border-color: var(--nab-border) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="dark"] .modal-sheet-body,
+html[data-theme="dark"] .modal-sheet-foot,
+html[data-theme="midnight"] .modal-sheet-body,
+html[data-theme="midnight"] .modal-sheet-foot {
+  background: var(--nab-surface) !important;
+  color: var(--nab-text) !important;
+  border-color: var(--nab-border) !important;
+}
+
+html[data-theme="dark"] .unit-header,
+html[data-theme="dark"] .lesson-item,
+html[data-theme="dark"] .page-sheet,
+html[data-theme="dark"] .summary-box,
+html[data-theme="dark"] .mistake-card,
+html[data-theme="dark"] .choice-btn,
+html[data-theme="dark"] .paper-q-row,
+html[data-theme="dark"] .paper-choice-pill,
+html[data-theme="dark"] .paper-meta-box,
+html[data-theme="dark"] .exam-paper-sheet,
+html[data-theme="dark"] .chat-messages,
+html[data-theme="dark"] .msg.bot,
+html[data-theme="dark"] .helper-box,
+html[data-theme="dark"] .hint-box,
+html[data-theme="dark"] .bank-info-box,
+html[data-theme="dark"] .dropzone,
+html[data-theme="dark"] .extract-log,
+html[data-theme="dark"] .generated-codes-box,
+html[data-theme="dark"] .onboard-opt,
+html[data-theme="dark"] .vp-answer-dock,
+html[data-theme="dark"] .vp-spot-editor-item,
+html[data-theme="dark"] .auth-mode-tabs,
+html[data-theme="dark"] .auth-mode-hint,
+html[data-theme="dark"] .auth-ref-details,
+html[data-theme="dark"] .nab-thm-opt,
+html[data-theme="dark"] .sm-tab,
+html[data-theme="dark"] .tab-btn,
+html[data-theme="dark"] .style-switch,
+html[data-theme="midnight"] .unit-header,
+html[data-theme="midnight"] .lesson-item,
+html[data-theme="midnight"] .page-sheet,
+html[data-theme="midnight"] .summary-box,
+html[data-theme="midnight"] .mistake-card,
+html[data-theme="midnight"] .choice-btn,
+html[data-theme="midnight"] .paper-q-row,
+html[data-theme="midnight"] .paper-choice-pill,
+html[data-theme="midnight"] .paper-meta-box,
+html[data-theme="midnight"] .exam-paper-sheet,
+html[data-theme="midnight"] .chat-messages,
+html[data-theme="midnight"] .msg.bot,
+html[data-theme="midnight"] .helper-box,
+html[data-theme="midnight"] .hint-box,
+html[data-theme="midnight"] .bank-info-box,
+html[data-theme="midnight"] .dropzone,
+html[data-theme="midnight"] .extract-log,
+html[data-theme="midnight"] .generated-codes-box,
+html[data-theme="midnight"] .onboard-opt,
+html[data-theme="midnight"] .vp-answer-dock,
+html[data-theme="midnight"] .vp-spot-editor-item,
+html[data-theme="midnight"] .auth-mode-tabs,
+html[data-theme="midnight"] .auth-mode-hint,
+html[data-theme="midnight"] .auth-ref-details,
+html[data-theme="midnight"] .nab-thm-opt,
+html[data-theme="midnight"] .sm-tab,
+html[data-theme="midnight"] .tab-btn,
+html[data-theme="midnight"] .style-switch {
+  background: var(--nab-surface-2) !important;
+  color: var(--nab-text) !important;
+  border-color: var(--nab-border) !important;
+}
+
+html[data-theme="dark"] .auth-mode-tab,
+html[data-theme="midnight"] .auth-mode-tab {
+  color: var(--nab-muted) !important;
+}
+html[data-theme="dark"] .auth-mode-tab.active,
+html[data-theme="midnight"] .auth-mode-tab.active {
+  background: var(--nab-surface-3) !important;
+  color: var(--nab-text-strong) !important;
+}
+
+html[data-theme="dark"] .lesson-item.active,
+html[data-theme="dark"] .tab-btn.active,
+html[data-theme="dark"] .sm-tab.active,
+html[data-theme="dark"] .style-switch-btn.active,
+html[data-theme="dark"] .paper-choice-pill.picked,
+html[data-theme="midnight"] .lesson-item.active,
+html[data-theme="midnight"] .tab-btn.active,
+html[data-theme="midnight"] .sm-tab.active,
+html[data-theme="midnight"] .style-switch-btn.active,
+html[data-theme="midnight"] .paper-choice-pill.picked {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  border-color: #6366f1 !important;
+}
+
+html[data-theme="dark"] .input-ctrl,
+html[data-theme="dark"] input.input-ctrl,
+html[data-theme="dark"] select.input-ctrl,
+html[data-theme="dark"] textarea.input-ctrl,
+html[data-theme="dark"] .paper-dotted-input,
+html[data-theme="midnight"] .input-ctrl,
+html[data-theme="midnight"] input.input-ctrl,
+html[data-theme="midnight"] select.input-ctrl,
+html[data-theme="midnight"] textarea.input-ctrl,
+html[data-theme="midnight"] .paper-dotted-input {
+  background: var(--nab-input-bg) !important;
+  color: var(--nab-text-strong) !important;
+  border-color: var(--nab-border) !important;
+}
+html[data-theme="dark"] .input-ctrl::placeholder,
+html[data-theme="midnight"] .input-ctrl::placeholder {
+  color: #64748b !important;
+}
+
+html[data-theme="dark"] table,
+html[data-theme="dark"] th,
+html[data-theme="dark"] td,
+html[data-theme="midnight"] table,
+html[data-theme="midnight"] th,
+html[data-theme="midnight"] td {
+  color: var(--nab-text) !important;
+  border-color: var(--nab-border) !important;
+}
+html[data-theme="dark"] th,
+html[data-theme="midnight"] th {
+  background: var(--nab-surface-2) !important;
+  color: var(--nab-text-strong) !important;
+}
+html[data-theme="dark"] tr.today-row td,
+html[data-theme="midnight"] tr.today-row td {
+  background: rgba(99, 102, 241, 0.18) !important;
+}
+
+html[data-theme="dark"] .btn-ghost,
+html[data-theme="dark"] .btn-outline,
+html[data-theme="midnight"] .btn-ghost,
+html[data-theme="midnight"] .btn-outline {
+  background: var(--nab-surface-2) !important;
+  color: var(--nab-text) !important;
+  border-color: var(--nab-border) !important;
+}
+
+html[data-theme="dark"] .page-header h1,
+html[data-theme="dark"] .card-title,
+html[data-theme="dark"] .kpi-val,
+html[data-theme="dark"] .auth-card h1,
+html[data-theme="dark"] .q-text,
+html[data-theme="dark"] label,
+html[data-theme="dark"] .paper-header h3,
+html[data-theme="midnight"] .page-header h1,
+html[data-theme="midnight"] .card-title,
+html[data-theme="midnight"] .kpi-val,
+html[data-theme="midnight"] .auth-card h1,
+html[data-theme="midnight"] .q-text,
+html[data-theme="midnight"] label,
+html[data-theme="midnight"] .paper-header h3 {
+  color: var(--nab-text-strong) !important;
+}
+
+html[data-theme="dark"] .page-header p,
+html[data-theme="dark"] .kpi-lbl,
+html[data-theme="dark"] .auth-card p,
+html[data-theme="dark"] .nab-thm-desc,
+html[data-theme="dark"] .sm-success-desc,
+html[data-theme="midnight"] .page-header p,
+html[data-theme="midnight"] .kpi-lbl,
+html[data-theme="midnight"] .auth-card p,
+html[data-theme="midnight"] .nab-thm-desc,
+html[data-theme="midnight"] .sm-success-desc {
+  color: var(--nab-muted) !important;
+}
+
+ 
+html[data-theme="dark"] [style*="color:#1e1b4b"],
+html[data-theme="dark"] [style*="color: #1e1b4b"],
+html[data-theme="dark"] [style*="color:#0f172a"],
+html[data-theme="dark"] [style*="color: #0f172a"],
+html[data-theme="midnight"] [style*="color:#1e1b4b"],
+html[data-theme="midnight"] [style*="color: #1e1b4b"],
+html[data-theme="midnight"] [style*="color:#0f172a"],
+html[data-theme="midnight"] [style*="color: #0f172a"] {
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] [style*="color:#334155"],
+html[data-theme="dark"] [style*="color:#475569"],
+html[data-theme="midnight"] [style*="color:#334155"],
+html[data-theme="midnight"] [style*="color:#475569"] {
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] [style*="background:#f8fafc"],
+html[data-theme="dark"] [style*="background:#ffffff"],
+html[data-theme="dark"] [style*="background: #f8fafc"],
+html[data-theme="midnight"] [style*="background:#f8fafc"],
+html[data-theme="midnight"] [style*="background:#ffffff"],
+html[data-theme="midnight"] [style*="background: #f8fafc"] {
+  background: var(--nab-surface-2) !important;
+}
+html[data-theme="dark"] .sm-ticket-pill,
+html[data-theme="midnight"] .sm-ticket-pill {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+}
+html[data-theme="dark"] .sm-ticket-pill strong,
+html[data-theme="dark"] .sm-success-title,
+html[data-theme="midnight"] .sm-ticket-pill strong,
+html[data-theme="midnight"] .sm-success-title {
+  color: #34d399 !important;
+}
+html[data-theme="dark"] .offline-banner,
+html[data-theme="dark"] .expiry-warn-banner,
+html[data-theme="midnight"] .offline-banner,
+html[data-theme="midnight"] .expiry-warn-banner {
+  background: #1e293b !important;
+  color: #fde68a !important;
+  border-color: #f59e0b !important;
+}
+
+ 
+html[data-theme="sepia"] {
+  color-scheme: light;
+  --primary: #9a3412;
+  --muted: #785d4b;
+  --border: #e5d5bc;
+}
+html[data-theme="sepia"],
+html[data-theme="sepia"] body,
+html[data-theme="sepia"] .app-shell,
+html[data-theme="sepia"] .main-content,
+html[data-theme="sepia"] .auth-wrap {
+  background: #f5eedc !important;
+  color: #2f2419 !important;
+}
+html[data-theme="sepia"] .sidebar,
+html[data-theme="sepia"] .mobile-bar {
+  background: linear-gradient(180deg, #3b2618 0%, #26180f 100%) !important;
+}
+html[data-theme="sepia"] .card,
+html[data-theme="sepia"] .auth-card,
+html[data-theme="sepia"] .kpi-card,
+html[data-theme="sepia"] .subject-card,
+html[data-theme="sepia"] .dl-card,
+html[data-theme="sepia"] .unit-box,
+html[data-theme="sepia"] .modal-sheet-card,
+html[data-theme="sepia"] .nab-thm-card,
+html[data-theme="sepia"] .exam-paper-sheet {
+  background: #fdf9ef !important;
+  color: #2f2419 !important;
+  border-color: #e4d4b7 !important;
+}
+html[data-theme="sepia"] .page-sheet,
+html[data-theme="sepia"] .summary-box,
+html[data-theme="sepia"] .paper-q-row,
+html[data-theme="sepia"] .lesson-item,
+html[data-theme="sepia"] .unit-header,
+html[data-theme="sepia"] .input-ctrl,
+html[data-theme="sepia"] .chat-messages {
+  background: #faf3e3 !important;
+  color: #2f2419 !important;
+  border-color: #dfd0b4 !important;
+}
+html[data-theme="sepia"] .btn-primary,
+html[data-theme="sepia"] .lesson-item.active,
+html[data-theme="sepia"] .tab-btn.active {
+  background: #b45309 !important;
+  border-color: #b45309 !important;
+  color: #ffffff !important;
+}
+
+ 
+html[data-theme="emerald"] {
+  color-scheme: light;
+  --primary: #047857;
+  --muted: #4b6358;
+  --border: #cce5d8;
+}
+html[data-theme="emerald"],
+html[data-theme="emerald"] body,
+html[data-theme="emerald"] .app-shell,
+html[data-theme="emerald"] .main-content,
+html[data-theme="emerald"] .auth-wrap {
+  background: #eef8f3 !important;
+  color: #0f291e !important;
+}
+html[data-theme="emerald"] .sidebar,
+html[data-theme="emerald"] .mobile-bar {
+  background: linear-gradient(180deg, #064e3b 0%, #022c22 100%) !important;
+}
+html[data-theme="emerald"] .card,
+html[data-theme="emerald"] .auth-card,
+html[data-theme="emerald"] .kpi-card,
+html[data-theme="emerald"] .subject-card,
+html[data-theme="emerald"] .dl-card,
+html[data-theme="emerald"] .unit-box,
+html[data-theme="emerald"] .modal-sheet-card,
+html[data-theme="emerald"] .nab-thm-card {
+  background: #ffffff !important;
+  border-color: #cde7da !important;
+}
+html[data-theme="emerald"] .btn-primary,
+html[data-theme="emerald"] .lesson-item.active,
+html[data-theme="emerald"] .tab-btn.active {
+  background: #059669 !important;
+  border-color: #059669 !important;
+  color: #ffffff !important;
+}
+
+ 
+@media print {
+  html[data-theme],
+  html[data-theme] body,
+  html[data-theme] .card,
+  html[data-theme] .exam-paper-sheet,
+  html[data-theme] .paper-q-row,
+  html[data-theme] .page-sheet {
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+  .nab-auth-theme-btn,
+  .nab-thm-ov {
+    display: none !important;
+  }
+}
+</style>
+
+<script>
+
+
+(function initNabighThemes_() {
+  var THEME_KEY = 'nabigh_theme_v1';
+
+  var THEMES = [
+    {
+      id: 'light',
+      icon: '☀️',
+      name: 'النهاري الكلاسيكي',
+      desc: 'المظهر الأصلي المشرق والواضح للمنصة',
+      metaColor: '#1e1b4b',
+      bar: '#1e1b4b',
+      bg: '#f8fafc',
+      line1: '#4f46e5',
+      line2: '#cbd5e1'
+    },
+    {
+      id: 'dark',
+      icon: '🌙',
+      name: 'الوضع الليلي',
+      desc: 'مريح للعين في الإضاءة الخافتة ومذاكرة المساء',
+      metaColor: '#090f1d',
+      bar: '#090f1d',
+      bg: '#1e293b',
+      line1: '#818cf8',
+      line2: '#475569'
+    },
+    {
+      id: 'sepia',
+      icon: '📜',
+      name: 'ورق المذاكرة الدافئ',
+      desc: 'يقلل الضوء الأزرق للقراءة الطويلة وحل الامتحانات',
+      metaColor: '#3b2618',
+      bar: '#3b2618',
+      bg: '#f5eedc',
+      line1: '#b45309',
+      line2: '#d6c3a5'
+    },
+    {
+      id: 'emerald',
+      icon: '🌿',
+      name: 'الأخضر الهادئ',
+      desc: 'ألوان طبيعية هادئة تساعد على التركيز',
+      metaColor: '#064e3b',
+      bar: '#064e3b',
+      bg: '#eef8f3',
+      line1: '#059669',
+      line2: '#a7f3d0'
+    },
+    {
+      id: 'midnight',
+      icon: '🌌',
+      name: 'أزرق منتصف الليل',
+      desc: 'داكن عميق لشاشات AMOLED وموفّر لبطارية الهاتف',
+      metaColor: '#02050d',
+      bar: '#02050d',
+      bg: '#0a1224',
+      line1: '#38bdf8',
+      line2: '#1e3a5f'
+    },
+    {
+      id: 'auto',
+      icon: '📱',
+      name: 'تلقائي حسب الهاتف',
+      desc: 'يتبدل تلقائياً بين النهاري والليلي مع نظام جهازك',
+      metaColor: '#1e1b4b',
+      bar: '#334155',
+      bg: 'linear-gradient(135deg,#f8fafc 50%,#1e293b 50%)',
+      line1: '#6366f1',
+      line2: '#94a3b8'
+    }
+  ];
+
+  function getSavedChoice_() {
+    try {
+      return localStorage.getItem(THEME_KEY) || 'light';
+    } catch (e) {
+      return 'light';
+    }
+  }
+
+  function resolveEffectiveTheme_(choice) {
+    if (choice === 'auto') {
+      try {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          return 'dark';
+        }
+      } catch (e) {}
+      return 'light';
+    }
+    var valid = { light: 1, dark: 1, sepia: 1, emerald: 1, midnight: 1 };
+    return valid[choice] ? choice : 'light';
+  }
+
+  function findThemeMeta_(id) {
+    for (var i = 0; i < THEMES.length; i++) {
+      if (THEMES[i].id === id) return THEMES[i];
+    }
+    return THEMES[0];
+  }
+
+  function updateMetaThemeColor_(effectiveId) {
+    try {
+      var metaObj = findThemeMeta_(effectiveId);
+      var tag = document.querySelector('meta[name="theme-color"]');
+      if (tag && metaObj && metaObj.metaColor) {
+        tag.setAttribute('content', metaObj.metaColor);
+      }
+    } catch (e) {}
+  }
+
+  function updateAuthFloatingBtn_(effectiveId) {
+    var btn = document.getElementById('nab-auth-theme-btn');
+    if (!btn) return;
+    var isDark = (effectiveId === 'dark' || effectiveId === 'midnight');
+    btn.innerHTML = (isDark ? '☀️' : '🌙') + ' <span>المظهر</span>';
+    var authEl = document.getElementById('auth-screen');
+    var authVisible = Boolean(authEl && !authEl.classList.contains('hidden'));
+    btn.classList.toggle('hidden', !authVisible);
+  }
+
+  function updateSidebarLabel_(choice) {
+    var badge = document.getElementById('nav-theme-current-badge');
+    if (!badge) return;
+    var meta = findThemeMeta_(choice);
+    badge.textContent = meta.icon;
+  }
+
+  window.nabighApplyTheme = function(choice, silent) {
+    var cleanChoice = String(choice || 'light').trim();
+    try { localStorage.setItem(THEME_KEY, cleanChoice); } catch (e) {}
+    var effective = resolveEffectiveTheme_(cleanChoice);
+    document.documentElement.setAttribute('data-theme', effective);
+    updateMetaThemeColor_(effective);
+    updateAuthFloatingBtn_(effective);
+    updateSidebarLabel_(cleanChoice);
+    renderThemesGrid_();
+    if (!silent && typeof window.showToast === 'function') {
+      var m = findThemeMeta_(cleanChoice);
+      window.showToast(m.icon + ' تم تفعيل مظهر: ' + m.name);
+    }
+  };
+
+  window.nabighQuickToggleNight = function() {
+    var cur = resolveEffectiveTheme_(getSavedChoice_());
+    var next = (cur === 'dark' || cur === 'midnight') ? 'light' : 'dark';
+    window.nabighApplyTheme(next, false);
+  };
+
+  function ensureThemesModal_() {
+    var ov = document.getElementById('nab-thm-ov');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'nab-thm-ov';
+    ov.className = 'nab-thm-ov hidden no-print';
+    ov.onclick = function(ev) { if (ev.target === ov) window.closeThemesModal(); };
+    ov.innerHTML =
+      '<div class="nab-thm-card" onclick="event.stopPropagation()">' +
+        '<div class="nab-thm-head">' +
+          '<div>' +
+            '<h3>🎨 المظهر والثيمات</h3>' +
+            '<small>اختر الألوان المريحة لعينيك أثناء المذاكرة وحل الامتحانات</small>' +
+          '</div>' +
+          '<button type="button" class="nab-thm-x" onclick="closeThemesModal()">✕</button>' +
+        '</div>' +
+        '<div class="nab-thm-body">' +
+          '<div id="nab-thm-grid" class="nab-thm-grid"></div>' +
+          '<div class="nab-thm-quick-row">' +
+            '<span style="font-size:12px;color:var(--muted);font-weight:700;">💡 يُحفظ اختيارك تلقائياً ويعمل حتى بدون إنترنت.</span>' +
+            '<button type="button" class="btn btn-primary btn-sm" onclick="closeThemesModal()">تم</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    return ov;
+  }
+
+  function renderThemesGrid_() {
+    var grid = document.getElementById('nab-thm-grid');
+    if (!grid) return;
+    var activeChoice = getSavedChoice_();
+    var html = '';
+    for (var i = 0; i < THEMES.length; i++) {
+      var t = THEMES[i];
+      var isAct = (t.id === activeChoice);
+      html +=
+        '<button type="button" class="nab-thm-opt' + (isAct ? ' active' : '') + '" onclick="nabighApplyTheme(\'' + t.id + '\', false)">' +
+          (isAct ? '<span class="nab-thm-check">✓ مفعّل</span>' : '') +
+          '<div class="nab-thm-preview" style="background:' + t.bg + ';">' +
+            '<div class="nab-thm-bar" style="background:' + t.bar + ';"></div>' +
+            '<div class="nab-thm-dots">' +
+              '<div class="nab-thm-line" style="width:70%;background:' + t.line1 + ';"></div>' +
+              '<div class="nab-thm-line" style="width:92%;background:' + t.line2 + ';"></div>' +
+              '<div class="nab-thm-line" style="width:55%;background:' + t.line2 + ';"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="nab-thm-name"><span>' + t.icon + '</span><span>' + t.name + '</span></div>' +
+          '<div class="nab-thm-desc">' + t.desc + '</div>' +
+        '</button>';
+    }
+    grid.innerHTML = html;
+  }
+
+  window.openThemesModal = function() {
+    if (typeof window.toggleSidebar === 'function') window.toggleSidebar(false);
+    var ov = ensureThemesModal_();
+    renderThemesGrid_();
+    ov.classList.remove('hidden');
+    document.documentElement.classList.add('nab-thm-lock');
+    document.body.classList.add('nab-thm-lock');
+  };
+
+  window.closeThemesModal = function() {
+    var ov = document.getElementById('nab-thm-ov');
+    if (ov) ov.classList.add('hidden');
+    document.documentElement.classList.remove('nab-thm-lock');
+    document.body.classList.remove('nab-thm-lock');
+  };
+
+  function mountThemeTriggers_() {
+     
+    var nav = document.querySelector('#sidebar nav');
+    if (nav && !document.getElementById('nav-themes-item')) {
+      var item = document.createElement('div');
+      item.id = 'nav-themes-item';
+      item.className = 'nav-item';
+      item.setAttribute('role', 'button');
+      item.setAttribute('tabindex', '0');
+      item.onclick = function() { window.openThemesModal(); };
+      item.innerHTML =
+        '<span class="nav-item-left"><span>🎨</span><span>المظهر والثيمات</span></span>' +
+        '<span id="nav-theme-current-badge" class="pill" style="background:rgba(255,255,255,0.14);color:#fff;font-size:12px;padding:2px 7px;">☀️</span>';
+      var adminItem = document.getElementById('nav-admin-item');
+      if (adminItem && adminItem.parentNode === nav) nav.insertBefore(item, adminItem);
+      else nav.appendChild(item);
+    }
+
+     
+    if (!document.getElementById('nab-auth-theme-btn')) {
+      var fb = document.createElement('button');
+      fb.id = 'nab-auth-theme-btn';
+      fb.type = 'button';
+      fb.className = 'nab-auth-theme-btn no-print';
+      fb.onclick = function() { window.openThemesModal(); };
+      document.body.appendChild(fb);
+    }
+
+     
+    var authEl = document.getElementById('auth-screen');
+    if (authEl && typeof MutationObserver === 'function' && !authEl._nabThmObs) {
+      authEl._nabThmObs = true;
+      var obs = new MutationObserver(function() {
+        updateAuthFloatingBtn_(resolveEffectiveTheme_(getSavedChoice_()));
+      });
+      obs.observe(authEl, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+   
+  try {
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onSysChange = function() {
+        if (getSavedChoice_() === 'auto') window.nabighApplyTheme('auto', true);
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onSysChange);
+      else if (mq.addListener) mq.addListener(onSysChange);
+    }
+  } catch (e) {}
+
+  window.addEventListener('DOMContentLoaded', function() {
+    mountThemeTriggers_();
+    window.nabighApplyTheme(getSavedChoice_(), true);
+  });
+
+   
+  window.nabighApplyTheme(getSavedChoice_(), true);
+})();
+</script></body>
+</html>
 </body>
 </html>
