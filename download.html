@@ -35,19 +35,34 @@
     }
     .wrap { max-width: 780px; margin: 0 auto; padding: 18px 14px 44px; }
 
-    /* تنبيه متصفح فيسبوك/إنستغرام الداخلي */
+    /* تنبيه متصفح فيسبوك/إنستغرام/تيك توك الداخلي */
     .inapp-banner {
       display: none;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.25));
-      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.28));
+      border: 1.5px solid rgba(251, 191, 36, 0.75);
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 13px 14px;
       margin-bottom: 14px;
       font-size: 13px;
       color: #fef3c7;
     }
     .inapp-banner.show { display: block; }
     .inapp-banner strong { color: #fde68a; }
+    .inapp-open-btn {
+      display: none;
+      margin-top: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 14px;
+      text-align: center;
+      text-decoration: none;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+    }
+    .inapp-open-btn.show { display: block; }
 
     /* الترويسة */
     .hero {
@@ -158,6 +173,17 @@
       font-size: 13.5px;
       padding: 10px 14px;
     }
+    .mirror-row {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .mirror-row a {
+      color: #6ee7b7;
+      font-weight: 800;
+      text-decoration: underline;
+    }
     .meta-row {
       display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
       margin-top: 9px; font-size: 11.5px; color: #94a3b8; font-weight: 700;
@@ -229,6 +255,7 @@
       background: #10b981; color: #fff; padding: 10px 18px; border-radius: 999px;
       font-size: 13px; font-weight: 800; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
       opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 99;
+      text-align: center; max-width: 92vw;
     }
     .toast.show { opacity: 1; }
 
@@ -240,9 +267,10 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- تنبيه تلقائي لمن يفتح الرابط من متصفح فيسبوك أو إنستغرام الداخلي -->
+    <!-- تنبيه تلقائي لمن يفتح الرابط من متصفح فيسبوك أو إنستغرام أو تيك توك الداخلي -->
     <div id="inapp-banner" class="inapp-banner">
-      <strong>⚠️ تنبيه سريع لمستخدمي فيسبوك:</strong> لضمان تنزيل الملف بدون مشاكل، اضغط على النقاط الثلاث <strong>(⋮)</strong> أعلى الشاشة واختر <strong>«فتح في المتصفح / Open in Chrome أو Safari»</strong>.
+      <strong>⚠️ تنبيه سريع:</strong> أنت تفتح الرابط من داخل متصفح تطبيق (فيسبوك/ماسنجر/تيك توك) وقد يمنع تحميل ملف التطبيق. اضغط الزر أدناه لفتح الصفحة في <strong>Chrome</strong> أو اضغط النقاط الثلاث <strong>(⋮)</strong> أعلى الشاشة واختر <strong>«فتح في المتصفح»</strong>.
+      <a id="open-chrome-btn" class="inapp-open-btn" href="#">🌐 افتح في متصفح Chrome للتحميل فوراً</a>
     </div>
 
     <!-- الترويسة -->
@@ -266,9 +294,12 @@
             <span>يتضمن المنبّه التلقائي بنغمة الجرس والعمل بدون إنترنت</span>
           </div>
         </div>
-        <a id="apk-download-btn" class="btn btn-emerald" href="./Nabigh_G6.apk" download="نابغ_سادس_ابتدائي_v1.apk" onclick="onApkDownloadClick()">
+        <a id="apk-download-btn" class="btn btn-emerald" href="https://mhasson49.github.io/nabigh-g6/Nabigh_G6.apk" download="Nabigh_G6.apk" onclick="onApkDownloadClick()">
           ⬇️ تحميل التطبيق الآن (Nabigh_G6.apk)
         </a>
+        <div class="mirror-row">
+          لم يبدأ التحميل؟ <a href="https://github.com/Mhasson49/nabigh-g6/raw/main/Nabigh_G6.apk" download="Nabigh_G6.apk" onclick="onApkDownloadClick()">اضغط هنا للرابط البديل المباشر</a>
+        </div>
         <div class="meta-row">
           <span>✅ آمن 100% ومفحوص</span>
           <span>🔔 منبّه حصص يعمل والتطبيق مغلق</span>
@@ -305,7 +336,7 @@
             <span>تفتح فوراً بدون تحميل ملف وتعمل أوفلاين بأيقونة على شاشتك</span>
           </div>
         </div>
-        <a class="btn btn-indigo" href="./">
+        <a class="btn btn-indigo" href="https://mhasson49.github.io/nabigh-g6/">
           🚀 فتح منصة نابغ مباشرةً الآن
         </a>
         <div class="meta-row">
@@ -385,15 +416,15 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    /* ضع رقم واتساب الدعم الخاص بمنصة نابغ بصيغة دولية بدون + (مثال: 249912345678) */
     var SUPPORT_WHATSAPP = '249923021446';
+    var CANONICAL_DOWNLOAD_URL = 'https://mhasson49.github.io/nabigh-g6/download.html';
 
     function showToast(msg) {
       var t = document.getElementById('toast');
       if (!t) return;
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(function() { t.classList.remove('show'); }, 3000);
+      setTimeout(function() { t.classList.remove('show'); }, 3500);
     }
 
     function onApkDownloadClick() {
@@ -401,7 +432,7 @@
     }
 
     function copyDownloadLink() {
-      var url = window.location.href;
+      var url = CANONICAL_DOWNLOAD_URL;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(function() {
           showToast('✅ تم نسخ رابط التحميل لمشاركته');
@@ -426,11 +457,20 @@
       var ua = navigator.userAgent || '';
       var isAndroid = /Android/i.test(ua);
       var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      var isInApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(ua);
+      var isInApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|BytedanceWebview|musical_ly|Snapchat|Telegram|; wv\)/i.test(ua);
 
       if (isInApp) {
         var banner = document.getElementById('inapp-banner');
         if (banner) banner.classList.add('show');
+        if (isAndroid) {
+          var chromeBtn = document.getElementById('open-chrome-btn');
+          if (chromeBtn) {
+            chromeBtn.href =
+              'intent://mhasson49.github.io/nabigh-g6/download.html#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+              encodeURIComponent(CANONICAL_DOWNLOAD_URL) + ';end';
+            chromeBtn.classList.add('show');
+          }
+        }
       }
 
       var chip = document.getElementById('device-chip');
