@@ -46051,8 +46051,13 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
   
   window.nbPushInboxNotification = function(obj) {
     if (!obj || !obj.message) return;
+    var id = obj.id || ('CUS_' + Date.now() + '_' + Math.floor(Math.random() * 999));
+    if (obj.alreadyRead) {
+      loadForCurrentUser_();
+      if (!NB.readMap[id]) NB.readMap[id] = obj.ts || Date.now();
+    }
     upsertNotification_({
-      id: obj.id || ('CUS_' + Date.now() + '_' + Math.floor(Math.random() * 999)),
+      id: id,
       category: obj.category || 'ACTIVITY',
       kind: obj.kind || 'INFO',
       title: obj.title || 'إشعار نابغ',
@@ -46061,7 +46066,7 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
       actionView: obj.actionView || '',
       actionLabel: obj.actionLabel || '',
       tagText: obj.tagText || ''
-    }, true);
+    }, !obj.alreadyRead);
   };
 
    
@@ -53459,6 +53464,587 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
         mountEntryButtonForCurrentLesson_();
       });
     }, 350);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot_);
+  } else {
+    boot_();
+  }
+})();
+</script>
+<style>
+   
+  #nab-wnq-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    direction: rtl;
+    box-sizing: border-box;
+    animation: nabWnqFadeIn 0.2s ease-out;
+  }
+  #nab-wnq-modal.hidden {
+    display: none !important;
+  }
+  @keyframes nabWnqFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  #nab-wnq-modal .nab-wnq-card {
+    width: 100%;
+    max-width: 470px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 20px;
+    border: 1.5px solid #a7f3d0;
+    box-shadow: 0 22px 54px rgba(6, 78, 59, 0.28);
+    font-family: inherit;
+    box-sizing: border-box;
+    animation: nabWnqPopIn 0.22s ease-out;
+  }
+  @keyframes nabWnqPopIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  #nab-wnq-modal .nab-wnq-head {
+    background: linear-gradient(135deg, #065f46 0%, #059669 60%, #047857 100%);
+    color: #ffffff;
+    padding: 16px 18px 14px 18px;
+    border-radius: 18px 18px 0 0;
+    position: relative;
+  }
+  #nab-wnq-modal .nab-wnq-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ecfdf5;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  #nab-wnq-modal .nab-wnq-title {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.45;
+    padding-left: 28px;
+  }
+  #nab-wnq-modal .nab-wnq-x {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    transition: background 0.15s ease;
+  }
+  #nab-wnq-modal .nab-wnq-x:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  #nab-wnq-modal .nab-wnq-body {
+    padding: 15px 16px 16px 16px;
+  }
+  #nab-wnq-modal .nab-wnq-list {
+    list-style: none;
+    margin: 0 0 15px 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  #nab-wnq-modal .nab-wnq-li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 12.9px;
+    font-weight: 700;
+    color: #064e3b;
+    line-height: 1.6;
+  }
+  #nab-wnq-modal .nab-wnq-ico {
+    flex-shrink: 0;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  #nab-wnq-modal .nab-wnq-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #nab-wnq-modal .nab-wnq-btn-primary {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 900;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(5, 150, 105, 0.28);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  #nab-wnq-modal .nab-wnq-btn-primary:hover {
+    filter: brightness(1.05);
+  }
+  #nab-wnq-modal .nab-wnq-btn-primary:active {
+    transform: scale(0.98);
+  }
+  #nab-wnq-modal .nab-wnq-btn-secondary {
+    width: 100%;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 9px 14px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  #nab-wnq-modal .nab-wnq-btn-secondary:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+
+   
+  html[data-theme="dark"] #nab-wnq-modal .nab-wnq-card,
+  html[data-theme="midnight"] #nab-wnq-modal .nab-wnq-card {
+    background: var(--nab-surface, #111827);
+    color: var(--nab-text, #f1f5f9);
+    border-color: #065f46;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+  html[data-theme="dark"] #nab-wnq-modal .nab-wnq-head,
+  html[data-theme="midnight"] #nab-wnq-modal .nab-wnq-head {
+    background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+  }
+  html[data-theme="dark"] #nab-wnq-modal .nab-wnq-li,
+  html[data-theme="midnight"] #nab-wnq-modal .nab-wnq-li {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(52, 211, 153, 0.28);
+    color: #d1fae5;
+  }
+  html[data-theme="dark"] #nab-wnq-modal .nab-wnq-btn-secondary,
+  html[data-theme="midnight"] #nab-wnq-modal .nab-wnq-btn-secondary {
+    background: var(--nab-surface-2, #1e293b);
+    color: var(--nab-text, #f1f5f9);
+    border-color: var(--nab-border, #334155);
+  }
+  html[data-theme="dark"] #nab-wnq-modal .nab-wnq-btn-secondary:hover,
+  html[data-theme="midnight"] #nab-wnq-modal .nab-wnq-btn-secondary:hover {
+    background: var(--nab-surface-3, #263348);
+  }
+
+  @media (max-width: 420px) {
+    #nab-wnq-modal { padding: 10px; }
+    #nab-wnq-modal .nab-wnq-head { padding: 14px 14px 12px 14px; }
+    #nab-wnq-modal .nab-wnq-title { font-size: 15.2px; }
+    #nab-wnq-modal .nab-wnq-body { padding: 12px; }
+    #nab-wnq-modal .nab-wnq-li { font-size: 12.3px; padding: 8px 10px; }
+  }
+</style>
+
+<script>
+
+
+(function initNabighWhatsNewQuran_() {
+  var SEEN_LS_KEY = "nabigh_seen_update_quran_reciter_v1";
+  var BELL_TS_LS_KEY = "nabigh_seen_update_quran_reciter_v1_ts";
+  var BELL_NOTIF_ID = "UPD_QURAN_RECITER_V1";
+  var BELL_ACTION_TOKEN = "__NAB_QURAN_UPD_ISL__";
+
+  var BELL_TITLE = "🕌 جديد في نابغ: التلاوة القرآنية المتقنة!";
+  var BELL_MESSAGE =
+    "🕌 جديد في نابغ: أضفنا مشغّل التلاوة القرآنية المتقنة بصوت الحصري والمنشاوي لسور المقرر مع التكرار والحفظ أوفلاين، واكتمال دروس التربية الإسلامية الـ 37!";
+
+  var autoTimer = null;
+  var bellRegistered = false;
+  var origBellMarkRead = null;
+
+   
+  function hasSeenUpdate_() {
+    try {
+      return localStorage.getItem(SEEN_LS_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function markUpdateSeen_() {
+    try {
+      localStorage.setItem(SEEN_LS_KEY, "1");
+    } catch (e) {}
+    markBellNotifReadSilent_();
+  }
+
+  function getStableBellTs_() {
+    try {
+      var raw = Number(localStorage.getItem(BELL_TS_LS_KEY) || 0);
+      if (raw && isFinite(raw) && raw > 0) return raw;
+      var now = Date.now();
+      localStorage.setItem(BELL_TS_LS_KEY, String(now));
+      return now;
+    } catch (e) {
+      return Date.now();
+    }
+  }
+
+  function markBellNotifReadSilent_() {
+    try {
+      if (typeof origBellMarkRead === "function") {
+        origBellMarkRead(BELL_NOTIF_ID);
+      }
+    } catch (e) {}
+  }
+
+  function isElementVisible_(el) {
+    if (!el) return false;
+    if (el.classList && el.classList.contains("hidden")) return false;
+    try {
+      var st = window.getComputedStyle(el);
+      if (!st || st.display === "none" || st.visibility === "hidden") return false;
+    } catch (e) {}
+    return true;
+  }
+
+  function hasBlockingOverlayOpen_() {
+    var knownIds = [
+      "first-time-offline-modal",
+      "nab-ib-modal",
+      "nb-inbox-modal",
+      "gm-entry-modal",
+      "gm-upgrade-modal",
+      "nab-cine-overlay",
+      "trial-modal",
+      "payment-modal",
+      "intro-videos-modal",
+      "cert-modal",
+      "sr-modal",
+      "notif-ticker-modal"
+    ];
+    for (var i = 0; i < knownIds.length; i++) {
+      if (isElementVisible_(document.getElementById(knownIds[i]))) return true;
+    }
+    var genericOverlays = document.querySelectorAll(
+      ".modal-sheet-overlay:not(.hidden), .onboard-overlay:not(.hidden), .nab-ib-overlay:not(.hidden)"
+    );
+    for (var j = 0; j < genericOverlays.length; j++) {
+      if (genericOverlays[j].id !== "nab-wnq-modal" && isElementVisible_(genericOverlays[j])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function canAutoShowNow_() {
+    if (hasSeenUpdate_()) return false;
+    if (!window.STATE || !STATE.user) return false;
+    if (STATE.exam) return false;
+
+    var authEl = document.getElementById("auth-screen");
+    if (isElementVisible_(authEl)) return false;
+
+    var appShell = document.getElementById("app-shell");
+    if (appShell && !isElementVisible_(appShell)) return false;
+
+    var dashEl = document.getElementById("view-dashboard");
+    if (!isElementVisible_(dashEl)) return false;
+
+    var examEl = document.getElementById("view-exam-runner");
+    var vpaperEl = document.getElementById("view-visual-paper-runner");
+    if (isElementVisible_(examEl) || isElementVisible_(vpaperEl)) return false;
+
+    if (hasBlockingOverlayOpen_()) return false;
+    return true;
+  }
+
+   
+  function openIslamicSubject_() {
+    try {
+      if (typeof window.openSubjectCurriculum === "function") {
+        window.openSubjectCurriculum("ISL_G6");
+        return true;
+      }
+      if (typeof window.navigate === "function") {
+        window.navigate("curriculum");
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+   
+  function ensureModalDom_() {
+    var modal = document.getElementById("nab-wnq-modal");
+    if (modal) return modal;
+
+    modal = document.createElement("div");
+    modal.id = "nab-wnq-modal";
+    modal.className = "hidden no-print";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "nab-wnq-title");
+
+    modal.innerHTML = '' +
+      '<div class="nab-wnq-card" onclick="event.stopPropagation()">' +
+        '<div class="nab-wnq-head">' +
+          '<button type="button" class="nab-wnq-x" aria-label="إغلاق" onclick="NabighWhatsNewQuran.dismiss()">✕</button>' +
+          '<div class="nab-wnq-eyebrow">✨ ما الجديد في نابغ؟</div>' +
+          '<h3 class="nab-wnq-title" id="nab-wnq-title">🕌 جديد في نابغ: التلاوة القرآنية المتقنة!</h3>' +
+        '</div>' +
+        '<div class="nab-wnq-body">' +
+          '<ul class="nab-wnq-list">' +
+            '<li class="nab-wnq-li"><span class="nab-wnq-ico">🎙️</span><span>تلاوة بشرية متقنة آيةً بآية بصوت الشيخ الحصري (مرتّل والمصحف المعلّم) والشيخ المنشاوي لسور النجم والرحمن والواقعة والقمر.</span></li>' +
+            '<li class="nab-wnq-li"><span class="nab-wnq-ico">🔁</span><span>وضع الحفظ الذكي: تكرار الآية 3 مرات أو تكرار مستمر + تكرار المقطع والتحكم بالسرعة.</span></li>' +
+            '<li class="nab-wnq-li"><span class="nab-wnq-ico">📥</span><span>زر «حفظ المقطع أوفلاين» للاستماع والحفظ في أي وقت بدون إنترنت.</span></li>' +
+            '<li class="nab-wnq-li"><span class="nab-wnq-ico">🌟</span><span>اكتمال جميع دروس التربية الإسلامية الـ 37 بالبودكاست والسبورة التفاعلية!</span></li>' +
+          '</ul>' +
+          '<div class="nab-wnq-actions">' +
+            '<button type="button" class="nab-wnq-btn-primary" onclick="NabighWhatsNewQuran.tryNow()">🎧 جرّب التلاوة الآن</button>' +
+            '<button type="button" class="nab-wnq-btn-secondary" onclick="NabighWhatsNewQuran.dismiss()">حسناً، فهمت</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    modal.addEventListener("click", function(ev) {
+      if (ev.target === modal) dismissModal_();
+    });
+
+    document.body.appendChild(modal);
+
+    document.addEventListener("keydown", function(ev) {
+      if (ev && ev.key === "Escape") {
+        var cur = document.getElementById("nab-wnq-modal");
+        if (cur && !cur.classList.contains("hidden")) {
+          dismissModal_();
+        }
+      }
+    });
+
+    return modal;
+  }
+
+  function openModal_(forceOpen) {
+    if (!forceOpen && !canAutoShowNow_()) return false;
+    var modal = ensureModalDom_();
+    modal.classList.remove("hidden");
+    return true;
+  }
+
+  function closeModalOnly_() {
+    var modal = document.getElementById("nab-wnq-modal");
+    if (modal) modal.classList.add("hidden");
+  }
+
+  function dismissModal_() {
+    markUpdateSeen_();
+    closeModalOnly_();
+  }
+
+  function tryNowAction_() {
+    markUpdateSeen_();
+    closeModalOnly_();
+    openIslamicSubject_();
+  }
+
+  function scheduleAutoShow_(delayMs) {
+    if (hasSeenUpdate_()) return;
+    if (autoTimer) {
+      clearTimeout(autoTimer);
+      autoTimer = null;
+    }
+    autoTimer = setTimeout(function() {
+      autoTimer = null;
+      if (canAutoShowNow_()) {
+        openModal_(false);
+      }
+    }, Number(delayMs || 950));
+  }
+
+   
+  function syncBellNotification_() {
+    if (typeof window.nbPushInboxNotification !== "function") return;
+    if (!window.STATE || !STATE.user) return;
+    var seen = hasSeenUpdate_();
+    try {
+      window.nbPushInboxNotification({
+        id: BELL_NOTIF_ID,
+        category: "ADMIN",
+        kind: "SUCCESS",
+        title: BELL_TITLE,
+        message: BELL_MESSAGE,
+        ts: getStableBellTs_(),
+        actionView: BELL_ACTION_TOKEN,
+        actionLabel: "🎧 جرّب التلاوة الآن",
+        tagText: "تحديث جديد ✨",
+        alreadyRead: seen
+      });
+      bellRegistered = true;
+    } catch (e) {}
+  }
+
+  function installBellHooks_() {
+    if (typeof window.nbMarkItemRead === "function" && !window.nbMarkItemRead._nabWnqHooked) {
+      origBellMarkRead = window.nbMarkItemRead;
+      window.nbMarkItemRead = function(id) {
+        var r = origBellMarkRead.apply(this, arguments);
+        if (id === BELL_NOTIF_ID) {
+          try { localStorage.setItem(SEEN_LS_KEY, "1"); } catch (e) {}
+          if (typeof window.nbCloseNotificationsInbox === "function") {
+            window.nbCloseNotificationsInbox();
+          }
+          openModal_(true);
+        }
+        return r;
+      };
+      window.nbMarkItemRead._nabWnqHooked = true;
+    }
+
+    if (typeof window.nbRunItemAction === "function" && !window.nbRunItemAction._nabWnqHooked) {
+      var origRunAction = window.nbRunItemAction;
+      window.nbRunItemAction = function(ev, id, viewName) {
+        if (id === BELL_NOTIF_ID || viewName === BELL_ACTION_TOKEN) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          markUpdateSeen_();
+          if (typeof window.nbCloseNotificationsInbox === "function") {
+            window.nbCloseNotificationsInbox();
+          }
+          openIslamicSubject_();
+          return;
+        }
+        return origRunAction.apply(this, arguments);
+      };
+      window.nbRunItemAction._nabWnqHooked = true;
+    }
+
+    if (typeof window.nbMarkAllRead === "function" && !window.nbMarkAllRead._nabWnqHooked) {
+      var origMarkAll = window.nbMarkAllRead;
+      window.nbMarkAllRead = function() {
+        var r = origMarkAll.apply(this, arguments);
+        if (bellRegistered) {
+          try { localStorage.setItem(SEEN_LS_KEY, "1"); } catch (e) {}
+        }
+        return r;
+      };
+      window.nbMarkAllRead._nabWnqHooked = true;
+    }
+
+    if (typeof window.nbOpenNotificationsInbox === "function" && !window.nbOpenNotificationsInbox._nabWnqHooked) {
+      var origOpenInbox = window.nbOpenNotificationsInbox;
+      window.nbOpenNotificationsInbox = function() {
+        syncBellNotification_();
+        return origOpenInbox.apply(this, arguments);
+      };
+      window.nbOpenNotificationsInbox._nabWnqHooked = true;
+    }
+  }
+
+   
+  function installLifecycleHooks_() {
+    installBellHooks_();
+
+    if (typeof window.renderDashboard === "function" && !window.renderDashboard._nabWnqHooked) {
+      var origRenderDash = window.renderDashboard;
+      window.renderDashboard = function() {
+        var r = origRenderDash.apply(this, arguments);
+        installBellHooks_();
+        syncBellNotification_();
+        scheduleAutoShow_(1050);
+        return r;
+      };
+      window.renderDashboard._nabWnqHooked = true;
+    }
+
+    if (typeof window.navigate === "function" && !window.navigate._nabWnqHooked) {
+      var origNav = window.navigate;
+      window.navigate = function(view) {
+        var r = origNav.apply(this, arguments);
+        if (view === "dashboard") {
+          syncBellNotification_();
+          scheduleAutoShow_(650);
+        } else {
+          closeModalOnly_();
+        }
+        return r;
+      };
+      window.navigate._nabWnqHooked = true;
+    }
+
+    if (typeof window.dismissOnboardingModal === "function" && !window.dismissOnboardingModal._nabWnqHooked) {
+      var origDismissOnb = window.dismissOnboardingModal;
+      window.dismissOnboardingModal = function() {
+        var r = origDismissOnb.apply(this, arguments);
+        scheduleAutoShow_(550);
+        return r;
+      };
+      window.dismissOnboardingModal._nabWnqHooked = true;
+    }
+
+    if (typeof window.logout === "function" && !window.logout._nabWnqHooked) {
+      var origLogout = window.logout;
+      window.logout = function() {
+        closeModalOnly_();
+        return origLogout.apply(this, arguments);
+      };
+      window.logout._nabWnqHooked = true;
+    }
+
+    try {
+      window.addEventListener("nabigh:logout", closeModalOnly_);
+    } catch (e) {}
+  }
+
+  window.NabighWhatsNewQuran = {
+    SEEN_KEY: SEEN_LS_KEY,
+    NOTIF_ID: BELL_NOTIF_ID,
+    open: function() { return openModal_(true); },
+    close: closeModalOnly_,
+    dismiss: dismissModal_,
+    tryNow: tryNowAction_,
+    syncBell: syncBellNotification_
+  };
+
+  function boot_() {
+    installLifecycleHooks_();
+    if (window.STATE && STATE.user) {
+      syncBellNotification_();
+      scheduleAutoShow_(1100);
+    }
   }
 
   if (document.readyState === "loading") {
