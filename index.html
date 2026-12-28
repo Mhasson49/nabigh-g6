@@ -49344,6 +49344,1555 @@ window.addEventListener('load', hookNavigationAndLogoutForDeviceGuard_);
 })();
 </script><style>
    
+  #nab-ib-modal .nqrec-card,
+  .nqrec-card {
+    box-sizing: border-box;
+    direction: rtl;
+    background: linear-gradient(180deg, #ecfdf5 0%, #f0fdf9 100%);
+    border-bottom: 1.5px solid #6ee7b7;
+    color: #064e3b;
+    padding: 11px 13px 10px 13px;
+    font-family: inherit;
+  }
+  #nab-ib-modal .nqrec-card *,
+  .nqrec-card * {
+    box-sizing: border-box;
+  }
+
+   
+  #nab-ib-modal .nqrec-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  #nab-ib-modal .nqrec-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  #nab-ib-modal .nqrec-title {
+    font-size: 13.2px;
+    font-weight: 800;
+    color: #065f46;
+    line-height: 1.35;
+  }
+  #nab-ib-modal .nqrec-mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.8px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #6ee7b7;
+    white-space: nowrap;
+  }
+  #nab-ib-modal .nqrec-mode-pill.is-memorize {
+    background: #047857;
+    color: #ffffff;
+    border-color: #065f46;
+  }
+
+   
+  #nab-ib-modal .nqrec-subnote {
+    font-size: 11.4px;
+    font-weight: 600;
+    color: #047857;
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+   
+  #nab-ib-modal .nqrec-reciter-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+  #nab-ib-modal .nqrec-reciter-select {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1.5px solid #6ee7b7;
+    background: #ffffff !important;
+    color: #064e3b !important;
+    font-size: 12.2px;
+    font-weight: 700;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+  }
+  #nab-ib-modal .nqrec-reciter-select:focus {
+    border-color: #059669;
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.16);
+  }
+  #nab-ib-modal .nqrec-speed-btn {
+    height: 36px;
+    min-width: 56px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1.5px solid #6ee7b7;
+    background: #ffffff !important;
+    color: #065f46 !important;
+    font-size: 11.8px;
+    font-weight: 800;
+    font-family: inherit;
+    direction: ltr;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  #nab-ib-modal .nqrec-speed-btn:active {
+    transform: scale(0.97);
+  }
+
+   
+  #nab-ib-modal .nqrec-meta-box {
+    background: #ffffff;
+    border: 1px solid #a7f3d0;
+    border-radius: 11px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  #nab-ib-modal .nqrec-counter {
+    font-size: 12.4px;
+    font-weight: 800;
+    color: #064e3b;
+    line-height: 1.45;
+    margin-bottom: 5px;
+  }
+  #nab-ib-modal .nqrec-progress-track {
+    width: 100%;
+    height: 7px;
+    background: #d1fae5;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 5px;
+  }
+  #nab-ib-modal .nqrec-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #10b981 0%, #047857 100%);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+  #nab-ib-modal .nqrec-status {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #047857;
+    line-height: 1.45;
+  }
+  #nab-ib-modal .nqrec-status.is-err {
+    color: #b91c1c;
+  }
+
+   
+  #nab-ib-modal .nqrec-transport {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+  #nab-ib-modal .nqrec-btn {
+    border: 1.5px solid #6ee7b7;
+    background: #ffffff !important;
+    color: #065f46 !important;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12.2px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    line-height: 1.25;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+  #nab-ib-modal .nqrec-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  #nab-ib-modal .nqrec-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  #nab-ib-modal .nqrec-btn-play {
+    flex: 1.45;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    color: #ffffff !important;
+    border-color: #047857 !important;
+    box-shadow: 0 3px 10px rgba(5, 150, 105, 0.24);
+  }
+  #nab-ib-modal .nqrec-btn-nav {
+    flex: 0.9;
+  }
+
+   
+  #nab-ib-modal .nqrec-modes-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+  #nab-ib-modal .nqrec-chip-btn {
+    flex: 1;
+    min-width: 120px;
+    border: 1.5px solid #a7f3d0;
+    background: #ffffff !important;
+    color: #065f46 !important;
+    border-radius: 9px;
+    padding: 6px 9px;
+    font-size: 11.6px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    line-height: 1.3;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  #nab-ib-modal .nqrec-chip-btn.is-active {
+    background: #065f46 !important;
+    color: #ffffff !important;
+    border-color: #064e3b !important;
+  }
+  #nab-ib-modal .nqrec-chip-btn.is-memorize-featured:not(.is-active) {
+    border-color: #10b981;
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+  }
+
+   
+  #nab-ib-modal .nqrec-offline-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed #a7f3d0;
+  }
+  #nab-ib-modal .nqrec-dl-group {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #nab-ib-modal .nqrec-mini-btn {
+    border: 1px solid #6ee7b7;
+    background: #ffffff !important;
+    color: #065f46 !important;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 11.2px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  #nab-ib-modal .nqrec-mini-btn.is-saved {
+    background: #d1fae5 !important;
+    border-color: #34d399;
+    color: #065f46 !important;
+  }
+  #nab-ib-modal .nqrec-mini-btn.is-cancel {
+    background: #fee2e2 !important;
+    border-color: #fca5a5;
+    color: #991b1b !important;
+  }
+  #nab-ib-modal .nqrec-mini-btn.is-clear {
+    background: transparent !important;
+    border-color: #cbd5e1;
+    color: #475569 !important;
+    font-weight: 700;
+  }
+  #nab-ib-modal .nqrec-mini-btn.is-clear.is-armed {
+    background: #fef2f2 !important;
+    border-color: #f87171;
+    color: #b91c1c !important;
+    font-weight: 800;
+  }
+  #nab-ib-modal .nqrec-mini-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 420px) {
+    #nab-ib-modal .nqrec-card {
+      padding: 10px 10px 9px 10px;
+    }
+    #nab-ib-modal .nqrec-btn {
+      padding: 8px 7px;
+      font-size: 11.8px;
+    }
+    #nab-ib-modal .nqrec-chip-btn {
+      min-width: 105px;
+      font-size: 11.2px;
+    }
+  }
+</style>
+
+<script>
+
+
+(function initNabighQuranReciter_() {
+  var EVERYAYAH_BASE = "https://everyayah.com/data/";
+  var LS_RECITER_KEY = "nabigh_qrec_reciter_v1";
+  var LS_SPEED_KEY = "nabigh_qrec_speed_v1";
+
+  var IDB_NAME = "nabigh_quran_cache";
+  var IDB_VERSION = 1;
+  var IDB_STORE = "ayah_blobs";
+  var IDB_MAX_ITEMS = 180;
+  var IDB_MAX_BYTES = 25 * 1024 * 1024; 
+
+  var RECITERS = [
+    { id: "Husary_64kbps", label: "الشيخ الحصري (مرتّل - خفيف)" },
+    { id: "Husary_Muallim_128kbps", label: "الشيخ الحصري (المصحف المعلّم)" },
+    { id: "Minshawy_Murattal_128kbps", label: "الشيخ المنشاوي (مرتّل)" }
+  ];
+
+  var SPEEDS = [0.75, 1, 1.25];
+  var REPEAT_MODES = ["none", "x3", "infinite"];
+
+  var FALLBACK_NOTICE_HTML =
+    '<div class="recite-warn">🕌 تنبيه: هذا التسجيل الصوتي مخصص لشرح المعاني والمقاصد فقط، وليس تلاوة قرآنية.</div>';
+
+  
+  var containerEl = null;
+  var activeConfig = null;
+  var activeConfigKey = "";
+  var activeOpts = {};
+
+  var reciterId = "Husary_64kbps";
+  var playbackRate = 1;
+  var currentAyah = 1;
+  var repeatMode = "none"; 
+  var ayahRepeatCount = 1; 
+  var rangeLoop = false;
+
+  var isPlaying = false;
+  var isLoading = false;
+  var hasCompletedRange = false;
+  var statusText = "";
+  var statusIsError = false;
+  var intraAyahFrac = 0;
+
+  var playToken = 0;
+  var loadedAyahSig = ""; 
+  var activeObjUrl = "";
+  var preloadedSig = "";
+
+  
+  var idbPromise = null;
+  var idbDisabled = false;
+  var downloadToken = 0;
+  var downloadAbortCtrl = null;
+  var isDownloading = false;
+  var downloadDoneCount = 0;
+  var downloadTotalCount = 0;
+  var rangeCachedCount = 0;
+  var totalCachedInDb = 0;
+  var clearArmed = false;
+  var clearArmTimer = null;
+
+  
+  var mainAudio = null;
+  var preloadAudio = null;
+
+   
+  function esc_(s) {
+    if (s === undefined || s === null) return "";
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function pad3_(n) {
+    var num = Math.max(0, Math.floor(Number(n) || 0));
+    var s = String(num);
+    while (s.length < 3) s = "0" + s;
+    return s;
+  }
+
+  function isOnline_() {
+    try {
+      return typeof navigator === "undefined" || navigator.onLine !== false;
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function toast_(msg) {
+    try {
+      if (typeof window.showToast === "function") window.showToast(msg);
+    } catch (e) {}
+  }
+
+  function isValidReciter_(id) {
+    for (var i = 0; i < RECITERS.length; i++) {
+      if (RECITERS[i].id === id) return true;
+    }
+    return false;
+  }
+
+  function isValidConfig_(cfg) {
+    if (!cfg || typeof cfg !== "object") return false;
+    var surah = Number(cfg.surah);
+    var fromAyah = Number(cfg.fromAyah);
+    var toAyah = Number(cfg.toAyah);
+    if (!isFinite(surah) || !isFinite(fromAyah) || !isFinite(toAyah)) return false;
+    if (surah < 1 || surah > 114) return false;
+    if (fromAyah < 1 || toAyah < 1 || fromAyah > toAyah) return false;
+    return true;
+  }
+
+  function normalizeConfig_(cfg) {
+    var surah = Math.floor(Number(cfg.surah));
+    var fromAyah = Math.floor(Number(cfg.fromAyah));
+    var toAyah = Math.floor(Number(cfg.toAyah));
+    var mode = String(cfg.mode || "recitation").trim().toLowerCase();
+    var modeLabel = String(cfg.modeLabel || (mode === "memorize" ? "للحفظ" : "للتلاوة والفهم")).trim();
+    var surahName = String(cfg.surahName || ("سورة رقم " + surah)).trim();
+    var defRec = String(cfg.defaultReciter || "Husary_64kbps").trim();
+    return {
+      surah: surah,
+      surahName: surahName,
+      fromAyah: fromAyah,
+      toAyah: toAyah,
+      mode: mode,
+      modeLabel: modeLabel,
+      provider: String(cfg.provider || "everyayah").trim(),
+      defaultReciter: isValidReciter_(defRec) ? defRec : RECITERS[0].id
+    };
+  }
+
+  function buildConfigKey_(cfg) {
+    return [cfg.surah, cfg.fromAyah, cfg.toAyah, cfg.mode, cfg.modeLabel, cfg.defaultReciter].join("|");
+  }
+
+  function buildAyahKey_(recId, surah, ayah) {
+    return String(recId) + "_" + pad3_(surah) + pad3_(ayah);
+  }
+
+  function buildAyahUrl_(recId, surah, ayah) {
+    return EVERYAYAH_BASE + encodeURIComponent(String(recId)) + "/" + pad3_(surah) + pad3_(ayah) + ".mp3";
+  }
+
+  function readSavedPrefs_(defaultRec) {
+    var r = isValidReciter_(defaultRec) ? defaultRec : RECITERS[0].id;
+    var spd = 1;
+    try {
+      var savedR = localStorage.getItem(LS_RECITER_KEY);
+      if (savedR && isValidReciter_(savedR)) r = savedR;
+      var savedS = Number(localStorage.getItem(LS_SPEED_KEY));
+      if (SPEEDS.indexOf(savedS) !== -1) spd = savedS;
+    } catch (e) {}
+    return { reciterId: r, speed: spd };
+  }
+
+  function saveReciterPref_(id) {
+    try { localStorage.setItem(LS_RECITER_KEY, String(id)); } catch (e) {}
+  }
+
+  function saveSpeedPref_(spd) {
+    try { localStorage.setItem(LS_SPEED_KEY, String(spd)); } catch (e) {}
+  }
+
+   
+  function openIdb_() {
+    if (idbDisabled) return Promise.resolve(null);
+    if (idbPromise) return idbPromise;
+    try {
+      if (typeof indexedDB === "undefined" || !indexedDB) {
+        idbDisabled = true;
+        return Promise.resolve(null);
+      }
+      idbPromise = new Promise(function(resolve) {
+        try {
+          var req = indexedDB.open(IDB_NAME, IDB_VERSION);
+          req.onupgradeneeded = function(ev) {
+            try {
+              var db = ev.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                var store = db.createObjectStore(IDB_STORE, { keyPath: "key" });
+                store.createIndex("savedAt", "savedAt", { unique: false });
+              }
+            } catch (e) {}
+          };
+          req.onsuccess = function(ev) {
+            resolve(ev.target.result);
+          };
+          req.onerror = function() {
+            idbDisabled = true;
+            idbPromise = null;
+            resolve(null);
+          };
+          req.onblocked = function() {
+            resolve(null);
+          };
+        } catch (e) {
+          idbDisabled = true;
+          idbPromise = null;
+          resolve(null);
+        }
+      });
+      return idbPromise;
+    } catch (e) {
+      idbDisabled = true;
+      return Promise.resolve(null);
+    }
+  }
+
+  function idbGetAyahBlob_(key) {
+    return openIdb_().then(function(db) {
+      if (!db) return null;
+      return new Promise(function(resolve) {
+        try {
+          var tx = db.transaction(IDB_STORE, "readonly");
+          var req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = function() {
+            var rec = req.result;
+            if (rec && rec.blob && rec.blob.size > 0) {
+              resolve(rec.blob);
+            } else {
+              resolve(null);
+            }
+          };
+          req.onerror = function() { resolve(null); };
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }).catch(function() { return null; });
+  }
+
+  function idbEnforceCap_(db) {
+    return new Promise(function(resolve) {
+      try {
+        var tx = db.transaction(IDB_STORE, "readwrite");
+        var store = tx.objectStore(IDB_STORE);
+        var entries = [];
+        var totalBytes = 0;
+        var curReq = store.openCursor();
+        curReq.onsuccess = function(ev) {
+          var cursor = ev.target.result;
+          if (cursor) {
+            var val = cursor.value || {};
+            var sz = Number(val.size || (val.blob && val.blob.size) || 0);
+            totalBytes += sz;
+            entries.push({ key: val.key, savedAt: Number(val.savedAt || 0), size: sz });
+            cursor.continue();
+          } else {
+            if (entries.length <= IDB_MAX_ITEMS && totalBytes <= IDB_MAX_BYTES) {
+              resolve();
+              return;
+            }
+            entries.sort(function(a, b) { return a.savedAt - b.savedAt; });
+            var count = entries.length;
+            var bytes = totalBytes;
+            for (var i = 0; i < entries.length; i++) {
+              if (count <= IDB_MAX_ITEMS && bytes <= IDB_MAX_BYTES) break;
+              try { store.delete(entries[i].key); } catch (e) {}
+              count -= 1;
+              bytes -= entries[i].size;
+            }
+            resolve();
+          }
+        };
+        curReq.onerror = function() { resolve(); };
+      } catch (e) {
+        resolve();
+      }
+    });
+  }
+
+  function idbPutAyahBlob_(recId, surah, ayah, blob) {
+    if (!blob || !blob.size) return Promise.resolve(false);
+    return openIdb_().then(function(db) {
+      if (!db) return false;
+      return new Promise(function(resolve) {
+        try {
+          var key = buildAyahKey_(recId, surah, ayah);
+          var safeBlob = blob.type ? blob : new Blob([blob], { type: "audio/mpeg" });
+          var tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put({
+            key: key,
+            reciterId: recId,
+            surah: surah,
+            ayah: ayah,
+            blob: safeBlob,
+            size: safeBlob.size || 0,
+            savedAt: Date.now()
+          });
+          tx.oncomplete = function() {
+            idbEnforceCap_(db).then(function() { resolve(true); });
+          };
+          tx.onerror = function() { resolve(false); };
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }).catch(function() { return false; });
+  }
+
+  function idbGetAllKeys_() {
+    return openIdb_().then(function(db) {
+      if (!db) return [];
+      return new Promise(function(resolve) {
+        try {
+          var tx = db.transaction(IDB_STORE, "readonly");
+          var store = tx.objectStore(IDB_STORE);
+          if (typeof store.getAllKeys === "function") {
+            var req = store.getAllKeys();
+            req.onsuccess = function() { resolve(Array.isArray(req.result) ? req.result : []); };
+            req.onerror = function() { resolve([]); };
+          } else {
+            var keys = [];
+            var cur = store.openCursor();
+            cur.onsuccess = function(ev) {
+              var c = ev.target.result;
+              if (c) { keys.push(c.key); c.continue(); }
+              else resolve(keys);
+            };
+            cur.onerror = function() { resolve([]); };
+          }
+        } catch (e) {
+          resolve([]);
+        }
+      });
+    }).catch(function() { return []; });
+  }
+
+  function idbClearAll_() {
+    return openIdb_().then(function(db) {
+      if (!db) return false;
+      return new Promise(function(resolve) {
+        try {
+          var tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).clear();
+          tx.oncomplete = function() { resolve(true); };
+          tx.onerror = function() { resolve(false); };
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }).catch(function() { return false; });
+  }
+
+  function refreshCacheStats_() {
+    if (!activeConfig) return Promise.resolve();
+    var cfgSnap = activeConfig;
+    var recSnap = reciterId;
+    return idbGetAllKeys_().then(function(keys) {
+      if (!activeConfig || activeConfig !== cfgSnap || reciterId !== recSnap) return;
+      totalCachedInDb = keys.length;
+      var keySet = {};
+      for (var i = 0; i < keys.length; i++) keySet[keys[i]] = true;
+      var hit = 0;
+      for (var a = cfgSnap.fromAyah; a <= cfgSnap.toAyah; a++) {
+        if (keySet[buildAyahKey_(recSnap, cfgSnap.surah, a)]) hit++;
+      }
+      rangeCachedCount = hit;
+      updateUi_();
+    });
+  }
+
+  function fetchAudioBlobSafe_(url, signal) {
+    try {
+      var opts = { mode: "cors", cache: "force-cache" };
+      if (signal) opts.signal = signal;
+      return fetch(url, opts).then(function(res) {
+        if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
+        return res.blob();
+      }).then(function(blob) {
+        if (!blob || !blob.size) throw new Error("Empty audio");
+        return blob;
+      });
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  }
+
+  function backgroundCacheAyah_(recId, surah, ayah) {
+    if (idbDisabled || !isOnline_()) return;
+    var key = buildAyahKey_(recId, surah, ayah);
+    idbGetAyahBlob_(key).then(function(existing) {
+      if (existing) return;
+      var url = buildAyahUrl_(recId, surah, ayah);
+      return fetchAudioBlobSafe_(url).then(function(blob) {
+        return idbPutAyahBlob_(recId, surah, ayah, blob).then(function(ok) {
+          if (ok) refreshCacheStats_();
+        });
+      });
+    }).catch(function() {
+      
+    });
+  }
+
+   
+  function revokeActiveObjUrl_() {
+    if (activeObjUrl) {
+      try { URL.revokeObjectURL(activeObjUrl); } catch (e) {}
+      activeObjUrl = "";
+    }
+  }
+
+  function pauseMainPodcastAudio_() {
+    try {
+      if (activeOpts && typeof activeOpts.onWillPlay === "function") {
+        activeOpts.onWillPlay();
+      }
+    } catch (e) {}
+    try {
+      var podAudio = document.getElementById("nab-ib-audio");
+      if (podAudio && !podAudio.paused) podAudio.pause();
+    } catch (e) {}
+  }
+
+  function ensureAudioElements_() {
+    if (!mainAudio) {
+      mainAudio = new Audio();
+      mainAudio.preload = "auto";
+      mainAudio.setAttribute("playsinline", "");
+
+      mainAudio.addEventListener("loadedmetadata", function() {
+        try { mainAudio.playbackRate = playbackRate; } catch (e) {}
+      });
+
+      mainAudio.addEventListener("playing", function() {
+        if (!activeConfig) return;
+        isLoading = false;
+        isPlaying = true;
+        statusIsError = false;
+        try { mainAudio.playbackRate = playbackRate; } catch (e) {}
+        setPlayingStatusText_();
+        updateUi_();
+        preloadNextAyah_();
+      });
+
+      mainAudio.addEventListener("waiting", function() {
+        if (!activeConfig || !isPlaying) return;
+        isLoading = true;
+        statusIsError = false;
+        statusText = "⏳ جارٍ تحميل الآية " + currentAyah + "...";
+        updateUi_();
+      });
+
+      mainAudio.addEventListener("timeupdate", function() {
+        if (!activeConfig || !mainAudio) return;
+        var dur = mainAudio.duration;
+        if (dur && isFinite(dur) && dur > 0) {
+          intraAyahFrac = Math.max(0, Math.min(1, (mainAudio.currentTime || 0) / dur));
+          updateProgressBarOnly_();
+        }
+      });
+
+      mainAudio.addEventListener("pause", function() {
+        if (!activeConfig) return;
+        
+        if (mainAudio.ended) return;
+        if (isPlaying || isLoading) {
+          isPlaying = false;
+          isLoading = false;
+          if (!statusIsError && !hasCompletedRange) {
+            statusText = "⏸ متوقف مؤقتاً عند الآية " + currentAyah;
+          }
+          updateUi_();
+        }
+      });
+
+      mainAudio.addEventListener("ended", function() {
+        if (!activeConfig) return;
+        handleAyahEnded_();
+      });
+
+      mainAudio.addEventListener("error", function() {
+        if (!activeConfig || (!isPlaying && !isLoading)) return;
+        isPlaying = false;
+        isLoading = false;
+        statusIsError = true;
+        statusText = isOnline_()
+          ? ("⚠️ تعذّر تحميل الآية " + currentAyah + " — تحقّق من الاتصال أو جرّب قارئاً آخر.")
+          : ("📴 أنت غير متصل بالإنترنت والآية " + currentAyah + " غير محفوظة أوفلاين بعد.");
+        updateUi_();
+      });
+    }
+
+    if (!preloadAudio) {
+      preloadAudio = new Audio();
+      preloadAudio.preload = "auto";
+      preloadAudio.muted = true;
+    }
+  }
+
+  function clearPreloadAudio_() {
+    preloadedSig = "";
+    if (preloadAudio) {
+      try { preloadAudio.pause(); } catch (e) {}
+      try { preloadAudio.removeAttribute("src"); } catch (e) {}
+      try { preloadAudio.load(); } catch (e) {}
+    }
+  }
+
+  function preloadNextAyah_() {
+    if (!activeConfig || !isOnline_()) return;
+    var nextAyah = null;
+    if (currentAyah < activeConfig.toAyah) {
+      nextAyah = currentAyah + 1;
+    } else if (rangeLoop) {
+      nextAyah = activeConfig.fromAyah;
+    }
+    if (!nextAyah) return;
+
+    var sig = buildAyahKey_(reciterId, activeConfig.surah, nextAyah);
+    if (preloadedSig === sig) return;
+    preloadedSig = sig;
+
+    idbGetAyahBlob_(sig).then(function(cachedBlob) {
+      if (cachedBlob || !activeConfig || preloadedSig !== sig) return;
+      ensureAudioElements_();
+      try {
+        preloadAudio.src = buildAyahUrl_(reciterId, activeConfig.surah, nextAyah);
+        preloadAudio.load();
+      } catch (e) {}
+    });
+  }
+
+  function setPlayingStatusText_() {
+    if (repeatMode === "x3") {
+      statusText = "🔊 تعمل الآن • تكرار " + ayahRepeatCount + " من 3 (الآية " + currentAyah + ")";
+    } else if (repeatMode === "infinite") {
+      statusText = "🔊 تعمل الآن • تكرار مستمر 🔁 (الآية " + currentAyah + ")";
+    } else {
+      statusText = "🔊 تعمل الآن — الآية " + currentAyah;
+    }
+  }
+
+  function setReadyStatusText_() {
+    if (!activeConfig) {
+      statusText = "";
+      return;
+    }
+    var total = (activeConfig.toAyah - activeConfig.fromAyah) + 1;
+    statusIsError = false;
+    if (rangeCachedCount >= total && total > 0) {
+      statusText = "✅ جاهز للاستماع أوفلاين (" + total + " آيات محفوظة)";
+    } else {
+      statusText = "جاهز للاستماع (" + total + " آيات)";
+    }
+  }
+
+  function replayCurrentLoadedAyah_() {
+    if (!mainAudio || !activeConfig) return;
+    try {
+      pauseMainPodcastAudio_();
+      mainAudio.currentTime = 0;
+      mainAudio.playbackRate = playbackRate;
+      isPlaying = true;
+      isLoading = false;
+      statusIsError = false;
+      intraAyahFrac = 0;
+      setPlayingStatusText_();
+      updateUi_();
+      var p = mainAudio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function(err) {
+          if (err && err.name === "AbortError") return;
+          isPlaying = false;
+          statusIsError = true;
+          statusText = "⚠️ تعذّر إعادة تشغيل الآية — اضغط على زر الاستماع مجدداً.";
+          updateUi_();
+        });
+      }
+    } catch (e) {}
+  }
+
+  function handleAyahEnded_() {
+    if (!activeConfig) return;
+    intraAyahFrac = 1;
+
+    
+    if (repeatMode === "infinite") {
+      replayCurrentLoadedAyah_();
+      return;
+    }
+
+    
+    if (repeatMode === "x3" && ayahRepeatCount < 3) {
+      ayahRepeatCount += 1;
+      replayCurrentLoadedAyah_();
+      return;
+    }
+
+    
+    ayahRepeatCount = 1;
+    if (currentAyah < activeConfig.toAyah) {
+      loadAndPlayAyah_(currentAyah + 1, true);
+    } else if (rangeLoop) {
+      loadAndPlayAyah_(activeConfig.fromAyah, true);
+    } else {
+      isPlaying = false;
+      isLoading = false;
+      hasCompletedRange = true;
+      statusIsError = false;
+      statusText = "✅ تم إتمام المقطع (" + activeConfig.fromAyah + " – " + activeConfig.toAyah + ")";
+      updateUi_();
+    }
+  }
+
+  function loadAndPlayAyah_(ayahNum, autoPlay) {
+    if (!activeConfig) return;
+    ensureAudioElements_();
+
+    var bounded = Math.max(activeConfig.fromAyah, Math.min(activeConfig.toAyah, Math.floor(Number(ayahNum) || activeConfig.fromAyah)));
+    currentAyah = bounded;
+    hasCompletedRange = false;
+    intraAyahFrac = 0;
+
+    playToken += 1;
+    var myToken = playToken;
+    var curRec = reciterId;
+    var curSurah = activeConfig.surah;
+    var ayahKey = buildAyahKey_(curRec, curSurah, bounded);
+    var streamUrl = buildAyahUrl_(curRec, curSurah, bounded);
+
+    if (autoPlay) {
+      pauseMainPodcastAudio_();
+      isLoading = true;
+      isPlaying = true;
+      statusIsError = false;
+      statusText = "⏳ جارٍ تحميل الآية " + bounded + "...";
+      updateUi_();
+    }
+
+    
+    idbGetAyahBlob_(ayahKey).then(function(cachedBlob) {
+      if (myToken !== playToken || !activeConfig) return;
+
+      revokeActiveObjUrl_();
+      var srcToUse = "";
+      var usedOfflineBlob = false;
+
+      if (cachedBlob) {
+        try {
+          activeObjUrl = URL.createObjectURL(cachedBlob);
+          srcToUse = activeObjUrl;
+          usedOfflineBlob = true;
+        } catch (e) {
+          srcToUse = streamUrl;
+        }
+      } else {
+        if (!isOnline_()) {
+          isPlaying = false;
+          isLoading = false;
+          statusIsError = true;
+          statusText = "📴 أنت غير متصل بالإنترنت والآية " + bounded + " غير محفوظة أوفلاين بعد.";
+          updateUi_();
+          return;
+        }
+        srcToUse = streamUrl;
+      }
+
+      loadedAyahSig = ayahKey;
+      try {
+        mainAudio.pause();
+        mainAudio.src = srcToUse;
+        mainAudio.playbackRate = playbackRate;
+        mainAudio.load();
+      } catch (e) {}
+
+      if (autoPlay) {
+        var playPromise = null;
+        try { playPromise = mainAudio.play(); } catch (e) {}
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise.then(function() {
+            if (myToken !== playToken) return;
+            
+            if (!usedOfflineBlob) {
+              backgroundCacheAyah_(curRec, curSurah, bounded);
+            }
+          }).catch(function(err) {
+            if (myToken !== playToken) return;
+            if (err && err.name === "AbortError") return;
+            isPlaying = false;
+            isLoading = false;
+            statusIsError = true;
+            statusText = "⚠️ تعذّر بدء التشغيل — اضغط مجدداً للاستماع.";
+            updateUi_();
+          });
+        } else if (!usedOfflineBlob) {
+          backgroundCacheAyah_(curRec, curSurah, bounded);
+        }
+      }
+    });
+  }
+
+   
+  function cancelOfflineDownload_(silent) {
+    downloadToken += 1;
+    if (downloadAbortCtrl) {
+      try { downloadAbortCtrl.abort(); } catch (e) {}
+      downloadAbortCtrl = null;
+    }
+    var wasDl = isDownloading;
+    isDownloading = false;
+    downloadDoneCount = 0;
+    downloadTotalCount = 0;
+    if (wasDl && !silent) {
+      toast_("تم إلغاء تنزيل التلاوة.");
+      updateUi_();
+    }
+  }
+
+  function downloadRangeOffline_() {
+    if (!activeConfig || isDownloading) return;
+    if (idbDisabled) {
+      toast_("ℹ️ متصفح هذا الجهاز لا يدعم التخزين المحلي للتلاوات، يمكنك الاستماع مباشرة عبر الإنترنت.");
+      return;
+    }
+    if (!isOnline_()) {
+      toast_("📴 يلزم اتصال بالإنترنت لحفظ المقطع أوفلاين لأول مرة.");
+      return;
+    }
+
+    var cfgSnap = activeConfig;
+    var recSnap = reciterId;
+    var total = (cfgSnap.toAyah - cfgSnap.fromAyah) + 1;
+    if (rangeCachedCount >= total && total > 0) {
+      toast_("✅ هذا المقطع محفوظ بالفعل للاستماع بدون إنترنت.");
+      return;
+    }
+
+    downloadToken += 1;
+    var myDlToken = downloadToken;
+    isDownloading = true;
+    downloadDoneCount = 0;
+    downloadTotalCount = total;
+    updateUi_();
+
+    var failedCount = 0;
+    var current = cfgSnap.fromAyah;
+
+    function stepNext_() {
+      if (myDlToken !== downloadToken || !activeConfig || activeConfig !== cfgSnap || reciterId !== recSnap) {
+        return;
+      }
+      if (current > cfgSnap.toAyah) {
+        isDownloading = false;
+        downloadAbortCtrl = null;
+        refreshCacheStats_().then(function() {
+          if (failedCount === 0) {
+            toast_("✅ تم حفظ تلاوة المقطع (" + total + " آيات) للاستماع بدون إنترنت!");
+          } else {
+            toast_("⚠️ تم حفظ " + (total - failedCount) + " من " + total + " آية؛ يمكنك الاستماع مباشرة عند توفر الإنترنت.");
+          }
+          if (!isPlaying && !isLoading) setReadyStatusText_();
+          updateUi_();
+        });
+        return;
+      }
+
+      var ayahToFetch = current;
+      current += 1;
+      var key = buildAyahKey_(recSnap, cfgSnap.surah, ayahToFetch);
+
+      idbGetAyahBlob_(key).then(function(existing) {
+        if (myDlToken !== downloadToken) return;
+        if (existing) {
+          downloadDoneCount += 1;
+          updateUi_();
+          stepNext_();
+          return;
+        }
+
+        var ctrl = (typeof AbortController === "function") ? new AbortController() : null;
+        downloadAbortCtrl = ctrl;
+        var url = buildAyahUrl_(recSnap, cfgSnap.surah, ayahToFetch);
+
+        fetchAudioBlobSafe_(url, ctrl ? ctrl.signal : undefined)
+          .then(function(blob) {
+            if (myDlToken !== downloadToken) return;
+            return idbPutAyahBlob_(recSnap, cfgSnap.surah, ayahToFetch, blob).then(function(ok) {
+              if (!ok) failedCount += 1;
+            });
+          })
+          .catch(function() {
+            if (myDlToken !== downloadToken) return;
+            failedCount += 1;
+          })
+          .then(function() {
+            if (myDlToken !== downloadToken) return;
+            downloadDoneCount += 1;
+            updateUi_();
+            stepNext_();
+          });
+      });
+    }
+
+    stepNext_();
+  }
+
+  function handleClearCacheClick_() {
+    if (isDownloading) return;
+    if (!clearArmed) {
+      clearArmed = true;
+      if (clearArmTimer) clearTimeout(clearArmTimer);
+      clearArmTimer = setTimeout(function() {
+        clearArmed = false;
+        updateUi_();
+      }, 4000);
+      updateUi_();
+      return;
+    }
+    clearArmed = false;
+    if (clearArmTimer) { clearTimeout(clearArmTimer); clearArmTimer = null; }
+    idbClearAll_().then(function(ok) {
+      rangeCachedCount = 0;
+      totalCachedInDb = 0;
+      if (!isPlaying && !isLoading) setReadyStatusText_();
+      updateUi_();
+      if (ok) toast_("🗑 تم مسح تلاوات الأوفلاين المحفوظة.");
+    });
+  }
+
+   
+  function togglePlayPause_() {
+    if (!activeConfig) return;
+    ensureAudioElements_();
+
+    if (isPlaying || isLoading) {
+      playToken += 1;
+      isPlaying = false;
+      isLoading = false;
+      try { mainAudio.pause(); } catch (e) {}
+      statusIsError = false;
+      statusText = "⏸ متوقف مؤقتاً عند الآية " + currentAyah;
+      updateUi_();
+      return;
+    }
+
+    if (hasCompletedRange) {
+      ayahRepeatCount = 1;
+      loadAndPlayAyah_(activeConfig.fromAyah, true);
+      return;
+    }
+
+    var expectedSig = buildAyahKey_(reciterId, activeConfig.surah, currentAyah);
+    if (loadedAyahSig === expectedSig && mainAudio && mainAudio.src && !statusIsError) {
+      pauseMainPodcastAudio_();
+      isPlaying = true;
+      isLoading = false;
+      statusIsError = false;
+      try { mainAudio.playbackRate = playbackRate; } catch (e) {}
+      setPlayingStatusText_();
+      updateUi_();
+      var p = null;
+      try { p = mainAudio.play(); } catch (e) {}
+      if (p && typeof p.catch === "function") {
+        p.catch(function(err) {
+          if (err && err.name === "AbortError") return;
+          loadAndPlayAyah_(currentAyah, true);
+        });
+      }
+      return;
+    }
+
+    loadAndPlayAyah_(currentAyah, true);
+  }
+
+  function stepAyah_(delta) {
+    if (!activeConfig) return;
+    var next = currentAyah + Number(delta || 0);
+    if (next < activeConfig.fromAyah || next > activeConfig.toAyah) return;
+    ayahRepeatCount = 1;
+    hasCompletedRange = false;
+    loadedAyahSig = "";
+    if (isPlaying || isLoading) {
+      loadAndPlayAyah_(next, true);
+    } else {
+      currentAyah = next;
+      intraAyahFrac = 0;
+      statusIsError = false;
+      statusText = "الآية " + currentAyah + " جاهزة للتشغيل";
+      updateUi_();
+    }
+  }
+
+  function changeReciter_(newRecId) {
+    if (!isValidReciter_(newRecId) || newRecId === reciterId) return;
+    var wasActive = isPlaying || isLoading;
+    cancelOfflineDownload_(true);
+    clearPreloadAudio_();
+    reciterId = newRecId;
+    loadedAyahSig = "";
+    saveReciterPref_(reciterId);
+    refreshCacheStats_();
+    if (wasActive && activeConfig) {
+      loadAndPlayAyah_(currentAyah, true);
+    } else {
+      if (!statusIsError) setReadyStatusText_();
+      updateUi_();
+    }
+  }
+
+  function cycleRepeatMode_() {
+    var idx = REPEAT_MODES.indexOf(repeatMode);
+    repeatMode = REPEAT_MODES[(idx + 1) % REPEAT_MODES.length];
+    ayahRepeatCount = 1;
+    if (isPlaying) setPlayingStatusText_();
+    updateUi_();
+  }
+
+  function toggleRangeLoop_() {
+    rangeLoop = !rangeLoop;
+    updateUi_();
+    if (isPlaying) preloadNextAyah_();
+  }
+
+  function cycleSpeed_() {
+    var idx = SPEEDS.indexOf(playbackRate);
+    playbackRate = SPEEDS[(idx + 1) % SPEEDS.length];
+    saveSpeedPref_(playbackRate);
+    if (mainAudio) {
+      try { mainAudio.playbackRate = playbackRate; } catch (e) {}
+    }
+    updateUi_();
+  }
+
+   
+  function computeProgressPct_() {
+    if (!activeConfig) return 0;
+    var total = (activeConfig.toAyah - activeConfig.fromAyah) + 1;
+    if (total <= 0) return 0;
+    if (hasCompletedRange) return 100;
+    var idx = Math.max(0, currentAyah - activeConfig.fromAyah);
+    var frac = (isPlaying || intraAyahFrac > 0) ? Math.max(0, Math.min(1, intraAyahFrac)) : 0;
+    return Math.max(0, Math.min(100, ((idx + frac) / total) * 100));
+  }
+
+  function updateProgressBarOnly_() {
+    if (!containerEl) return;
+    var fill = containerEl.querySelector("[data-nqrec-progress]");
+    if (fill) {
+      fill.style.width = computeProgressPct_().toFixed(1) + "%";
+    }
+  }
+
+  function getRepeatLabel_() {
+    if (repeatMode === "x3") return "تكرار الآية: 3 مرات";
+    if (repeatMode === "infinite") return "تكرار مستمر 🔁";
+    return "التكرار: بدون";
+  }
+
+  function updateUi_() {
+    if (!containerEl || !activeConfig) return;
+    var card = containerEl.querySelector(".nqrec-card");
+    if (!card) return;
+
+    var total = (activeConfig.toAyah - activeConfig.fromAyah) + 1;
+    var isMemorize = (activeConfig.mode === "memorize");
+
+    var selEl = card.querySelector("[data-nqrec-reciter]");
+    if (selEl && selEl.value !== reciterId) selEl.value = reciterId;
+
+    var spdBtn = card.querySelector("[data-nqrec-speed]");
+    if (spdBtn) spdBtn.textContent = playbackRate + "x";
+
+    var counterEl = card.querySelector("[data-nqrec-counter]");
+    if (counterEl) {
+      counterEl.textContent =
+        activeConfig.surahName + " • الآية " + currentAyah +
+        " (المقرر: " + activeConfig.fromAyah + " – " + activeConfig.toAyah + ")";
+    }
+
+    var fillEl = card.querySelector("[data-nqrec-progress]");
+    if (fillEl) fillEl.style.width = computeProgressPct_().toFixed(1) + "%";
+
+    var stEl = card.querySelector("[data-nqrec-status]");
+    if (stEl) {
+      stEl.textContent = statusText || ("جاهز للاستماع (" + total + " آيات)");
+      stEl.classList.toggle("is-err", Boolean(statusIsError));
+    }
+
+    var playBtn = card.querySelector("[data-nqrec-play]");
+    if (playBtn) {
+      if (isLoading) {
+        playBtn.textContent = "⏳ جارٍ التحميل...";
+      } else if (isPlaying) {
+        playBtn.textContent = "⏸ إيقاف مؤقت";
+      } else {
+        playBtn.textContent = "▶ استمع للتلاوة";
+      }
+    }
+
+    var prevBtn = card.querySelector("[data-nqrec-prev]");
+    if (prevBtn) prevBtn.disabled = (currentAyah <= activeConfig.fromAyah);
+
+    var nextBtn = card.querySelector("[data-nqrec-next]");
+    if (nextBtn) nextBtn.disabled = (currentAyah >= activeConfig.toAyah);
+
+    var repBtn = card.querySelector("[data-nqrec-repeat]");
+    if (repBtn) {
+      repBtn.textContent = "🔁 " + getRepeatLabel_();
+      repBtn.classList.toggle("is-active", repeatMode !== "none");
+    }
+
+    var loopBtn = card.querySelector("[data-nqrec-loop]");
+    if (loopBtn) {
+      loopBtn.textContent = rangeLoop ? "✅ تكرار المقطع: مفعّل" : "🔂 تكرار المقطع";
+      loopBtn.setAttribute("aria-pressed", rangeLoop ? "true" : "false");
+      loopBtn.classList.toggle("is-active", rangeLoop);
+      loopBtn.classList.toggle("is-memorize-featured", isMemorize);
+    }
+
+    var dlBtn = card.querySelector("[data-nqrec-dl]");
+    var cancelBtn = card.querySelector("[data-nqrec-dl-cancel]");
+    if (dlBtn) {
+      var allSaved = (rangeCachedCount >= total && total > 0);
+      if (isDownloading) {
+        dlBtn.disabled = true;
+        dlBtn.className = "nqrec-mini-btn";
+        dlBtn.textContent = "⏳ تم حفظ " + downloadDoneCount + "/" + downloadTotalCount;
+      } else if (allSaved) {
+        dlBtn.disabled = false;
+        dlBtn.className = "nqrec-mini-btn is-saved";
+        dlBtn.textContent = "✅ محفوظ أوفلاين (" + total + "/" + total + ")";
+      } else {
+        dlBtn.disabled = false;
+        dlBtn.className = "nqrec-mini-btn";
+        dlBtn.textContent = rangeCachedCount > 0
+          ? ("⬇ إكمال الحفظ أوفلاين (" + rangeCachedCount + "/" + total + ")")
+          : "⬇ حفظ المقطع أوفلاين";
+      }
+    }
+    if (cancelBtn) {
+      cancelBtn.style.display = isDownloading ? "inline-flex" : "none";
+    }
+
+    var clearBtn = card.querySelector("[data-nqrec-clear]");
+    if (clearBtn) {
+      clearBtn.style.display = (totalCachedInDb > 0 && !isDownloading) ? "inline-flex" : "none";
+      clearBtn.classList.toggle("is-armed", clearArmed);
+      clearBtn.textContent = clearArmed
+        ? "⚠️ اضغط للتأكيد (مسح الكاش)"
+        : "🗑 مسح تلاوات الأوفلاين";
+    }
+  }
+
+  function renderCardHtml_(cfg) {
+    var isMemorize = (cfg.mode === "memorize");
+    var recOptsHtml = RECITERS.map(function(r) {
+      var sel = (r.id === reciterId) ? ' selected' : '';
+      return '<option value="' + esc_(r.id) + '"' + sel + '>' + esc_(r.label) + '</option>';
+    }).join("");
+
+    return '' +
+      '<div class="nqrec-card" role="region" aria-label="مشغّل التلاوة القرآنية المرتّلة">' +
+        '<div class="nqrec-top">' +
+          '<div class="nqrec-title-wrap">' +
+            '<span class="nqrec-title">🕌 التلاوة القرآنية المرتّلة</span>' +
+          '</div>' +
+          '<span class="nqrec-mode-pill ' + (isMemorize ? "is-memorize" : "") + '">' +
+            (isMemorize ? "🌿 " : "📖 ") + esc_(cfg.modeLabel) +
+          '</span>' +
+        '</div>' +
+        '<div class="nqrec-subnote">ملاحظة: تسجيل البودكاست بالأسفل مخصّص لشرح المعاني والمقاصد فقط، بينما التلاوة هنا بصوت قارئ بشري معتمد.</div>' +
+        '<div class="nqrec-reciter-row">' +
+          '<select class="nqrec-reciter-select" data-nqrec-reciter="1" aria-label="اختيار القارئ">' +
+            recOptsHtml +
+          '</select>' +
+          '<button type="button" class="nqrec-speed-btn" data-nqrec-speed="1" title="تغيير سرعة التلاوة">' + esc_(playbackRate + "x") + '</button>' +
+        '</div>' +
+        '<div class="nqrec-meta-box">' +
+          '<div class="nqrec-counter" data-nqrec-counter="1"></div>' +
+          '<div class="nqrec-progress-track">' +
+            '<div class="nqrec-progress-fill" data-nqrec-progress="1"></div>' +
+          '</div>' +
+          '<div class="nqrec-status" data-nqrec-status="1"></div>' +
+        '</div>' +
+        '<div class="nqrec-transport">' +
+          '<button type="button" class="nqrec-btn nqrec-btn-nav" data-nqrec-prev="1">⏮ السابقة</button>' +
+          '<button type="button" class="nqrec-btn nqrec-btn-play" data-nqrec-play="1">▶ استمع للتلاوة</button>' +
+          '<button type="button" class="nqrec-btn nqrec-btn-nav" data-nqrec-next="1">التالية ⏭</button>' +
+        '</div>' +
+        '<div class="nqrec-modes-row">' +
+          '<button type="button" class="nqrec-chip-btn" data-nqrec-repeat="1"></button>' +
+          '<button type="button" class="nqrec-chip-btn ' + (isMemorize ? "is-memorize-featured" : "") + '" data-nqrec-loop="1" aria-pressed="false"></button>' +
+        '</div>' +
+        '<div class="nqrec-offline-row">' +
+          '<div class="nqrec-dl-group">' +
+            '<button type="button" class="nqrec-mini-btn" data-nqrec-dl="1">⬇ حفظ المقطع أوفلاين</button>' +
+            '<button type="button" class="nqrec-mini-btn is-cancel" data-nqrec-dl-cancel="1" style="display:none;">✕ إلغاء</button>' +
+          '</div>' +
+          '<button type="button" class="nqrec-mini-btn is-clear" data-nqrec-clear="1" style="display:none;">🗑 مسح تلاوات الأوفلاين</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function bindCardEvents_(rootEl) {
+    if (!rootEl) return;
+    var selEl = rootEl.querySelector("[data-nqrec-reciter]");
+    if (selEl) {
+      selEl.addEventListener("change", function() { changeReciter_(selEl.value); });
+    }
+    var spdBtn = rootEl.querySelector("[data-nqrec-speed]");
+    if (spdBtn) {
+      spdBtn.addEventListener("click", cycleSpeed_);
+    }
+    var playBtn = rootEl.querySelector("[data-nqrec-play]");
+    if (playBtn) {
+      playBtn.addEventListener("click", togglePlayPause_);
+    }
+    var prevBtn = rootEl.querySelector("[data-nqrec-prev]");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function() { stepAyah_(-1); });
+    }
+    var nextBtn = rootEl.querySelector("[data-nqrec-next]");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function() { stepAyah_(1); });
+    }
+    var repBtn = rootEl.querySelector("[data-nqrec-repeat]");
+    if (repBtn) {
+      repBtn.addEventListener("click", cycleRepeatMode_);
+    }
+    var loopBtn = rootEl.querySelector("[data-nqrec-loop]");
+    if (loopBtn) {
+      loopBtn.addEventListener("click", toggleRangeLoop_);
+    }
+    var dlBtn = rootEl.querySelector("[data-nqrec-dl]");
+    if (dlBtn) {
+      dlBtn.addEventListener("click", downloadRangeOffline_);
+    }
+    var cancelBtn = rootEl.querySelector("[data-nqrec-dl-cancel]");
+    if (cancelBtn) {
+      cancelBtn.addEventListener("click", function() { cancelOfflineDownload_(false); });
+    }
+    var clearBtn = rootEl.querySelector("[data-nqrec-clear]");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", handleClearCacheClick_);
+    }
+  }
+
+   
+  function stop_() {
+    playToken += 1;
+    cancelOfflineDownload_(true);
+    clearPreloadAudio_();
+    if (clearArmTimer) { clearTimeout(clearArmTimer); clearArmTimer = null; }
+    clearArmed = false;
+
+    isPlaying = false;
+    isLoading = false;
+    intraAyahFrac = 0;
+    loadedAyahSig = "";
+
+    if (mainAudio) {
+      try { mainAudio.pause(); } catch (e) {}
+      try { mainAudio.removeAttribute("src"); } catch (e) {}
+      try { mainAudio.load(); } catch (e) {}
+    }
+    revokeActiveObjUrl_();
+
+    if (activeConfig && containerEl && containerEl.querySelector(".nqrec-card")) {
+      setReadyStatusText_();
+      updateUi_();
+    }
+  }
+
+  function renderFallback_(targetEl) {
+    stop_();
+    activeConfig = null;
+    activeConfigKey = "";
+    containerEl = targetEl || null;
+    if (targetEl) {
+      targetEl.innerHTML = FALLBACK_NOTICE_HTML;
+    }
+  }
+
+  function mount_(targetEl, rawRecitationCfg, opts) {
+    if (!targetEl) return false;
+    if (!isValidConfig_(rawRecitationCfg)) {
+      renderFallback_(targetEl);
+      return false;
+    }
+
+    var cfg = normalizeConfig_(rawRecitationCfg);
+    var key = buildConfigKey_(cfg);
+    activeOpts = (opts && typeof opts === "object") ? opts : {};
+
+    
+    if (containerEl === targetEl && activeConfigKey === key && targetEl.querySelector(".nqrec-card")) {
+      updateUi_();
+      return true;
+    }
+
+    stop_();
+
+    containerEl = targetEl;
+    activeConfig = cfg;
+    activeConfigKey = key;
+
+    var prefs = readSavedPrefs_(cfg.defaultReciter);
+    reciterId = prefs.reciterId;
+    playbackRate = prefs.speed;
+    currentAyah = cfg.fromAyah;
+    repeatMode = "none";
+    ayahRepeatCount = 1;
+    rangeLoop = false;
+    hasCompletedRange = false;
+    rangeCachedCount = 0;
+    statusIsError = false;
+    setReadyStatusText_();
+
+    targetEl.innerHTML = renderCardHtml_(cfg);
+    bindCardEvents_(targetEl);
+    updateUi_();
+    refreshCacheStats_();
+    return true;
+  }
+
+  
+  try {
+    window.addEventListener("pagehide", stop_);
+  } catch (e) {}
+
+  window.NabighQuranReciter = {
+    RECITERS: RECITERS,
+    isValidConfig: isValidConfig_,
+    mount: mount_,
+    stop: stop_,
+    renderFallback: renderFallback_,
+    togglePlay: togglePlayPause_,
+    nextAyah: function() { stepAyah_(1); },
+    prevAyah: function() { stepAyah_(-1); },
+    cycleRepeat: cycleRepeatMode_,
+    toggleRangeLoop: toggleRangeLoop_,
+    cycleSpeed: cycleSpeed_,
+    setReciter: changeReciter_,
+    downloadOffline: downloadRangeOffline_,
+    cancelDownload: function() { cancelOfflineDownload_(false); }
+  };
+})();
+</script>
+<style>
+   
   .nab-ib-entry-wrap {
     margin: 0 0 12px 0;
     direction: rtl;
@@ -51275,6 +52824,9 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
       audioEl.addEventListener("timeupdate", onAudioTimeUpdate_);
       audioEl.addEventListener("loadedmetadata", onAudioMetadata_);
       audioEl.addEventListener("play", function() {
+        if (window.NabighQuranReciter && typeof window.NabighQuranReciter.stop === "function") {
+          window.NabighQuranReciter.stop();
+        }
         autoProgressive = true;
         try { audioEl.playbackRate = currentRate; } catch (e) {}
         onAudioTimeUpdate_();
@@ -51315,6 +52867,9 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
   }
 
   function stopAndResetAudio_() {
+    if (window.NabighQuranReciter && typeof window.NabighQuranReciter.stop === "function") {
+      window.NabighQuranReciter.stop();
+    }
     var audioEl = document.getElementById("nab-ib-audio");
     if (audioEl) {
       try { audioEl.pause(); } catch (e) {}
@@ -51481,14 +53036,43 @@ const NABIGH_AUDIO_CDN = "https://cdn.jsdelivr.net/gh/Mhasson49/nabigh-g6-audio@
         : '';
     }
 
+    var recitationCfg = (activeBoard && activeBoard.recitation && typeof activeBoard.recitation === "object")
+      ? activeBoard.recitation
+      : ((activeEntry && activeEntry.recitation && typeof activeEntry.recitation === "object") ? activeEntry.recitation : null);
     var needsRecite = Boolean(
       (activeBoard && activeBoard.needsAuthenticRecitation === true) ||
       (activeEntry && activeEntry.needsAuthenticRecitation === true)
     );
     if (reciteSlot) {
-      reciteSlot.innerHTML = needsRecite
-        ? '<div class="recite-warn">🕌 تنبيه: هذا التسجيل الصوتي مخصص لشرح المعاني والمقاصد فقط، وليس تلاوة قرآنية.</div>'
-        : '';
+      var qrApi = window.NabighQuranReciter;
+      var hasValidRecitation = Boolean(
+        recitationCfg &&
+        qrApi &&
+        typeof qrApi.isValidConfig === "function" &&
+        qrApi.isValidConfig(recitationCfg)
+      );
+      if (hasValidRecitation && typeof qrApi.mount === "function") {
+        reciteSlot.style.display = "";
+        qrApi.mount(reciteSlot, recitationCfg, {
+          onWillPlay: function() {
+            var mainAud = document.getElementById("nab-ib-audio");
+            if (mainAud && !mainAud.paused) {
+              try { mainAud.pause(); } catch (e) {}
+            }
+          }
+        });
+      } else if (needsRecite) {
+        reciteSlot.style.display = "";
+        if (qrApi && typeof qrApi.renderFallback === "function") {
+          qrApi.renderFallback(reciteSlot);
+        } else {
+          reciteSlot.innerHTML = '<div class="recite-warn">🕌 تنبيه: هذا التسجيل الصوتي مخصص لشرح المعاني والمقاصد فقط، وليس تلاوة قرآنية.</div>';
+        }
+      } else {
+        if (qrApi && typeof qrApi.stop === "function") qrApi.stop();
+        reciteSlot.innerHTML = "";
+        reciteSlot.style.display = "none";
+      }
     }
   }
 
